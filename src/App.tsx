@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+import { inject } from '@vercel/analytics'
+import { injectSpeedInsights } from '@vercel/speed-insights'
 import { supabase } from './lib/supabase'
 import { AuthForm } from './components/AuthForm'
 import { Dashboard } from './components/Dashboard'
@@ -13,6 +15,11 @@ function App() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Initialize Vercel Analytics
+    inject()
+    // Initialize Vercel Speed Insights
+    injectSpeedInsights()
+    
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
