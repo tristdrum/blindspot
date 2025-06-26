@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Eye, Send, Clock, Home, Sparkles, CheckCircle, XCircle, RefreshCw } from 'lucide-react'
+import { Send, Clock, Home, Sparkles, CheckCircle, XCircle, RefreshCw } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { FeedbackForm as FeedbackFormType } from '../types'
 import { ModeToggle } from './mode-toggle'
+import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
 export const FeedbackForm: React.FC = () => {
@@ -95,7 +96,7 @@ export const FeedbackForm: React.FC = () => {
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
             <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3 rounded-full">
-              <Eye className="h-8 w-8 text-white" />
+              <Logo className="h-8 w-8" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">

@@ -1,8 +1,9 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LogOut, Eye } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { signOut } from '../lib/auth'
 import { ModeToggle } from './mode-toggle'
+import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
 interface LayoutProps {
@@ -29,7 +30,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
         <header className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Eye className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+              <Logo className="h-6 w-6" />
               <span className="text-xl font-semibold text-gray-900 dark:text-white">Blindspot</span>
             </div>
             <div className="flex items-center space-x-2">

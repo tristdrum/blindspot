@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Eye, Mail, Lock, EyeOff } from 'lucide-react'
 import { signIn, signUp } from '../lib/auth'
 import { ModeToggle } from './mode-toggle'
+import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
 interface AuthFormProps {
@@ -48,7 +49,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3 rounded-full">
-                <Eye className="h-8 w-8 text-white" />
+                <Logo className="h-8 w-8" />
               </div>
             </div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
