@@ -1,0 +1,83 @@
+# Blindspot – Detailed TODO
+
+## 0. Launch deadline
+- [ ] **App live to public by 29 June** (non-negotiable).
+
+---
+
+## 1. Sharing & Social UX
+- [ ] Add copy-ready message + link:
+
+      "I have blind spots—you see them, I don't.  
+      Please help me grow by gently pointing one out.  
+      15 seconds, completely anonymous, safe, and free."
+
+- [ ] Provide **"Copy message & link"** (primary), **"Copy link only"** (secondary), **"Open link"** (tertiary).
+- [ ] Social-sharing checklist: Twitter, Facebook, WhatsApp, Instagram, LinkedIn. Tick each when shared.
+
+---
+
+## 2. Safety & Delivery Logic
+- [ ] **Minimum unique senders** (eg. 3) before any thoughts are delivered.
+- [ ] Show sender the live **count of existing thoughts** for that recipient.
+- [ ] Global real-time counter: "X thoughts shared worldwide".
+
+---
+
+## 3. AI Review
+- [ ] Swap current Together AI key to OpenRouter free model fallback list (env vars).
+- [ ] Hard-limit to ≤ 45 calls / day to stay in free tier.
+- [ ] Refine system prompt (brief, gentle, block hate-speech).
+- [ ] Store `approved` flag & `ai_feedback` text in DB (optional).
+
+---
+
+## 4. Content & Messaging
+- [ ] **Explanation section** on public form: anonymity, hate-speech vetting, "wounds from a friend", personal-growth heart.
+- [ ] Founder story blurb on about page / footer.
+- [ ] Insert proverb footer everywhere:  
+      "Faithful are the wounds of a friend." — Prov 27:6
+
+---
+
+## 5. Notifications
+- [ ] Email user when new thought becomes visible.
+- [ ] Daily or weekly digest toggle (future).
+
+---
+
+## 6. Marketing Site
+- [ ] **Landing page** (`blindspot.ltd` root):
+  - Full-width eye that follows cursor.
+  - Reveal glittering gold text behind: "You cannot fix what you cannot see."
+  - Minimal header: CTA "Claim your link", small "Sign in".
+- [ ] Build with same stack or static HTML.
+
+---
+
+## 7. Styling & Brand
+- [ ] Switch to preferred font (specify in Tailwind config).
+- [ ] Ensure consistent spacing / radii.
+- [ ] Add **super-discrete GitHub logo** (links to repo) in footer.
+
+---
+
+## 8. Domain & SEO
+- [ ] Point `blindspot.ltd` to deploy.
+- [ ] Basic meta tags (title, description, social image).
+- [ ] Sitemap.xml & robots.txt.
+
+---
+
+## 9. Misc Enhancements
+- [ ] Enforce one personal link per user (lock table).
+- [ ] Rate-limit anonymous POSTs (Supabase RLS + Edge Functions).
+- [ ] Font-awesome / Lucide eye animation polish.
+- [ ] Unit tests for lib functions (supabase, AI review).
+
+---
+
+## 10. Post-Launch
+- [ ] Private beta with closest friends & family.
+- [ ] Gather feedback, patch critical UX bugs.
+- [ ] Announce publicly on socials (use checklist).
