@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Layout } from './Layout'
 import { getFeedback, getFeedbackStats, markAsRead } from '../lib/feedback'
 import { Feedback, FeedbackStats } from '../types'
-import { Share2, Eye, Calendar, Sparkles, Copy, Check, MessageSquare } from 'lucide-react'
+import { Share2, Eye, Calendar, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { SHARE_MESSAGE, copyToClipboard, canUseWebShare, webShare } from '../lib/sharing'
+import { SocialShareChecklist } from './SocialShareChecklist'
 
 interface DashboardProps {
   userId: string
@@ -14,32 +16,46 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [stats, setStats] = useState<FeedbackStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [showCopyMenu, setShowCopyMenu] = useState(false)
+  const [copiedType, setCopiedType] = useState<'link' | 'message' | null>(null)
 
   const shareUrl = `${window.location.origin}/feedback/${userId}`
 
+  // Close menu when clicking outside
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showCopyMenu && !(event.target as Element).closest('.copy-menu-container')) {
+        setShowCopyMenu(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showCopyMenu])
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [feedbackResult, statsResult] = await Promise.all([
+          getFeedback(userId),
+          getFeedbackStats(userId)
+        ])
+
+        if (feedbackResult.error) throw feedbackResult.error
+        if (statsResult.error) throw statsResult.error
+
+        setFeedback(feedbackResult.data || [])
+        setStats(statsResult.stats)
+      } catch (error) {
+        console.error('Error loading data:', error)
+        toast.error('Failed to load data')
+      } finally {
+        setLoading(false)
+      }
+    }
+    
     loadData()
   }, [userId])
-
-  const loadData = async () => {
-    try {
-      const [feedbackResult, statsResult] = await Promise.all([
-        getFeedback(userId),
-        getFeedbackStats(userId)
-      ])
-
-      if (feedbackResult.error) throw feedbackResult.error
-      if (statsResult.error) throw statsResult.error
-
-      setFeedback(feedbackResult.data || [])
-      setStats(statsResult.stats)
-    } catch (error) {
-      console.error('Error loading data:', error)
-      toast.error('Failed to load data')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleMarkAsRead = async (feedbackId: string) => {
     const { error } = await markAsRead(feedbackId)
@@ -53,15 +69,31 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     }
   }
 
-  const copyShareUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      toast.success('Link copied to clipboard!')
-      setTimeout(() => setCopied(false), 2000)
-    } catch (error) {
-      toast.error('Failed to copy link')
+  const copyShareUrl = async (includeMessage: boolean = false) => {
+    const textToCopy = includeMessage ? `${SHARE_MESSAGE}\n\n${shareUrl}` : shareUrl;
+    const success = await copyToClipboard(textToCopy);
+    
+    if (success) {
+      setCopied(true);
+      setCopiedType(includeMessage ? 'message' : 'link');
+      toast.success(includeMessage ? 'Message & link copied!' : 'Link copied!');
+      setTimeout(() => {
+        setCopied(false);
+        setCopiedType(null);
+      }, 2000);
+    } else {
+      toast.error('Failed to copy');
     }
+    setShowCopyMenu(false);
+  }
+
+  const handleWebShare = async () => {
+    const success = await webShare(shareUrl);
+    if (!success && !canUseWebShare()) {
+      // Fallback to opening in new tab
+      window.open(shareUrl, '_blank');
+    }
+    setShowCopyMenu(false);
   }
 
   const formatDate = (dateString: string) => {
@@ -107,14 +139,46 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-700 dark:text-gray-300"
             />
             <button
-              onClick={copyShareUrl}
+              onClick={() => copyShareUrl(true)}
               className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              title="Copy message & link"
             >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span>{copied ? 'Copied!' : 'Copy'}</span>
+              {copied && copiedType === 'message' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              <span>{copied && copiedType === 'message' ? 'Copied!' : 'Copy'}</span>
             </button>
+            <div className="relative copy-menu-container">
+              <button
+                onClick={() => setShowCopyMenu(!showCopyMenu)}
+                className="p-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                title="More options"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+              
+              {showCopyMenu && (
+                <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-10">
+                  <button
+                    onClick={() => copyShareUrl(false)}
+                    className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <Link className="h-4 w-4" />
+                    <span>Link only</span>
+                  </button>
+                  <button
+                    onClick={handleWebShare}
+                    className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>{canUseWebShare() ? 'Share' : 'Open'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* Social Share Checklist */}
+        <SocialShareChecklist shareUrl={shareUrl} />
 
         {/* Stats */}
         {stats && (

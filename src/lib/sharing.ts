@@ -1,0 +1,110 @@
+export const SHARE_MESSAGE = `I have blind spots—you see them, I don't.
+Please help me grow by gently pointing one out.
+15 seconds, completely anonymous, safe, and free.`;
+
+export interface SharePlatform {
+  name: string;
+  icon: string;
+  color: string;
+}
+
+export const SHARE_PLATFORMS: SharePlatform[] = [
+  { name: 'Twitter', icon: 'twitter', color: '#1DA1F2' },
+  { name: 'Facebook', icon: 'facebook', color: '#1877F2' },
+  { name: 'WhatsApp', icon: 'whatsapp', color: '#25D366' },
+  { name: 'Instagram', icon: 'instagram', color: '#E4405F' },
+  { name: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
+];
+
+export const generateShareUrl = (platform: string, url: string, message: string = SHARE_MESSAGE): string => {
+  const fullMessage = message ? `${message}\n\n${url}` : url;
+  const encodedUrl = encodeURIComponent(url);
+  const encodedFullMessage = encodeURIComponent(fullMessage);
+
+  switch (platform.toLowerCase()) {
+    case 'twitter':
+      return message 
+        ? `https://twitter.com/intent/tweet?text=${encodedFullMessage}`
+        : `https://twitter.com/intent/tweet?url=${encodedUrl}`;
+    
+    case 'facebook':
+      // Facebook sharer - just share the URL, message will be copied separately
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    
+    case 'whatsapp':
+      return `https://wa.me/?text=${encodedFullMessage}`;
+    
+    case 'instagram':
+      // Instagram doesn't support direct URL sharing, return instructions
+      return '#instagram-share';
+    
+    case 'linkedin':
+      // LinkedIn prefers title and summary separately
+      return message
+        ? `https://www.linkedin.com/feed/?shareActive=true&text=${encodedFullMessage}`
+        : `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+    
+    default:
+      return url;
+  }
+};
+
+export const copyToClipboard = async (text: string): Promise<boolean> => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    console.error('Failed to copy to clipboard:', error);
+    return false;
+  }
+};
+
+export const canUseWebShare = (): boolean => {
+  return typeof navigator !== 'undefined' && 'share' in navigator;
+};
+
+export const webShare = async (url: string, message: string = SHARE_MESSAGE): Promise<boolean> => {
+  if (!canUseWebShare()) return false;
+
+  try {
+    await navigator.share({
+      title: 'Blindspot - Anonymous Feedback',
+      text: message,
+      url: url,
+    });
+    return true;
+  } catch (error) {
+    // User cancelled or share failed
+    console.error('Web share failed:', error);
+    return false;
+  }
+};
+
+export const getSharedPlatforms = (): string[] => {
+  try {
+    const stored = localStorage.getItem('blindspot-shared-platforms');
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const saveSharedPlatform = (platform: string): void => {
+  try {
+    const current = getSharedPlatforms();
+    if (!current.includes(platform)) {
+      current.push(platform);
+      localStorage.setItem('blindspot-shared-platforms', JSON.stringify(current));
+    }
+  } catch (error) {
+    console.error('Failed to save shared platform:', error);
+  }
+};
+
+export const clearSharedPlatforms = (): void => {
+  try {
+    localStorage.removeItem('blindspot-shared-platforms');
+  } catch (error) {
+    console.error('Failed to clear shared platforms:', error);
+  }
+};
