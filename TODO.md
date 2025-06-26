@@ -12,8 +12,9 @@
       Please help me grow by gently pointing one out.  
       15 seconds, completely anonymous, safe, and free."
 
-- [ ] Provide **"Copy message & link"** (primary), **"Copy link only"** (secondary), **"Open link"** (tertiary).
-- [ ] Social-sharing checklist: Twitter, Facebook, WhatsApp, Instagram, LinkedIn. Tick each when shared.
+- [x] Provide **"Copy message & link"** (primary), **"Copy link only"** (secondary), **"Open link"** (tertiary).
+- [x] Social-sharing checklist: TikTok, Instagram, Facebook, WhatsApp, Twitter, LinkedIn. Tick each when shared.
+- [x] Add native share option for mobile devices (appears at top of menu when on mobile).
 
 ---
 
@@ -74,6 +75,22 @@
 - [ ] Rate-limit anonymous POSTs (Supabase RLS + Edge Functions).
 - [ ] Font-awesome / Lucide eye animation polish.
 - [ ] Unit tests for lib functions (supabase, AI review).
+- [x] change url schema to not be /feedback/ but /love/
+
+- [ ] After you share your link a new thing should show (SUBTLE) on the dashbaord encouraging them for being BRAVE. 
+- [ ] AND also saying that you'll receive an email when a new thought is shared.
+
+make design more subtle (less hard borders. think a bit of apples new liquid glass vibes (do web R&D on it before you omplement (NB if you are an AI AGENT, search the web bc it's a breand new way to deisgn )))
+
+add an install open on mobile (install PWA to home screen) KISS. discrete. 
+
+get a theme/design for the app.
+
+
+
+
+
+
 
 ---
 

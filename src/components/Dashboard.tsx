@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Layout } from './Layout'
 import { getFeedback, getFeedbackStats, markAsRead } from '../lib/feedback'
 import { Feedback, FeedbackStats } from '../types'
-import { Share2, Eye, Calendar, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link } from 'lucide-react'
+import { Share2, Eye, Calendar, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link, Smartphone } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE, copyToClipboard, canUseWebShare, webShare } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
@@ -19,7 +19,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [showCopyMenu, setShowCopyMenu] = useState(false)
   const [copiedType, setCopiedType] = useState<'link' | 'message' | null>(null)
 
-  const shareUrl = `${window.location.origin}/feedback/${userId}`
+  const shareUrl = `${window.location.origin}/love/${userId}`
+  
+  // Detect if user is on mobile
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -131,48 +134,102 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Blindspot Link</h2>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
             <input
               type="text"
               value={shareUrl}
               readOnly
               className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-700 dark:text-gray-300"
             />
-            <button
-              onClick={() => copyShareUrl(true)}
-              className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              title="Copy message & link"
-            >
-              {copied && copiedType === 'message' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span>{copied && copiedType === 'message' ? 'Copied!' : 'Copy'}</span>
-            </button>
-            <div className="relative copy-menu-container">
-              <button
-                onClick={() => setShowCopyMenu(!showCopyMenu)}
-                className="p-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                title="More options"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </button>
+            <div className="flex items-center space-x-2">
+              <div className="relative copy-menu-container sm:hidden">
+                <button
+                  onClick={() => setShowCopyMenu(!showCopyMenu)}
+                  className="p-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  title="More options"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </button>
               
-              {showCopyMenu && (
-                <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-10">
-                  <button
-                    onClick={() => copyShareUrl(false)}
-                    className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <Link className="h-4 w-4" />
-                    <span>Link only</span>
-                  </button>
-                  <button
-                    onClick={handleWebShare}
-                    className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    <span>{canUseWebShare() ? 'Share' : 'Open'}</span>
-                  </button>
-                </div>
-              )}
+                {showCopyMenu && (
+                  <div className="absolute left-0 mt-2 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
+                    {isMobile && canUseWebShare() && (
+                      <button
+                        onClick={handleWebShare}
+                        className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                      >
+                        <Smartphone className="h-4 w-4" />
+                        <span>Share</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => copyShareUrl(false)}
+                      className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Link className="h-4 w-4" />
+                      <span>Link only</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        window.open(shareUrl, '_blank');
+                        setShowCopyMenu(false);
+                      }}
+                      className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      <span>Open link</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => copyShareUrl(true)}
+                className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                title="Copy message & link"
+              >
+                {copied && copiedType === 'message' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                <span>{copied && copiedType === 'message' ? 'Copied!' : 'Copy'}</span>
+              </button>
+              <div className="relative copy-menu-container hidden sm:block">
+                <button
+                  onClick={() => setShowCopyMenu(!showCopyMenu)}
+                  className="p-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  title="More options"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </button>
+                
+                {showCopyMenu && (
+                  <div className="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
+                    {isMobile && canUseWebShare() && (
+                      <button
+                        onClick={handleWebShare}
+                        className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                      >
+                        <Smartphone className="h-4 w-4" />
+                        <span>Share</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => copyShareUrl(false)}
+                      className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Link className="h-4 w-4" />
+                      <span>Link only</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        window.open(shareUrl, '_blank');
+                        setShowCopyMenu(false);
+                      }}
+                      className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      <span>Open link</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -9,10 +9,11 @@ export interface SharePlatform {
 }
 
 export const SHARE_PLATFORMS: SharePlatform[] = [
-  { name: 'Twitter', icon: 'twitter', color: '#1DA1F2' },
+  { name: 'TikTok', icon: 'tiktok', color: '#000000' },
+  { name: 'Instagram', icon: 'instagram', color: '#E4405F' },
   { name: 'Facebook', icon: 'facebook', color: '#1877F2' },
   { name: 'WhatsApp', icon: 'whatsapp', color: '#25D366' },
-  { name: 'Instagram', icon: 'instagram', color: '#E4405F' },
+  { name: 'Twitter', icon: 'twitter', color: '#1DA1F2' },
   { name: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
 ];
 
@@ -44,6 +45,10 @@ export const generateShareUrl = (platform: string, url: string, message: string 
         ? `https://www.linkedin.com/feed/?shareActive=true&text=${encodedFullMessage}`
         : `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
     
+    case 'tiktok':
+      // TikTok doesn't support direct URL sharing, return instructions
+      return '#tiktok-share';
+    
     default:
       return url;
   }
@@ -51,11 +56,46 @@ export const generateShareUrl = (platform: string, url: string, message: string 
 
 export const copyToClipboard = async (text: string): Promise<boolean> => {
   try {
+    // Check if clipboard API is available
+    if (!navigator.clipboard) {
+      // Fallback for older browsers or non-HTTPS contexts
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return true;
+      } catch (err) {
+        document.body.removeChild(textarea);
+        console.error('Fallback copy failed:', err);
+        return false;
+      }
+    }
+    
     await navigator.clipboard.writeText(text);
     return true;
   } catch (error) {
     console.error('Failed to copy to clipboard:', error);
-    return false;
+    // Try fallback method
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return true;
+    } catch (err) {
+      document.body.removeChild(textarea);
+      console.error('All copy methods failed:', err);
+      return false;
+    }
   }
 };
 

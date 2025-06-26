@@ -70,7 +70,7 @@ function App() {
               } 
             />
             <Route 
-              path="/feedback/:userId" 
+              path="/love/:userId" 
               element={<FeedbackForm />} 
             />
             <Route path="*" element={<Navigate to="/" replace />} />

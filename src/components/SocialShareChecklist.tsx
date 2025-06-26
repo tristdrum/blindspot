@@ -9,7 +9,8 @@ import {
   Instagram,
   Linkedin,
   ExternalLink,
-  Link
+  Link,
+  Share2
 } from 'lucide-react';
 import { 
   SHARE_PLATFORMS, 
@@ -18,7 +19,9 @@ import {
   getSharedPlatforms, 
   saveSharedPlatform,
   clearSharedPlatforms,
-  copyToClipboard 
+  copyToClipboard,
+  canUseWebShare,
+  webShare 
 } from '../lib/sharing';
 import toast from 'react-hot-toast';
 
@@ -27,16 +30,22 @@ interface SocialShareChecklistProps {
 }
 
 const platformIcons: Record<string, React.ReactNode> = {
-  twitter: <Twitter className="h-4 w-4" />,
+  share: <Share2 className="h-4 w-4" />,
+  tiktok: (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.34 6.34 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+    </svg>
+  ),
+  instagram: <Instagram className="h-4 w-4" />,
   facebook: <Facebook className="h-4 w-4" />,
   whatsapp: <MessageCircle className="h-4 w-4" />,
-  instagram: <Instagram className="h-4 w-4" />,
+  twitter: <Twitter className="h-4 w-4" />,
   linkedin: <Linkedin className="h-4 w-4" />,
 };
 
 export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl }) => {
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,8 +55,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const handleShare = (platform: string, linkOnly: boolean = false) => {
     const platformLower = platform.toLowerCase();
     
-    // Special handling for Facebook and Instagram - copy first, then open
-    if ((platformLower === 'facebook' || platformLower === 'instagram') && !linkOnly) {
+    // Special handling for Facebook, Instagram, and TikTok - copy first, then open
+    if ((platformLower === 'facebook' || platformLower === 'instagram' || platformLower === 'tiktok') && !linkOnly) {
       // Show copying state
       setCopyingPlatform(platform);
       
@@ -60,8 +69,12 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
             toast.success('Now paste it in your Facebook post!', {
               duration: 4000,
             });
-          } else {
+          } else if (platformLower === 'instagram') {
             toast.success('Now paste in your Instagram story or bio!', {
+              duration: 4000,
+            });
+          } else {
+            toast.success('Now paste in your TikTok caption or bio!', {
               duration: 4000,
             });
           }
@@ -72,9 +85,12 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
             if (platformLower === 'facebook') {
               const shareLink = generateShareUrl(platform, shareUrl);
               window.open(shareLink, '_blank', 'width=600,height=400');
-            } else {
+            } else if (platformLower === 'instagram') {
               // Instagram - open instagram.com
               window.open('https://instagram.com', '_blank');
+            } else {
+              // TikTok - open tiktok.com
+              window.open('https://tiktok.com', '_blank');
             }
             markAsShared(platform);
           }, 2000);
@@ -83,8 +99,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           toast.error('Failed to copy');
         }
       });
-    } else if (platformLower === 'instagram' && linkOnly) {
-      // Instagram link-only
+    } else if ((platformLower === 'instagram' || platformLower === 'tiktok') && linkOnly) {
+      // Instagram/TikTok link-only
       copyToClipboard(shareUrl).then(success => {
         if (success) {
           toast.success('Link copied!', { duration: 2000 });
@@ -128,7 +144,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     toast.success('Checklist reset!');
   };
 
-  const completionPercentage = Math.round((sharedPlatforms.length / SHARE_PLATFORMS.length) * 100);
+  const totalPlatforms = SHARE_PLATFORMS.length + (canUseWebShare() ? 1 : 0);
+  const completionPercentage = Math.round((sharedPlatforms.length / totalPlatforms) * 100);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -164,6 +181,45 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
 
           {/* Platform list */}
           <div className="space-y-2">
+            {/* Native Share Option */}
+            {canUseWebShare() && (
+              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={() => togglePlatform('Share')}
+                    className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
+                      sharedPlatforms.includes('Share')
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'border-gray-300 dark:border-gray-600'
+                    }`}
+                  >
+                    {sharedPlatforms.includes('Share') && <Check className="h-3 w-3" />}
+                  </button>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    {platformIcons['share']}
+                  </span>
+                  <span className={`${sharedPlatforms.includes('Share') ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                    Share
+                  </span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <button
+                    onClick={async () => {
+                      const success = await webShare(shareUrl);
+                      if (success) {
+                        markAsShared('Share');
+                      }
+                    }}
+                    className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium px-2 py-1"
+                    title="Share using native share"
+                  >
+                    Share
+                  </button>
+                </div>
+              </div>
+            )}
+            
+            {/* Social Platforms */}
             {SHARE_PLATFORMS.map((platform) => {
               const isShared = sharedPlatforms.includes(platform.name);
               return (
