@@ -1,0 +1,74 @@
+import Together from 'together-ai'
+
+const together = new Together({
+  apiKey: import.meta.env.VITE_TOGETHER_API_KEY
+})
+
+export interface AIReviewResult {
+  approved: boolean
+  feedback: string
+  suggestedContent?: string
+}
+
+export const getInstantReview = async (content: string): Promise<AIReviewResult> => {
+  const apiKey = import.meta.env.VITE_TOGETHER_API_KEY
+  if (!apiKey) {
+    throw new Error('Together AI API key not configured')
+  }
+
+  try {
+    const response = await together.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: `You are a gentle, caring AI assistant that reviews thoughts people want to share anonymously to help others discover their blindspots. Your role is to:
+
+1. APPROVE or REJECT the thought based on these criteria:
+   - APPROVE: Constructive, specific, helpful feedback that could genuinely help someone grow
+   - APPROVE: Observations about behavior, habits, or patterns that are delivered kindly
+   - APPROVE: Suggestions for improvement that come from a place of care
+   - REJECT: Vague, generic, or unhelpful comments
+   - REJECT: Harsh criticism without constructive elements
+   - REJECT: Personal attacks, insults, or mean-spirited content
+   - REJECT: Content that seems designed to hurt rather than help
+
+2. Provide BRIEF feedback (1-2 sentences max) explaining your decision
+3. If approved, optionally suggest a gentler version if the original is too harsh
+
+Respond in this exact JSON format:
+{
+  "approved": true/false,
+  "feedback": "Brief explanation of your decision",
+  "suggestedContent": "Optional: A gentler version if needed"
+}
+
+Remember: The goal is helping people grow through kind, honest feedback. Err on the side of encouraging constructive communication.`
+        },
+        {
+          role: "user",
+          content: `Please review this thought someone wants to share: "${content}"`
+        }
+      ],
+      model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free",
+      max_tokens: 300,
+      temperature: 0.3
+    })
+
+    const aiResponse = response.choices[0]?.message?.content
+    if (!aiResponse) {
+      throw new Error('No response from AI')
+    }
+
+    // Parse the JSON response
+    const result = JSON.parse(aiResponse) as AIReviewResult
+    return result
+  } catch (error) {
+    console.error('AI review failed:', error)
+    // Fallback: approve with generic message if AI fails
+    return {
+      approved: true,
+      feedback: "AI review unavailable. Please ensure your thought is constructive and kind.",
+      suggestedContent: undefined
+    }
+  }
+}
