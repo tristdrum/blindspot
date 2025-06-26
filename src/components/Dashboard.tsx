@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Layout } from './Layout'
-import { getFeedback, getFeedbackStats, markAsRead } from '../lib/feedback'
-import { FeedbackStats } from '../types'
+import { getFeedback, markAsRead } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Calendar, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link, Smartphone, Eye } from 'lucide-react'
+import { Share2, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link, Smartphone } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE, copyToClipboard, canUseWebShare, webShare } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
@@ -14,7 +13,6 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedback, setFeedback] = useState<Feedback[]>([])
-  const [stats, setStats] = useState<FeedbackStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
   const [showCopyMenu, setShowCopyMenu] = useState(false)
@@ -40,16 +38,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [feedbackResult, statsResult] = await Promise.all([
-          getFeedback(userId),
-          getFeedbackStats(userId)
-        ])
+        const feedbackResult = await getFeedback(userId)
 
         if (feedbackResult.error) throw feedbackResult.error
-        if (statsResult.error) throw statsResult.error
 
         setFeedback(feedbackResult.data || [])
-        setStats(statsResult.stats)
       } catch (error) {
         console.error('Error loading data:', error)
         toast.error('Failed to load data')
@@ -69,7 +62,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       setFeedback(prev => prev.map(f => 
         f.id === feedbackId ? { ...f, is_read: true } : f
       ))
-      setStats(prev => prev ? { ...prev, unread: prev.unread - 1 } : null)
     }
   }
 
@@ -237,39 +229,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Social Share Checklist */}
         <SocialShareChecklist shareUrl={shareUrl} />
-
-        {/* Stats */}
-        {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="flex items-center space-x-3">
-                <MessageSquare className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Total Thoughts</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="flex items-center space-x-3">
-                <Eye className="h-8 w-8 text-orange-600 dark:text-orange-400" />
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.unread}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Unread</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="flex items-center space-x-3">
-                <Calendar className="h-8 w-8 text-green-600 dark:text-green-400" />
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.thisWeek}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">This Week</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Feedback List */}
         <div className="space-y-4">
