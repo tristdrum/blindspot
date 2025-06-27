@@ -33,14 +33,14 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
               <Logo className="h-6 w-6" />
               <span className="text-xl text-gray-900 dark:text-white">blindspot</span>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-4">
               <ModeToggle />
               <button
                 onClick={handleSignOut}
                 className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
               >
                 <LogOut className="h-4 w-4" />
-                <span>sign out</span>
+                <span className="hidden sm:inline">exit</span>
               </button>
             </div>
           </div>

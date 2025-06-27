@@ -1,4 +1,4 @@
-import { Moon, Sun, Monitor } from "lucide-react"
+import { Moon, Sun, Palette } from "lucide-react"
 import { useTheme } from "./theme-provider"
 
 export function ModeToggle() {
@@ -20,7 +20,17 @@ export function ModeToggle() {
     } else if (theme === "dark") {
       return <Moon className="h-4 w-4" />
     } else {
-      return <Monitor className="h-4 w-4" />
+      return <Palette className="h-4 w-4" />
+    }
+  }
+
+  const getLabel = () => {
+    if (theme === "light") {
+      return "light"
+    } else if (theme === "dark") {
+      return "dark"
+    } else {
+      return "theme"
     }
   }
 
@@ -37,10 +47,11 @@ export function ModeToggle() {
   return (
     <button
       onClick={cycleTheme}
-      className="p-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+      className="flex items-center space-x-2 p-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
       title={getTooltip()}
     >
       {getIcon()}
+      <span className="hidden sm:inline">{getLabel()}</span>
     </button>
   )
 }
