@@ -55,16 +55,16 @@ export const LandingPage: React.FC = () => {
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
-            <h1 className="text-4xl md:text-5xl font-bold mb-8 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl mb-8 leading-relaxed bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
             </h1>
             
             <div className="space-y-4">
               <button
                 onClick={() => navigate('/auth')}
-                className="block w-full px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 font-semibold rounded-lg shadow-lg hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                className="block w-full px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
-                find your blindspot
+                find your blindspots
               </button>
               
               <button
@@ -92,16 +92,16 @@ export const LandingPage: React.FC = () => {
         </div>
         
         <div className="text-center space-y-6">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+          <h1 className="text-3xl leading-relaxed bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
           
           <div className="space-y-4">
             <button
               onClick={() => navigate('/auth')}
-              className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 font-semibold rounded-lg shadow-lg"
+              className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg"
             >
-              find your blindspot
+              find your blindspots
             </button>
             
             <button

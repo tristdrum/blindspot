@@ -117,7 +117,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">your blindspot dashboard</h1>
+          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">dashboard</h1>
           <p className="text-gray-600 dark:text-gray-400">share your link to discover your blindspots through anonymous thoughts</p>
         </div>
 
@@ -125,7 +125,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">your blindspot link</h2>
+            <h2 className="text-lg text-gray-900 dark:text-white">your blindspot link</h2>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
             <input
@@ -232,11 +232,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Feedback List */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">thoughts people shared</h2>
+          <h2 className="text-xl text-gray-900 dark:text-white">thoughts people shared</h2>
           {feedback.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">no thoughts yet</h3>
+              <h3 className="text-lg text-gray-900 dark:text-white mb-2">no thoughts yet</h3>
               <p className="text-gray-600 dark:text-gray-400">share your blindspot link to start receiving anonymous thoughts</p>
             </div>
           ) : (
@@ -270,7 +270,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   {!item.is_read && (
                     <button
                       onClick={() => handleMarkAsRead(item.id)}
-                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
+                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
                     >
                       mark as read
                     </button>
