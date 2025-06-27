@@ -256,7 +256,7 @@ export const FeedbackForm: React.FC = () => {
                       {aiReview.category === 'approve' 
                         ? 'approved for sharing' 
                         : aiReview.category === 'elaborate'
-                        ? 'accepted with suggestion'
+                        ? 'suggestion'
                         : 'needs improvement'}
                     </p>
                     <p className={`text-xs mt-1 ${
@@ -271,7 +271,7 @@ export const FeedbackForm: React.FC = () => {
                     {aiReview.suggestedContent && aiReview.category !== 'approve' && (
                       <div className="mt-3">
                         <p className="text-xs text-gray-700 dark:text-gray-300 mb-2">
-                          {aiReview.category === 'elaborate' ? 'suggested enhancement:' : 'suggested version:'}
+                          {aiReview.category === 'elaborate' ? 'rewrite:' : 'suggested version:'}
                         </p>
                         <div className="bg-white dark:bg-gray-700 rounded p-3 text-sm text-gray-800 dark:text-gray-200">
                           {aiReview.suggestedContent}
@@ -292,7 +292,7 @@ export const FeedbackForm: React.FC = () => {
                                 : 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
                             }`}
                           >
-                            {aiReview.category === 'elaborate' ? 'use enhanced version' : 'use suggested version'}
+                            {aiReview.category === 'elaborate' ? 'use rewrite' : 'use suggested version'}
                           </button>
                         </div>
                       </div>

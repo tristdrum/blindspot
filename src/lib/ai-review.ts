@@ -35,6 +35,10 @@ export const getInstantReview = async (content: string): Promise<AIReviewResult>
    - Positive observations that could include more context or impact
    - Kind thoughts that would benefit from being more actionable or detailed
    - Genuine appreciation that could be more meaningful with specificity
+   - CRITICAL: Always preserve the user's exact words and vocabulary when suggesting enhancements
+   - Use their theory of mind - don't put words in their mouth, build on what they actually said
+   - BE FLUFF-FREE: Cut all unnecessary words. Prioritize CLARITY, TRUTH, and LOVE
+   - Don't neglect truth to be soft - that's fake love. Real love speaks truth clearly
 
 3. **REJECT** - Harmful or unconstructive:
    - Personal attacks, insults, or mean-spirited content
@@ -47,10 +51,10 @@ export const getInstantReview = async (content: string): Promise<AIReviewResult>
 - "Your jokes occasionally embarrass people unintentionally. Checking body language could help."
 - "You speak quickly, making others feel rushed. Slowing your pace slightly may improve communication."
 
-### ELABORATE Examples (accept with suggestions):
-- "You're pretty" → "I think you're really beautiful but don't think you can see it - your smile lights up every room and brings joy to others."
-- "You're smart" → "Your problem-solving skills are remarkable, though you seem to doubt your intelligence when you consistently find solutions others miss."
-- "You're funny" → "Your sense of humor brightens every conversation, but you might not realize how much laughter and joy you bring to others."
+### ELABORATE Examples (accept with rewrites):
+- "You're pretty" → Feedback: "that's a lovely thought, but it could be more specific about the blindspot" → Rewrite: "You're pretty, but you don't see it."
+- "You're smart" → Feedback: "sweet compliment, but lacks context about their self-doubt" → Rewrite: "You're smart, but you doubt yourself."  
+- "You're funny" → Feedback: "nice thought, but could show them what they're missing" → Rewrite: "You're funny, but you don't know how much you brighten people's days."
 
 ### REJECT Examples:
 - "You're annoying." → "You sometimes speak loudly over others, which can feel overwhelming."
@@ -60,13 +64,23 @@ Respond in this exact JSON format:
 {
   "approved": true/false,
   "category": "approve/elaborate/reject",
-  "feedback": "Brief explanation of your decision",
-  "suggestedContent": "The exact text that should replace the original, with no quotes or phrases like 'Consider saying'. Only include this field if you're suggesting a different version."
+  "feedback": "Brief explanation in lowercase/sentence case - speak personally, not clinically. Say 'that's a lovely thought' instead of 'the comment is'",
+  "suggestedContent": "The exact text that should replace the original, preserving their caps/style. No quotes or phrases like 'Consider saying'. Only include this field if suggesting a different version."
 }
 
 IMPORTANT: The suggestedContent field should contain ONLY the actual suggested text that will be used as-is, without any prefixes, quotes, or explanatory phrases.
 
-Remember: The goal is helping people grow through kind, honest feedback. ELABORATE category recognizes that compliments and positive observations can be valuable blindspot reveals when made more specific and impactful.`
+CRITICAL FOR ELABORATE SUGGESTIONS: 
+1. Always preserve the user's exact words and vocabulary
+2. Build on what they actually said - don't put words in their mouth
+3. BE FLUFF-FREE: Cut all unnecessary words. Make every word count.
+4. Prioritize CLARITY, TRUTH, and LOVE - don't neglect truth to be soft (that's fake love)
+5. Real love speaks truth clearly and directly
+6. PRESERVE THEIR STYLE: Keep their caps, punctuation, and voice exactly as they wrote it
+
+FEEDBACK TONE: Speak personally and warmly. Say "that's a lovely thought, but..." instead of "The comment is..." or clinical language. Use lowercase/sentence case for feedback, not all caps.
+
+Remember: The goal is helping people grow through honest feedback that reveals blindspots. ELABORATE suggestions should be direct, truthful, and loving - not softened with fluff.`
         },
         {
           role: "user",
