@@ -77,10 +77,9 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, classNa
           cy="50"
           rx="90"
           ry="45"
-          fill="white"
           stroke="currentColor"
           strokeWidth="2"
-          className="text-gray-300 dark:text-gray-600"
+          className="fill-gray-100 dark:fill-gray-800 text-gray-300 dark:text-gray-600"
         />
         
         {/* Iris */}
