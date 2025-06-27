@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Send, Clock, Home, Sparkles, CheckCircle, XCircle, RefreshCw } from 'lucide-react'
+import { Send, Clock, Home, CheckCircle, XCircle } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { FeedbackForm as FeedbackFormType } from '../types'
@@ -17,28 +17,21 @@ export const FeedbackForm: React.FC = () => {
     delay: 'immediate'
   })
   const [loading, setLoading] = useState(false)
-  const [reviewLoading, setReviewLoading] = useState(false)
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
   const [finalContent, setFinalContent] = useState('')
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  const handleGetReview = async () => {
-    if (form.content.trim().length < 10) {
-      toast.error('please write more detailed thoughts (at least 10 characters)')
-      return
+  // Auto-resize textarea when content changes
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto'
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px'
     }
+  }, [form.content])
 
-    setReviewLoading(true)
-    try {
-      const review = await getInstantReview(form.content)
-      setAiReview(review)
-      setFinalContent(review.suggestedContent || form.content)
-    } catch (error) {
-      console.error('Error getting AI review:', error)
-      toast.error('failed to get ai review')
-    } finally {
-      setReviewLoading(false)
-    }
-  }
+  // Detect OS for keyboard shortcut
+  const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
+  const shortcutKey = isMac ? 'Cmd' : 'Ctrl'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -48,28 +41,44 @@ export const FeedbackForm: React.FC = () => {
       return
     }
 
-    if (!aiReview?.approved) {
-      toast.error('please get ai approval before submitting')
+    if (form.content.trim().length < 10) {
+      toast.error('please write more detailed thoughts (at least 10 characters)')
       return
     }
 
     setLoading(true)
 
     try {
-      const { error } = await submitFeedback(userId, {
-        ...form,
-        content: finalContent,
-        useAI: false // AI processing already done
-      })
-      if (error) throw error
-      
-      toast.success('your thought was shared successfully!')
-      setForm({ content: '', useAI: false, delay: 'immediate' })
-      setAiReview(null)
-      setFinalContent('')
+      // If no AI review yet, get it
+      if (!aiReview) {
+        const review = await getInstantReview(form.content)
+        setAiReview(review)
+        setFinalContent(review.suggestedContent || form.content)
+        setLoading(false)
+        return // Always stop here to show the review
+      }
+
+      // If AI review exists and is approved, submit
+      if (aiReview.approved) {
+        const { error } = await submitFeedback(userId, {
+          ...form,
+          content: finalContent || form.content,
+          useAI: false // AI processing already done
+        })
+        if (error) throw error
+        
+        toast.success('your thought was shared successfully!')
+        setForm({ content: '', useAI: false, delay: 'immediate' })
+        setAiReview(null)
+        setFinalContent('')
+      } else {
+        // If not approved, just show error
+        toast.error('please improve your feedback based on the AI suggestions')
+        setLoading(false)
+      }
     } catch (error) {
-      console.error('Error sharing thought:', error)
-      toast.error('failed to share your thought')
+      console.error('Error:', error)
+      toast.error('an error occurred')
     } finally {
       setLoading(false)
     }
@@ -81,10 +90,6 @@ export const FeedbackForm: React.FC = () => {
     { value: '1month', label: '1 month', description: 'deliver in 1 month' }
   ]
 
-  const resetReview = () => {
-    setAiReview(null)
-    setFinalContent('')
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors">
@@ -114,47 +119,28 @@ export const FeedbackForm: React.FC = () => {
                 your thought
               </label>
               <textarea
+                ref={textareaRef}
                 required
                 value={form.content}
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
-                  resetReview()
+                  setAiReview(null)
+                  setFinalContent('')
                 }}
-                rows={6}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                    e.preventDefault()
+                    handleSubmit(e as unknown as React.FormEvent)
+                  }
+                }}
+                style={{ minHeight: '150px', overflow: 'hidden' }}
                 className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 placeholder="share your honest thoughts, observations, or suggestions. what blindspots do you notice? be constructive and specific..."
               />
             </div>
 
-            {/* AI Review Section */}
-            {!aiReview ? (
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      get ai review
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleGetReview}
-                    disabled={reviewLoading || form.content.trim().length < 10}
-                    className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    {reviewLoading ? (
-                      <RefreshCw className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-4 w-4" />
-                    )}
-                    <span>{reviewLoading ? 'reviewing...' : 'instant review'}</span>
-                  </button>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                  ai will review your thought for constructiveness and suggest improvements if needed
-                </p>
-              </div>
-            ) : (
+            {/* AI Review Results */}
+            {aiReview && (
               <div className={`rounded-lg p-4 ${
                 aiReview.approved 
                   ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' 
@@ -192,29 +178,28 @@ export const FeedbackForm: React.FC = () => {
                         <div className="flex space-x-2 mt-2">
                           <button
                             type="button"
-                            onClick={() => setFinalContent(aiReview.suggestedContent!)}
+                            onClick={() => {
+                              setForm({ ...form, content: aiReview.suggestedContent! })
+                              setAiReview(null)
+                              setFinalContent('')
+                            }}
                             className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                           >
                             use suggested version
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setFinalContent(form.content)}
-                            className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                          >
-                            keep original
-                          </button>
+                          {aiReview.approved && (
+                            <button
+                              type="button"
+                              onClick={() => setFinalContent(form.content)}
+                              className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                            >
+                              keep original
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={resetReview}
-                    className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                  >
-                    edit
-                  </button>
                 </div>
               </div>
             )}
@@ -253,7 +238,7 @@ export const FeedbackForm: React.FC = () => {
                         name="delay"
                         value={option.value}
                         checked={form.delay === option.value}
-                        onChange={(e) => setForm({ ...form, delay: e.target.value as any })}
+                        onChange={(e) => setForm({ ...form, delay: e.target.value as 'immediate' | '1week' | '1month' })}
                         className="sr-only"
                       />
                       <span className="text-sm font-medium text-gray-900 dark:text-white">
@@ -271,15 +256,16 @@ export const FeedbackForm: React.FC = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={loading || !aiReview?.approved}
+              disabled={loading || form.content.trim().length < 10}
               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+              title={`${shortcutKey}+Enter to submit`}
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>share thought</span>
+                  <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
                 </>
               )}
             </button>

@@ -33,14 +33,16 @@ export const getInstantReview = async (content: string): Promise<AIReviewResult>
    - REJECT: Content that seems designed to hurt rather than help
 
 2. Provide BRIEF feedback (1-2 sentences max) explaining your decision
-3. If approved, optionally suggest a gentler version if the original is too harsh
+3. If rejected or if the original could be improved, provide a suggested version in suggestedContent
 
 Respond in this exact JSON format:
 {
   "approved": true/false,
   "feedback": "Brief explanation of your decision",
-  "suggestedContent": "Optional: A gentler version if needed"
+  "suggestedContent": "The exact text that should replace the original, with no quotes or phrases like 'Consider saying'. Only include this field if you're suggesting a different version."
 }
+
+IMPORTANT: The suggestedContent field should contain ONLY the actual suggested text that will be used as-is, without any prefixes, quotes, or explanatory phrases.
 
 Remember: The goal is helping people grow through kind, honest feedback. Err on the side of encouraging constructive communication.`
         },
