@@ -6,6 +6,33 @@
   html {
     font-weight: 100;
   }
+
+  :root {
+    --spotlight-color: rgba(255, 215, 0, 0.15);
+    --spotlight-transparent: transparent;
+  }
+
+  /* Dark Reader compatibility */
+  html[data-darkreader-mode="dynamic"] :root,
+  html[data-darkreader-mode="filter"] :root {
+    --spotlight-color: rgba(255, 215, 0, 0.08);
+  }
+
+  /* Spotlight effect class */
+  .spotlight-effect {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    transition: opacity 300ms;
+    will-change: background;
+  }
+
+  @media (max-width: 768px) {
+    .spotlight-effect {
+      display: none;
+    }
+  }
 }
 
 /* Onest font weight utilities */

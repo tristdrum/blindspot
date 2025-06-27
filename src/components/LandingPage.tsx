@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
 import { ModeToggle } from './mode-toggle'
@@ -9,8 +9,14 @@ export const LandingPage: React.FC = () => {
   const [showText, setShowText] = useState(false)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+  const rafId = useRef<number>()
+  
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (rafId.current) {
+      cancelAnimationFrame(rafId.current)
+    }
+    
+    rafId.current = requestAnimationFrame(() => {
       const screenWidth = window.innerWidth
       const mouseX = e.clientX
       const mouseY = e.clientY
@@ -26,19 +32,26 @@ export const LandingPage: React.FC = () => {
       } else {
         setShowText(false)
       }
-    }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+    })
   }, [])
+
+  useEffect(() => {
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (rafId.current) {
+        cancelAnimationFrame(rafId.current)
+      }
+    }
+  }, [handleMouseMove])
 
   return (
     <div className="min-h-screen bg-gray-900 dark:bg-black relative overflow-x-hidden">
       {/* Spotlight effect */}
       <div 
-        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 hidden md:block"
+        className="spotlight-effect"
         style={{
-          background: `radial-gradient(circle 200px at ${mousePosition.x}px ${mousePosition.y}px, rgba(255, 215, 0, 0.15), transparent 40%)`,
+          background: `radial-gradient(circle 200px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 40%)`,
         }}
       />
       
