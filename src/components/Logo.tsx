@@ -7,7 +7,7 @@ interface LogoProps {
 export const Logo: React.FC<LogoProps> = ({ className }) => {
   return (
     <img 
-      src="/logo.png" 
+      src="/blindspot-logo.svg" 
       alt="Blindspot Logo" 
       className={className}
     />
