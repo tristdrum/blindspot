@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Send, Clock, CheckCircle, XCircle } from 'lucide-react'
+import { Send, Clock, CheckCircle, XCircle, HelpCircle } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { FeedbackForm as FeedbackFormType } from '../types'
@@ -19,6 +19,7 @@ export const FeedbackForm: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
   const [finalContent, setFinalContent] = useState('')
+  const [showTooltip, setShowTooltip] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Auto-resize textarea when content changes
@@ -115,7 +116,45 @@ export const FeedbackForm: React.FC = () => {
       {/* Centered Form - Absolute positioning */}
       <div className="absolute top-[47%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl px-4">
         {/* Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4 relative">
+            {/* Help Icon with Tooltip */}
+            <div 
+              className="absolute top-4 right-4"
+              onMouseEnter={() => setShowTooltip(true)}
+              onMouseLeave={() => setShowTooltip(false)}
+            >
+              <button
+                type="button"
+                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                aria-label="Learn about the FBI feedback method"
+              >
+                <HelpCircle className="h-4 w-4" />
+              </button>
+              
+              {/* Tooltip */}
+              {showTooltip && (
+                <div className="absolute top-6 right-0 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 z-10 transition-all duration-200 ease-in-out select-text">
+                  <div className="text-sm text-gray-700 dark:text-gray-300">
+                    <p className="font-semibold mb-2">Try the FBI feedback method:</p>
+                    <ul className="space-y-2 mb-3">
+                      <li><span className="font-medium">Feelings:</span> Start with how you felt.</li>
+                      <li><span className="font-medium">Behaviour:</span> Clearly state the specific behaviour that caused it.</li>
+                      <li><span className="font-medium">Impact:</span> Share the impact it had on you personally.</li>
+                    </ul>
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
+                      <p className="font-medium mb-1">Example:</p>
+                      <p className="text-xs italic text-gray-600 dark:text-gray-400 mb-2">
+                        "I felt hurt (Feeling) when you joked about my mistake in front of others (Behaviour) because it made it harder for me to trust you (Impact)."
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        Using FBI helps your feedback be clear, gentle, and constructive.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            
             <form onSubmit={handleSubmit} className="space-y-4">
             {/* Feedback Content */}
             <div>
