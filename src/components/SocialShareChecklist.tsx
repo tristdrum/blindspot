@@ -9,7 +9,6 @@ import {
   Instagram,
   Linkedin,
   ExternalLink,
-  Link,
   Copy,
   Mail
 } from 'lucide-react';
@@ -414,7 +413,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                     <button
                       onClick={() => handleShare(platform.name)}
                       disabled={copyingPlatform === platform.name}
-                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
+                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
                       title="share with message"
                     >
                       {copyingPlatform === platform.name ? (
@@ -431,7 +430,6 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                       className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 p-1"
                       title="share link only"
                     >
-                      <Link className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
