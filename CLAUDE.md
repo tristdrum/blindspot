@@ -69,3 +69,7 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 **Updating UI components**: Components in `src/components/` use Tailwind classes with dark mode support
 
 **Database migrations**: Add new migrations to `supabase/migrations/` following existing naming patterns
+
+### Git Commit Guidelines
+
+**Never co-author yourself**: Do not add Co-Authored-By lines for Claude in commit messages
