@@ -21,6 +21,7 @@ export const FeedbackForm: React.FC = () => {
   const [showTooltip, setShowTooltip] = useState(false)
   const [originalContent, setOriginalContent] = useState('')
   const [nickname, setNickname] = useState('someone')
+  const [buttonWasShown, setButtonWasShown] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Fetch user nickname on component mount
@@ -35,10 +36,48 @@ export const FeedbackForm: React.FC = () => {
   // ⚠️ DO NOT MODIFY - this is what makes the form grow naturally!
   useEffect(() => {
     if (textareaRef.current) {
+      // Capture current scroll position to prevent viewport jumping
+      const currentScrollY = window.scrollY
+      
       textareaRef.current.style.height = 'auto'
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px'
+      
+      // Restore scroll position to prevent jumping when textarea grows
+      window.scrollTo(0, currentScrollY)
     }
   }, [form.content])
+
+  // Smooth scroll to bottom when AI review loads
+  useEffect(() => {
+    if (aiReview) {
+      // Small delay to ensure DOM has updated
+      setTimeout(() => {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: 'smooth'
+        })
+      }, 100)
+    }
+  }, [aiReview])
+
+  // Smooth scroll when submit button first appears
+  useEffect(() => {
+    const shouldShowButton = form.content.trim().length >= 10
+    
+    if (shouldShowButton && !buttonWasShown) {
+      setButtonWasShown(true)
+      // Small delay to ensure DOM has updated
+      setTimeout(() => {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: 'smooth'
+        })
+      }, 100)
+    } else if (!shouldShowButton && buttonWasShown) {
+      // Reset when content goes below threshold
+      setButtonWasShown(false)
+    }
+  }, [form.content, buttonWasShown])
 
   // Detect OS for keyboard shortcut
   const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
