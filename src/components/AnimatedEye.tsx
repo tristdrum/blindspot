@@ -5,9 +5,10 @@ interface AnimatedEyeProps {
   isLookingLeft: boolean
   isTouchDevice: boolean
   className?: string
+  gradientId?: string
 }
 
-export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouchDevice, className = '' }) => {
+export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouchDevice, className = '', gradientId = 'irisGradient' }) => {
   const eyeRef = useRef<HTMLDivElement>(null)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const [randomPosition, setRandomPosition] = useState({ x: 0, y: 0 })
@@ -38,10 +39,10 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
   useEffect(() => {
     if (isTouchDevice) {
       const interval = setInterval(() => {
-        const x = (Math.random() - 0.5) * 20
-        const y = (Math.random() - 0.5) * 10
+        const x = (Math.random() - 0.5) * 40
+        const y = (Math.random() - 0.5) * 20
         setRandomPosition({ x, y })
-      }, 2000)
+      }, 1500)
 
       return () => clearInterval(interval)
     }
@@ -61,7 +62,7 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
         style={{ filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))' }}
       >
         <defs>
-          <linearGradient id="irisGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="rgb(37 99 235)" />
             <stop offset="100%" stopColor="rgb(147 51 234)" />
           </linearGradient>
@@ -87,7 +88,7 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
             cx="100"
             cy="50"
             r="25"
-            fill="url(#irisGradient)"
+            fill={`url(#${gradientId})`}
           />
           
           {/* Pupil - Heart icon */}
