@@ -190,6 +190,17 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     }
   }, [isExpanded]);
 
+  // Helper function to extract message from fullMessage (removing the URL)
+  const extractMessageFromFullMessage = (fullMsg: string): string => {
+    // Find the last occurrence of the shareUrl and remove it
+    const lastUrlIndex = fullMsg.lastIndexOf(shareUrl);
+    if (lastUrlIndex !== -1) {
+      // Remove the URL and any trailing newlines
+      return fullMsg.substring(0, lastUrlIndex).trim();
+    }
+    return fullMsg;
+  };
+
   const handleShare = (platform: string, linkOnly: boolean = false) => {
     const platformLower = platform.toLowerCase();
     
@@ -199,7 +210,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       setCopyingPlatform(platform);
       
       // Copy the message
-      const textToCopy = `${SHARE_MESSAGE}\n\n${shareUrl}`;
+      const textToCopy = fullMessage;
       copyToClipboard(textToCopy).then(success => {
         if (success) {
           // Show toast immediately
@@ -255,7 +266,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       // Email, Slack, Twitter, WhatsApp, LinkedIn - direct share
       const shareLink = linkOnly 
         ? generateShareUrl(platform, shareUrl, '') // Empty message for link-only
-        : generateShareUrl(platform, shareUrl);
+        : generateShareUrl(platform, shareUrl, extractMessageFromFullMessage(fullMessage));
       
       window.open(shareLink, '_blank', 'width=600,height=400');
       if (!linkOnly) {
