@@ -2,10 +2,12 @@ import { supabase } from './supabase'
 import { FeedbackForm } from '../types'
 
 export const submitFeedback = async (userId: string, feedback: FeedbackForm) => {
+  const randomHours = () => (Math.random() * 96 - 48) * 60 * 60 * 1000
+  
   const delayMap = {
     immediate: null,
-    '1week': new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    '1month': new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    '1week': new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + randomHours()).toISOString(),
+    '1month': new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 + randomHours()).toISOString(),
   }
 
   const { data, error } = await supabase

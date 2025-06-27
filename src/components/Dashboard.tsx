@@ -72,7 +72,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-      hour: '2-digit',
+      hour: 'numeric',
       minute: '2-digit'
     })
   }
@@ -165,7 +165,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       )}
                     </div>
                     <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatDate(item.created_at)}
+                      {formatDate(item.delay_until || item.created_at)}
                     </span>
                   </div>
                   <p className="text-gray-800 dark:text-gray-200 mb-4 leading-relaxed">{item.content}</p>
