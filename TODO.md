@@ -49,10 +49,9 @@
 
 ## 6. Marketing Site
 - [ ] **Landing page** (`blindspot.ltd` root):
-  - Full-width eye that follows cursor.
-  - Reveal glittering gold text behind: "You cannot fix what you cannot see."
-  - Minimal header: CTA "Claim your link", small "Sign in".
-- [ ] Build with same stack or static HTML.
+  - 2/3 width eye (right hand side) that follows cursor on desktop (mobile it just looks around).
+  - the left 1/3 is in the dark but when the eye looks at the left of the screen it should reveal glittering gold text behind: "You cannot fix what you cannot see."
+  - also in gold text, there should be a CTA "Claim your link", small "Sign in".
 
 ---
 
@@ -86,11 +85,17 @@ add an install open on mobile (install PWA to home screen) KISS. discrete.
 
 get a theme/design for the app.
 
+no capital letters anywhere in the app. search and remvoe them all extensively. (not even in share sheets/messages/brand name/etc))
 
 
+emails. send once a day. each thought get's marked if it's been read or not (and if it's been read, it's not sent again) Supabase edge function will be triggered by cron. we use resend (max 3000 emails per day) remember we only send sometimes a week or month affter people submit the thought (their preference, need to make sure we respect that)
 
 
+add sign in with apple & google.
 
+add ability to delete a thought
+
+add ability to delete your account
 
 ---
 

@@ -7,6 +7,7 @@ import { supabase } from './lib/supabase'
 import { AuthForm } from './components/AuthForm'
 import { Dashboard } from './components/Dashboard'
 import { FeedbackForm } from './components/FeedbackForm'
+import { LandingPage } from './components/LandingPage'
 import { ThemeProvider } from './components/theme-provider'
 import { User } from '@supabase/supabase-js'
 
@@ -72,9 +73,19 @@ function App() {
                 user ? (
                   <Dashboard userId={user.id} />
                 ) : (
-                  <AuthForm onSuccess={() => {}} />
+                  <LandingPage />
                 )
               } 
+            />
+            <Route 
+              path="/auth" 
+              element={
+                user ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <AuthForm onSuccess={() => {}} />
+                )
+              }
             />
             <Route 
               path="/love/:userId" 
