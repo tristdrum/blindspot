@@ -115,22 +115,51 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const resizeTextarea = () => {
     const textarea = textareaRef.current;
     if (textarea) {
+      // Reset height to auto first
       textarea.style.height = 'auto';
-      textarea.style.height = `${Math.max(textarea.scrollHeight, 120)}px`;
+      
+      // Count actual lines in the content
+      const lineCount = (fullMessage.match(/\n/g) || []).length + 1;
+      
+      // Get actual computed line height from the element
+      const computedStyle = window.getComputedStyle(textarea);
+      const actualLineHeight = parseFloat(computedStyle.lineHeight) || 24;
+      const paddingTop = parseFloat(computedStyle.paddingTop) || 12;
+      const paddingBottom = parseFloat(computedStyle.paddingBottom) || 12;
+      
+      // Calculate height based on actual content
+      const calculatedHeight = (lineCount * actualLineHeight) + paddingTop + paddingBottom;
+      
+      // Set the height to show all content
+      textarea.style.height = `${Math.max(calculatedHeight, textarea.scrollHeight)}px`;
     }
   };
 
   useEffect(() => {
-    resizeTextarea();
+    // Use requestAnimationFrame to ensure DOM is updated
+    const timer = requestAnimationFrame(() => {
+      requestAnimationFrame(resizeTextarea);
+    });
+    return () => cancelAnimationFrame(timer);
   }, [fullMessage]);
 
   useEffect(() => {
     // Initial resize after component mounts with better timing
     const timer = requestAnimationFrame(() => {
-      requestAnimationFrame(resizeTextarea);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resizeTextarea);
+      });
     });
     return () => cancelAnimationFrame(timer);
   }, []);
+
+  // Resize when the section expands/collapses
+  useEffect(() => {
+    if (isExpanded) {
+      // Resize immediately when expanded - no delay
+      requestAnimationFrame(resizeTextarea);
+    }
+  }, [isExpanded]);
 
   const handleShare = (platform: string, linkOnly: boolean = false) => {
     const platformLower = platform.toLowerCase();
@@ -253,9 +282,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                   setFullMessage(e.target.value);
                   requestAnimationFrame(resizeTextarea);
                 }}
-                className="flex-1 px-4 py-3 bg-transparent border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden"
+                className="flex-1 px-4 py-3 bg-transparent border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden transition-all duration-200"
                 placeholder="Edit your share message..."
-                style={{ minHeight: '120px' }}
               />
               <div className="flex flex-col space-y-2">
                 <button

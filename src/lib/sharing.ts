@@ -1,6 +1,15 @@
-export const SHARE_MESSAGE = `i have blind spots—you see them, i don't.
-please help me grow by gently pointing one out.
-15 seconds, completely anonymous, safe, and free.`;
+export const SHARE_MESSAGE = `i have blind spots — you may see them
+
+                                       i don't
+
+please help me grow by gently pointing one out
+
+it'll take you 15 seconds
+it'll make me a better human
+
+completely anonymous
+completely safe
+completely free`;
 
 export interface SharePlatform {
   name: string;
