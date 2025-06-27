@@ -73,3 +73,7 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 ### Git Commit Guidelines
 
 **Never co-author yourself**: Do not add Co-Authored-By lines for Claude in commit messages
+
+### Development Notes
+
+**Do not run dev server**: Do not run `npm run dev` or any development server commands
