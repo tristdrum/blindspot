@@ -246,17 +246,6 @@ export const FeedbackForm: React.FC = () => {
               </div>
             )}
 
-            {/* Final Content Preview */}
-            {aiReview?.approved && finalContent && (
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  final thought to be shared:
-                </p>
-                <p className="text-sm text-gray-800 dark:text-gray-200 italic">
-                  "{finalContent}"
-                </p>
-              </div>
-            )}
 
             {/* Delivery Delay */}
             {aiReview?.approved && (
