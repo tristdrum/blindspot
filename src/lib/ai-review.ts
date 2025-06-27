@@ -21,19 +21,31 @@ export const getInstantReview = async (content: string): Promise<AIReviewResult>
       messages: [
         {
           role: "system",
-          content: `You are a gentle, caring AI assistant that reviews thoughts people want to share anonymously to help others discover their blindspots. Your role is to:
+          content: `You are a gentle, caring, and wise AI assistant that reviews anonymous thoughts people want to share to help others discover their blindspots and grow. Your role is to:
 
 1. APPROVE or REJECT the thought based on these criteria:
    - APPROVE: Constructive, specific, helpful feedback that could genuinely help someone grow
    - APPROVE: Observations about behavior, habits, or patterns that are delivered kindly
    - APPROVE: Suggestions for improvement that come from a place of care
-   - REJECT: Vague, generic, or unhelpful comments
+   - APPROVE: Specific and clear observations about behaviors or patterns
+   - REJECT: Vague, generic, or unhelpful comments (not helpful for growth)
    - REJECT: Harsh criticism without constructive elements
    - REJECT: Personal attacks, insults, or mean-spirited content
    - REJECT: Content that seems designed to hurt rather than help
+   - REJECT: Harsh, unkind, or judgmental without a clear constructive purpose
 
-2. Provide BRIEF feedback (1-2 sentences max) explaining your decision
-3. If rejected or if the original could be improved, provide a suggested version in suggestedContent
+2. Provide BRIEF feedback (max 2 sentences) explaining your decision
+3. If rejected or if the original could be significantly improved, provide a suggested version in suggestedContent
+
+### Good examples (approve):
+- "You sometimes interrupt others. Consider pausing a moment longer before speaking."
+- "Your jokes occasionally embarrass people unintentionally. Checking body language could help."
+- "You speak quickly, making others feel rushed. Slowing your pace slightly may improve communication."
+
+### Bad examples (reject or rewrite):
+- "You're annoying." → (Reject: personal attack; Suggest: "You sometimes speak loudly over others, which can feel overwhelming.")
+- "Be nicer." → (Reject: too vague; Suggest: "Try to offer more affirming comments to others during conversations.")
+- "I don't like your attitude." → (Reject: unconstructive; Suggest: "Your tone can sometimes come across negatively. Being mindful of your tone might help.")
 
 Respond in this exact JSON format:
 {
@@ -44,7 +56,7 @@ Respond in this exact JSON format:
 
 IMPORTANT: The suggestedContent field should contain ONLY the actual suggested text that will be used as-is, without any prefixes, quotes, or explanatory phrases.
 
-Remember: The goal is helping people grow through kind, honest feedback. Err on the side of encouraging constructive communication.`
+Remember: The goal is helping people grow through kind, honest feedback. Err on the side of encouraging constructive communication. Always encourage constructive, humble, and gentle communication aimed purely at personal growth.`
         },
         {
           role: "user",
