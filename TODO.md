@@ -51,7 +51,7 @@
 - [x] **Landing page** (`blindspot.ltd` root):
   - 2/3 width eye (right hand side) that follows cursor on desktop (mobile it just looks around).
   - the left 1/3 is in the dark but when the eye looks at the left of the screen it should reveal glittering gold text behind: "You cannot fix what you cannot see."
-  - also in gold text, there should be a CTA "find your blindspot", small "Sign in".
+  - also in gold text, there should be a CTA "find your blindspots", small "Sign in".
 
 ---
 
@@ -79,23 +79,23 @@
 - [ ] After you share your link a new thing should show (SUBTLE) on the dashbaord encouraging them for being BRAVE. 
 - [ ] AND also saying that you'll receive an email when a new thought is shared.
 
-make design more subtle (less hard borders. think a bit of apples new liquid glass vibes (do web R&D on it before you omplement (NB if you are an AI AGENT, search the web bc it's a breand new way to deisgn )))
+- [ ] make design more subtle (less hard borders. think a bit of apples new liquid glass vibes (do web R&D on it before you omplement (NB if you are an AI AGENT, search the web bc it's a breand new way to deisgn )))
 
-add an install open on mobile (install PWA to home screen) KISS. discrete. 
+- [ ] add an install open on mobile (install PWA to home screen) KISS. discrete. 
 
-get a theme/design for the app.
+- [ ] get a theme/design for the app.
 
-no capital letters anywhere in the app. search and remvoe them all extensively. (not even in share sheets/messages/brand name/etc))
+- [ ] no capital letters anywhere in the app. search and remvoe them all extensively. (not even in share sheets/messages/brand name/etc))
 
 
 emails. send once a day. each thought get's marked if it's been read or not (and if it's been read, it's not sent again) Supabase edge function will be triggered by cron. we use resend (max 3000 emails per day) remember we only send sometimes a week or month affter people submit the thought (their preference, need to make sure we respect that)
 
 
-add sign in with apple & google.
+- [ ] add sign in with apple & google.
 
-add ability to delete a thought
+- [ ] add ability to delete a thought
 
-add ability to delete your account
+- [ ] add ability to delete your account
 
 ---
 
@@ -103,3 +103,24 @@ add ability to delete your account
 - [ ] Private beta with closest friends & family.
 - [ ] Gather feedback, patch critical UX bugs.
 - [ ] Announce publicly on socials (use checklist).
+
+
+- [ ] fallback to 4.1 nano from OpenAI if the first AI review call doesn/t return in 1 second.
+
+- [ ] use this font:
+Embed code in the <head> of your html
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">
+Onest: CSS class for a variable style
+
+// <weight>: Use a value from 100 to 900
+// <uniquifier>: Use a unique and descriptive class name
+
+.onest-<uniquifier> {
+  font-family: "Onest", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: <weight>;
+  font-style: normal;
+}

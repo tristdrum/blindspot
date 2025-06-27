@@ -50,7 +50,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
             <div className="flex justify-center mb-4">
               <Logo className="h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl text-gray-900 dark:text-white mb-2">
               blindspot
             </h1>
             <p className="text-gray-600 dark:text-gray-400">

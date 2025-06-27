@@ -156,9 +156,6 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
         <div className="flex items-center space-x-3">
           <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           <h3 className="text-lg text-gray-900 dark:text-white">the truth will set you free</h3>
-          <span className="text-sm text-gray-600 dark:text-gray-400">
-            ({sharedPlatforms.length}/{SHARE_PLATFORMS.length} shared)
-          </span>
         </div>
         {isExpanded ? (
           <ChevronUp className="h-5 w-5 text-gray-400" />

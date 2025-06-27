@@ -97,7 +97,7 @@ export const FeedbackForm: React.FC = () => {
           <div className="flex justify-center mb-4">
             <Logo className="h-8 w-8" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">
             share a thought
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
@@ -110,7 +110,7 @@ export const FeedbackForm: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Feedback Content */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                 your thought
               </label>
               <textarea
