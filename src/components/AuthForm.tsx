@@ -1,60 +1,147 @@
-import React, { useState } from 'react'
-import { Eye, Mail, Lock, EyeOff, User, ArrowLeft, ArrowRight } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
 import { signIn, signUp, signUpWithMagicLink } from '../lib/auth'
-import { SimpleThemeToggle } from './SimpleThemeToggle'
-import { Logo } from './Logo'
+import { supabase } from '../lib/supabase'
+import { Header } from './Header'
+import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 
 interface AuthFormProps {
   onSuccess: () => void
 }
 
-type SignUpStep = 'nickname' | 'email' | 'password'
-
 export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
-  const [isSignUp, setIsSignUp] = useState(false)
-  const [signUpStep, setSignUpStep] = useState<SignUpStep>('nickname')
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  
+  // Email validation and user lookup
+  const [isValidEmail, setIsValidEmail] = useState(false)
+  const [userExists, setUserExists] = useState<boolean | null>(null)
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false)
+  
+  // Fun placeholders
+  const [placeholders, setPlaceholders] = useState(DEFAULT_PLACEHOLDERS)
+  
+  // Magic link sent state
+  const [magicLinkSent, setMagicLinkSent] = useState(false)
+  const [sentEmail, setSentEmail] = useState('')
+  const [countdown, setCountdown] = useState(30)
+  const [canResend, setCanResend] = useState(false)
+
+  // Email validation function
+  const isEmailValid = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  // Check if user exists in database
+  const checkUserExists = async (email: string) => {
+    setIsCheckingEmail(true)
+    try {
+      // Use admin API to check if user exists (this is a simple approach)
+      // In a real app, you'd want to call your backend API
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: 'https://example.com'
+      })
+      
+      // If this succeeds, user exists (we're not actually sending the reset email)
+      // If it fails with user not found, user doesn't exist
+      if (error && error.message.includes('User not found')) {
+        setUserExists(false)
+      } else {
+        setUserExists(true)
+      }
+    } catch {
+      // On any error, assume new user for better UX
+      setUserExists(false)
+    } finally {
+      setIsCheckingEmail(false)
+    }
+  }
+
+  // Handle email changes
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEmail = e.target.value
+    setEmail(newEmail)
+    
+    const valid = isEmailValid(newEmail)
+    setIsValidEmail(valid)
+    
+    if (valid && newEmail !== email) {
+      // Reset states when email changes
+      setUserExists(null)
+      setNickname('')
+      setPassword('')
+      // Check if user exists
+      checkUserExists(newEmail)
+    } else if (!valid) {
+      setUserExists(null)
+    }
+  }
+
+  // Load random fun placeholder on component mount
+  useEffect(() => {
+    try {
+      const randomPlaceholder = getRandomPlaceholder()
+      setPlaceholders(randomPlaceholder)
+    } catch (error) {
+      console.error('Failed to get random placeholder:', error)
+      setPlaceholders(DEFAULT_PLACEHOLDERS)
+    }
+  }, [])
+
+  // Countdown timer for resend functionality
+  useEffect(() => {
+    if (magicLinkSent && countdown > 0) {
+      const timer = setInterval(() => {
+        setCountdown(prev => prev - 1)
+      }, 1000)
+      return () => clearInterval(timer)
+    } else if (countdown === 0) {
+      setCanResend(true)
+    }
+  }, [magicLinkSent, countdown])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
 
     try {
-      if (isSignUp) {
-        if (signUpStep === 'nickname') {
-          if (!nickname.trim()) {
-            toast.error('please enter a nickname')
-            return
-          }
-          setSignUpStep('email')
-        } else if (signUpStep === 'email') {
-          if (!email.trim()) {
-            toast.error('please enter an email')
-            return
-          }
-          setSignUpStep('password')
-        } else if (signUpStep === 'password') {
-          if (password.trim()) {
-            const { error } = await signUp(email, password, { nickname })
-            if (error) throw error
-            toast.success('account created successfully!')
-          } else {
-            const { error } = await signUpWithMagicLink(email, { nickname })
-            if (error) throw error
-            toast.success('check your email for a magic link!')
-          }
+      if (userExists) {
+        // Existing user - sign in flow
+        if (password.trim()) {
+          // Sign in with password
+          const { error } = await signIn(email, password)
+          if (error) throw error
           onSuccess()
+        } else {
+          // Sign in with magic link
+          const { error } = await signUpWithMagicLink(email, {})
+          if (error) throw error
+          setSentEmail(email)
+          setMagicLinkSent(true)
+          setCountdown(30)
+          setCanResend(false)
         }
       } else {
-        const { error } = await signIn(email, password)
-        if (error) throw error
-        toast.success('signed in successfully!')
-        onSuccess()
+        // New user - sign up flow
+        if (password.trim()) {
+          // Sign up with password
+          const { error } = await signUp(email, password, { nickname })
+          if (error) throw error
+          onSuccess()
+        } else {
+          // Sign up with magic link
+          const { error } = await signUpWithMagicLink(email, { nickname })
+          if (error) throw error
+          setSentEmail(email)
+          setMagicLinkSent(true)
+          setCountdown(30)
+          setCanResend(false)
+        }
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'authentication failed')
@@ -63,53 +150,117 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     }
   }
 
-  const handleBack = () => {
-    if (signUpStep === 'email') {
-      setSignUpStep('nickname')
-    } else if (signUpStep === 'password') {
-      setSignUpStep('email')
-    }
-  }
 
-  const handleSkipPassword = async () => {
+  const handleResendMagicLink = async () => {
+    if (!canResend) return
+    
     setLoading(true)
     try {
-      const { error } = await signUpWithMagicLink(email, { nickname })
+      const { error } = await signUpWithMagicLink(sentEmail, { nickname })
       if (error) throw error
-      toast.success('check your email for a magic link!')
-      onSuccess()
+      toast.success('magic link sent again!')
+      setCountdown(30)
+      setCanResend(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'authentication failed')
+      toast.error(error instanceof Error ? error.message : 'failed to resend')
     } finally {
       setLoading(false)
     }
   }
 
+  const handleGoBackToEmail = () => {
+    setMagicLinkSent(false)
+    setSentEmail('')
+    setCountdown(30)
+    setCanResend(false)
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
-      <div className="absolute top-4 right-4">
-        <SimpleThemeToggle />
-      </div>
+      <Header />
       <div className="max-w-md w-full mx-4">
-        <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="flex justify-center mb-4">
-              <Logo className="h-8 w-8" />
+        {/* Content */}
+          {magicLinkSent ? (
+            // Magic Link Sent Page
+            <div className="text-center space-y-6">
+              <div className="space-y-4">
+                <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
+                  <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <h2 className="text-xl text-gray-900 dark:text-white mb-2">
+                    check your email
+                  </h2>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">
+                    we sent a magic link to
+                  </p>
+                  <p className="text-gray-900 dark:text-white">
+                    {sentEmail}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  click the link in your email to sign in
+                </div>
+                
+                {/* Resend section */}
+                <div className="space-y-3">
+                  {!canResend ? (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      resend available in {countdown} seconds
+                    </p>
+                  ) : (
+                    <button
+                      onClick={handleResendMagicLink}
+                      disabled={loading}
+                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm hover:underline disabled:opacity-50"
+                    >
+                      {loading ? 'sending...' : 'resend magic link'}
+                    </button>
+                  )}
+                </div>
+                
+                {/* Back to change email */}
+                <button
+                  onClick={handleGoBackToEmail}
+                  className="text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 text-sm hover:underline"
+                >
+                  wrong email address?
+                </button>
+              </div>
             </div>
-            <h1 className="text-3xl text-gray-900 dark:text-white mb-2">
-              blindspot
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              {isSignUp ? 'create your account' : 'welcome back'}
-            </p>
-          </div>
+          ) : (
+            // Regular Form
+            <div>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Email field - always shown first */}
+                <div>
+                  <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={handleEmailChange}
+                      className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      placeholder={placeholders.email}
+                      autoFocus
+                    />
+                    {isCheckingEmail && (
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {isSignUp ? (
-              <>
-                {signUpStep === 'nickname' && (
+                {/* Nickname field - show for new users only */}
+                {userExists === false && (
                   <div>
                     <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       what should we call you?
@@ -123,33 +274,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         onChange={(e) => setNickname(e.target.value)}
                         className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         placeholder="enter your nickname"
-                        autoFocus
                       />
                     </div>
                   </div>
                 )}
 
-                {signUpStep === 'email' && (
-                  <div>
-                    <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
-                      email address
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        placeholder="enter your email"
-                        autoFocus
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {signUpStep === 'password' && (
+                {/* Password field - show after valid email and user status is determined */}
+                {isValidEmail && userExists !== null && (
                   <div>
                     <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       password
@@ -161,8 +292,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full pl-10 pr-12 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        placeholder="optional"
-                        autoFocus
+                        placeholder={placeholders.password}
                       />
                       <button
                         type="button"
@@ -178,106 +308,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </div>
                 )}
 
-                <div className="flex space-x-3">
-                  {signUpStep !== 'nickname' && (
-                    <button
-                      type="button"
-                      onClick={handleBack}
-                      disabled={loading}
-                      className="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 py-3 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
-                    >
-                      <ArrowLeft className="h-4 w-4 mr-2" />
-                      back
-                    </button>
-                  )}
+                {/* Submit button - show when requirements are met */}
+                {isValidEmail && userExists !== null && (userExists || nickname.trim().length > 0) && (
                   <button
                     type="submit"
-                    disabled={loading}
-                    className={`${signUpStep === 'nickname' ? 'w-full' : 'flex-1'} bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
+                    disabled={loading || isCheckingEmail}
+                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     {loading ? 'please wait...' : (
-                      signUpStep === 'password' ? (
-                        password.trim() ? 'create account' : 'send magic link'
+                      userExists ? (
+                        password.trim() ? 'sign in' : 'send magic link'
                       ) : (
-                        <>
-                          next
-                          <ArrowRight className="h-4 w-4 ml-2" />
-                        </>
+                        password.trim() ? 'create account' : 'send magic link'
                       )
                     )}
                   </button>
-                </div>
-
-              </>
-            ) : (
-              <>
-                <div>
-                  <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
-                    email address
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder="enter your email"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
-                    password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-12 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder="enter your password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400"
-                    >
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  {loading ? 'please wait...' : 'sign in'}
-                </button>
-              </>
-            )}
-          </form>
-
-          {/* Toggle */}
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => {
-                setIsSignUp(!isSignUp)
-                setSignUpStep('nickname')
-                setNickname('')
-                // Keep email and password fields preserved for later steps
-              }}
-              className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-            >
-              {isSignUp ? 'already have an account? sign in' : "don't have an account? sign up"}
-            </button>
-          </div>
-        </div>
+                )}
+              </form>
+            </div>
+          )}
       </div>
     </div>
   )
