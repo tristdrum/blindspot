@@ -10,7 +10,8 @@ import {
   Linkedin,
   ExternalLink,
   Link,
-  Copy
+  Copy,
+  Mail
 } from 'lucide-react';
 import { 
   SHARE_PLATFORMS, 
@@ -27,7 +28,38 @@ interface SocialShareChecklistProps {
   shareUrl: string;
 }
 
-const platformIcons: Record<string, React.ReactNode> = {
+const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => React.ReactNode)> = {
+  linkedin: <Linkedin className="h-4 w-4" />,
+  email: <Mail className="h-4 w-4" />,
+  whatsapp: <MessageCircle className="h-4 w-4" />,
+  slack: (isShared?: boolean) => (
+    <img 
+      src={
+        isShared 
+          ? "/SLA-Slack-from-Salesforce-logo-inverse.png"
+          : "/SLA-Slack-From-Salesforce-Logo-BLACK.png"
+      }
+      className={`h-4 w-4 ${!isShared ? "dark:hidden" : ""}`}
+      alt="Slack" 
+    />
+  ),
+  'slack-dark': (isShared?: boolean) => (
+    <img 
+      src={
+        isShared 
+          ? "/SLA-Slack-from-Salesforce-logo-inverse.png"
+          : "/SLA-Slack-From-Salesforce-Logo-WHITE.png"
+      }
+      className={`h-4 w-4 ${!isShared ? "hidden dark:block" : "hidden"}`}
+      alt="Slack" 
+    />
+  ),
+  teams: (isShared?: boolean) => (
+    <svg className="h-4 w-4" viewBox="0 0 16 16" fill={isShared ? '#6264A7' : 'currentColor'}>
+      <path d="M9.186 4.797a2.42 2.42 0 1 0-2.86-2.448h1.178c.929 0 1.682.753 1.682 1.682zm-4.295 7.738h2.613c.929 0 1.682-.753 1.682-1.682V5.58h2.783a.7.7 0 0 1 .682.716v4.294a4.197 4.197 0 0 1-4.093 4.293c-1.618-.04-3-.99-3.667-2.35Zm10.737-9.372a1.674 1.674 0 1 1-3.349 0 1.674 1.674 0 0 1 3.349 0m-2.238 9.488-.12-.002a5.2 5.2 0 0 0 .381-2.07V6.306a1.7 1.7 0 0 0-.15-.725h1.792c.39 0 .707.317.707.707v3.765a2.6 2.6 0 0 1-2.598 2.598z"/>
+      <path d="M.682 3.349h6.822c.377 0 .682.305.682.682v6.822a.68.68 0 0 1-.682.682H.682A.68.68 0 0 1 0 10.853V4.03c0-.377.305-.682.682-.682Zm5.206 2.596v-.72h-3.59v.72h1.357V9.66h.87V5.945z"/>
+    </svg>
+  ),
   tiktok: (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.34 6.34 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
@@ -35,9 +67,7 @@ const platformIcons: Record<string, React.ReactNode> = {
   ),
   instagram: <Instagram className="h-4 w-4" />,
   facebook: <Facebook className="h-4 w-4" />,
-  whatsapp: <MessageCircle className="h-4 w-4" />,
   twitter: <Twitter className="h-4 w-4" />,
-  linkedin: <Linkedin className="h-4 w-4" />,
 };
 
 export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl }) => {
@@ -164,8 +194,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const handleShare = (platform: string, linkOnly: boolean = false) => {
     const platformLower = platform.toLowerCase();
     
-    // Special handling for Facebook, Instagram, and TikTok - copy first, then open
-    if ((platformLower === 'facebook' || platformLower === 'instagram' || platformLower === 'tiktok') && !linkOnly) {
+    // Special handling for Facebook, Instagram, TikTok, and Teams - copy first, then open
+    if ((platformLower === 'facebook' || platformLower === 'instagram' || platformLower === 'tiktok' || platformLower === 'teams') && !linkOnly) {
       // Show copying state
       setCopyingPlatform(platform);
       
@@ -180,6 +210,10 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
             });
           } else if (platformLower === 'instagram') {
             toast.success('now paste in your instagram story or bio!', {
+              duration: 4000,
+            });
+          } else if (platformLower === 'teams') {
+            toast.success('now paste in your teams chat!', {
               duration: 4000,
             });
           } else {
@@ -197,6 +231,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
             } else if (platformLower === 'instagram') {
               // Instagram - open instagram.com
               window.open('https://instagram.com', '_blank');
+            } else if (platformLower === 'teams') {
+              // Teams - open teams.microsoft.com
+              window.open('https://teams.microsoft.com', '_blank');
             } else {
               // TikTok - open tiktok.com
               window.open('https://tiktok.com', '_blank');
@@ -208,15 +245,15 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           toast.error('failed to copy');
         }
       });
-    } else if ((platformLower === 'instagram' || platformLower === 'tiktok') && linkOnly) {
-      // Instagram/TikTok link-only
+    } else if ((platformLower === 'instagram' || platformLower === 'tiktok' || platformLower === 'teams') && linkOnly) {
+      // Instagram/TikTok/Teams link-only
       copyToClipboard(shareUrl).then(success => {
         if (success) {
           toast.success('link copied!', { duration: 2000 });
         }
       });
     } else {
-      // Twitter, WhatsApp, LinkedIn - direct share
+      // Email, Slack, Twitter, WhatsApp, LinkedIn - direct share
       const shareLink = linkOnly 
         ? generateShareUrl(platform, shareUrl, '') // Empty message for link-only
         : generateShareUrl(platform, shareUrl);
@@ -349,7 +386,25 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                       className="text-gray-700 dark:text-gray-300"
                       style={{ color: isShared ? platform.color : undefined }}
                     >
-                      {platformIcons[platform.name.toLowerCase()]}
+                      {(() => {
+                        const iconKey = platform.name.toLowerCase();
+                        if (iconKey === 'slack') {
+                          const slackIcon = platformIcons.slack;
+                          const slackDarkIcon = platformIcons['slack-dark'];
+                          return (
+                            <>
+                              {typeof slackIcon === 'function' ? slackIcon(isShared) : slackIcon}
+                              {typeof slackDarkIcon === 'function' ? slackDarkIcon(isShared) : slackDarkIcon}
+                            </>
+                          );
+                        } else if (iconKey === 'teams') {
+                          const teamsIcon = platformIcons.teams;
+                          return typeof teamsIcon === 'function' ? teamsIcon(isShared) : teamsIcon;
+                        } else {
+                          const icon = platformIcons[iconKey];
+                          return typeof icon === 'function' ? icon(isShared) : icon;
+                        }
+                      })()}
                     </span>
                     <span className={`${isShared ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
                       {platform.name}

@@ -18,12 +18,15 @@ export interface SharePlatform {
 }
 
 export const SHARE_PLATFORMS: SharePlatform[] = [
+  { name: 'linkedin', icon: 'linkedin', color: '#0A66C2' },
+  { name: 'email', icon: 'email', color: '#6B7280' },
+  { name: 'whatsapp', icon: 'whatsapp', color: '#25D366' },
+  { name: 'slack', icon: 'slack', color: '#4A154B' },
+  { name: 'teams', icon: 'teams', color: '#6264A7' },
   { name: 'tiktok', icon: 'tiktok', color: '#000000' },
   { name: 'instagram', icon: 'instagram', color: '#E4405F' },
   { name: 'facebook', icon: 'facebook', color: '#1877F2' },
-  { name: 'whatsapp', icon: 'whatsapp', color: '#25D366' },
   { name: 'twitter', icon: 'twitter', color: '#1DA1F2' },
-  { name: 'linkedin', icon: 'linkedin', color: '#0A66C2' },
 ];
 
 export const generateShareUrl = (platform: string, url: string, message: string = SHARE_MESSAGE): string => {
@@ -57,6 +60,19 @@ export const generateShareUrl = (platform: string, url: string, message: string 
     case 'tiktok':
       // TikTok doesn't support direct URL sharing, return instructions
       return '#tiktok-share';
+    
+    case 'email': {
+      const subject = encodeURIComponent('blindspot - anonymous feedback');
+      const body = encodeURIComponent(fullMessage);
+      return `mailto:?subject=${subject}&body=${body}`;
+    }
+    
+    case 'slack':
+      return `slack://channel?team=&id=&message=${encodedFullMessage}`;
+    
+    case 'teams':
+      // Teams doesn't support direct URL sharing, return instructions
+      return '#teams-share';
     
     default:
       return url;
