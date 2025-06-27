@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Layout } from './Layout'
 import { getFeedback, markAsRead } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Link, Smartphone } from 'lucide-react'
+import { Share2, Sparkles, Copy, Check, MessageSquare, MoreVertical, ExternalLink, Smartphone } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE, copyToClipboard, canUseWebShare, webShare } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
@@ -125,7 +125,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-lg text-gray-900 dark:text-white">your blindspot link</h2>
+            <h2 className="text-lg text-gray-900 dark:text-white">your unique link</h2>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
             <input

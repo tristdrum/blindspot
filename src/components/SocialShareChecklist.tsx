@@ -52,6 +52,60 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     setSharedPlatforms(getSharedPlatforms());
   }, []);
 
+  // Helper function to extract and restore URLs
+  const withUrlsPreserved = (text: string, processor: (text: string) => string): string => {
+    const urlRegex = /https?:\/\/[^\s]+/gi;
+    const urls = text.match(urlRegex) || [];
+    const urlPlaceholders = urls.map((_, index) => `__URL_PLACEHOLDER_${index}__`);
+    
+    // Replace URLs with placeholders
+    let modifiedText = text;
+    urls.forEach((url, index) => {
+      modifiedText = modifiedText.replace(url, urlPlaceholders[index]);
+    });
+    
+    // Process the text
+    modifiedText = processor(modifiedText);
+    
+    // Restore URLs (handle case where placeholders might have been lowercased)
+    urls.forEach((url, index) => {
+      const originalPlaceholder = urlPlaceholders[index];
+      const lowercasePlaceholder = originalPlaceholder.toLowerCase();
+      // Try both original and lowercase versions
+      if (modifiedText.includes(originalPlaceholder)) {
+        modifiedText = modifiedText.replace(originalPlaceholder, url);
+      } else if (modifiedText.includes(lowercasePlaceholder)) {
+        modifiedText = modifiedText.replace(lowercasePlaceholder, url);
+      }
+    });
+    
+    return modifiedText;
+  };
+
+  // Capitalize text properly
+  const capitalizeText = (text: string): string => {
+    return withUrlsPreserved(text, (text) => {
+      // Capitalize sentence beginnings
+      text = text.replace(/(^|[.!?—]\s*)([a-z])/g, (_, prefix, letter) => {
+        return prefix + letter.toUpperCase();
+      });
+      // Capitalize standalone "i" pronoun
+      text = text.replace(/\bi\b/g, 'I');
+      return text;
+    });
+  };
+
+  // Uncapitalize text (make lowercase but preserve URLs)
+  const uncapitalizeText = (text: string): string => {
+    return withUrlsPreserved(text, (text) => text.toLowerCase());
+  };
+
+  // Detect if text is currently capitalized
+  const isTextCapitalized = (text: string): boolean => {
+    const firstLetter = text.trim().charAt(0);
+    return firstLetter === firstLetter.toUpperCase() && firstLetter !== firstLetter.toLowerCase();
+  };
+
   // Update fullMessage when shareUrl changes
   useEffect(() => {
     setFullMessage(`${SHARE_MESSAGE}\n\n${shareUrl}`);
@@ -170,9 +224,6 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     toast.success('checklist reset!');
   };
 
-  const totalPlatforms = SHARE_PLATFORMS.length;
-  const completionPercentage = Math.round((sharedPlatforms.length / totalPlatforms) * 100);
-
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
       <button
@@ -181,7 +232,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       >
         <div className="flex items-center space-x-3">
           <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-lg text-gray-900 dark:text-white">share your link</h3>
+          <h3 className="text-lg text-gray-900 dark:text-white">share with your peeps</h3>
         </div>
         {isExpanded ? (
           <ChevronUp className="h-5 w-5 text-gray-400" />
@@ -206,22 +257,42 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 placeholder="Edit your share message..."
                 style={{ minHeight: '120px' }}
               />
-              <button
-                onClick={async () => {
-                  const success = await copyToClipboard(fullMessage);
-                  if (success) {
-                    setCopied(true);
-                    toast.success('message copied!', { duration: 2000 });
-                    setTimeout(() => setCopied(false), 2000);
-                  } else {
-                    toast.error('failed to copy');
-                  }
-                }}
-                className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied ? 'copied!' : 'copy'}</span>
-              </button>
+              <div className="flex flex-col space-y-2">
+                <button
+                  onClick={async () => {
+                    const success = await copyToClipboard(fullMessage);
+                    if (success) {
+                      setCopied(true);
+                      toast.success('message copied!', { duration: 2000 });
+                      setTimeout(() => setCopied(false), 2000);
+                    } else {
+                      toast.error('failed to copy');
+                    }
+                  }}
+                  className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  <span>{copied ? 'copied!' : 'copy'}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    const isCapitalized = isTextCapitalized(fullMessage);
+                    if (isCapitalized) {
+                      const uncapitalizedMessage = uncapitalizeText(fullMessage);
+                      setFullMessage(uncapitalizedMessage);
+                      toast.success('text uncapitalised!', { duration: 1500 });
+                    } else {
+                      const capitalizedMessage = capitalizeText(fullMessage);
+                      setFullMessage(capitalizedMessage);
+                      toast.success('text capitalised!', { duration: 1500 });
+                    }
+                  }}
+                  className="flex items-center justify-center px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-mono"
+                  title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'properly capitalise'}
+                >
+                  aA
+                </button>
+              </div>
             </div>
           </div>
 
