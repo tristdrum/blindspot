@@ -124,9 +124,6 @@ export const FeedbackForm: React.FC = () => {
                 className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 placeholder="share your honest thoughts, observations, or suggestions. what blindspots do you notice? be constructive and specific..."
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {form.content.length}/500 characters
-              </p>
             </div>
 
             {/* AI Review Section */}
