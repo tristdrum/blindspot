@@ -1,0 +1,52 @@
+import React from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
+import { signOut } from '../lib/auth'
+import { SimpleThemeToggle } from './SimpleThemeToggle'
+import { Logo } from './Logo'
+import toast from 'react-hot-toast'
+
+interface HeaderProps {
+  showExit?: boolean
+}
+
+export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
+  const navigate = useNavigate()
+
+  const handleSignOut = async () => {
+    const { error } = await signOut()
+    if (error) {
+      toast.error('failed to sign out')
+    } else {
+      navigate('/')
+      toast.success('signed out successfully')
+    }
+  }
+
+  return (
+    <>
+      {/* Logo and name - top left */}
+      <Link 
+        to="/"
+        className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity"
+      >
+        <Logo className="h-6 w-6" />
+        <h1 className="text-lg text-gray-200 dark:text-gray-200">blindspot</h1>
+      </Link>
+
+      {/* Controls - top right */}
+      <div className="absolute top-6 right-6 z-50 flex items-center space-x-4">
+        <SimpleThemeToggle />
+        {showExit && (
+          <button
+            onClick={handleSignOut}
+            className="flex items-center space-x-2 text-gray-400 hover:text-gray-200 transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">exit</span>
+          </button>
+        )}
+      </div>
+    </>
+  )
+}

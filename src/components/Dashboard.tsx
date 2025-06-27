@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Layout } from './Layout'
 import { getFeedback, markAsRead } from '../lib/feedback'
 import { Feedback } from '../types/database'
 import { Share2, Sparkles, Copy, Check, MessageSquare, ExternalLink } from 'lucide-react'
+import { Header } from './Header'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE, copyToClipboard } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
@@ -67,6 +67,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }
 
 
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -79,16 +80,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className="flex items-center justify-center h-64">
+      <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+        <Header showExit={true} />
+
+        <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
-      </Layout>
+      </div>
     )
   }
 
   return (
-    <Layout>
+    <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+      <Header showExit={true} />
+
+      <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
@@ -183,6 +189,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           )}
         </div>
       </div>
-    </Layout>
+      </main>
+    </div>
   )
 }
