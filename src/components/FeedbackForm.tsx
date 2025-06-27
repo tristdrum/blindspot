@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Send, Clock, CheckCircle, XCircle, HelpCircle } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
+import { getUserNickname } from '../lib/auth'
 import { FeedbackForm as FeedbackFormType } from '../types'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
 
 export const FeedbackForm: React.FC = () => {
   const { userId } = useParams<{ userId: string }>()
-  const navigate = useNavigate()
   const [form, setForm] = useState<FeedbackFormType>({
     content: '',
     useAI: false,
@@ -20,7 +20,15 @@ export const FeedbackForm: React.FC = () => {
   const [finalContent, setFinalContent] = useState('')
   const [showTooltip, setShowTooltip] = useState(false)
   const [originalContent, setOriginalContent] = useState('')
+  const [nickname, setNickname] = useState('someone')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Fetch user nickname on component mount
+  useEffect(() => {
+    if (userId) {
+      getUserNickname(userId).then(setNickname)
+    }
+  }, [userId])
 
   // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
   // This useEffect enables the beautiful bi-directional growth behavior
@@ -113,8 +121,15 @@ export const FeedbackForm: React.FC = () => {
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-8 min-h-0 pt-20">
         {/* 🎨 FORM POSITIONING SYSTEM 🎨 */}
         <div className="w-full max-w-2xl">
+          {/* Personalized Header */}
+          <div className="text-center mb-6">
+            <h1 className="text-2xl text-white">
+              show truth in love to <span className="text-blue-400">{nickname}</span>
+            </h1>
+          </div>
+          
           {/* Form */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4 relative">
+          <div className="px-8 pb-4 pt-4 relative">
             {/* Help Icon with Tooltip */}
             <div 
               className="absolute top-4 right-4"
@@ -158,7 +173,7 @@ export const FeedbackForm: React.FC = () => {
             <div>
               <div className="mb-4">
                 <div className="flex justify-between items-center">
-                  <label className="block text-sm text-gray-700 dark:text-gray-300">
+                  <label className="block text-sm text-gray-300 dark:text-gray-300">
                     your thought
                   </label>
                   {originalContent && (
@@ -170,7 +185,7 @@ export const FeedbackForm: React.FC = () => {
                         setFinalContent('')
                         setOriginalContent('')
                       }}
-                      className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
+                      className="text-xs text-gray-400 hover:text-gray-300 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
                     >
                       restore your original words
                     </button>
@@ -337,19 +352,6 @@ export const FeedbackForm: React.FC = () => {
         </div>
       </main>
 
-      {/* 🦶 FOOTER PUSH-DOWN SYSTEM 🦶
-          flex-shrink-0 = Never shrinks, maintains height
-          Natural positioning = Gets pushed down by growing form content
-          When form grows beyond viewport, footer gets pushed off-screen
-          ⚠️ DO NOT use fixed positioning - breaks push-down behavior! */}
-      <footer className="flex-shrink-0 p-4">
-        <button
-          onClick={() => navigate('/')}
-          className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-300 transition-colors mx-auto"
-        >
-          <span>blindspot.ltd</span>
-        </button>
-      </footer>
     </div>
   )
 }
