@@ -156,11 +156,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       </button>
                     )}
                     <button
-                      onClick={() => copyShareUrl(false)}
+                      onClick={() => copyShareUrl(true)}
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
-                      <Link className="h-4 w-4" />
-                      <span>link only</span>
+                      <MessageSquare className="h-4 w-4" />
+                      <span>copy message</span>
                     </button>
                     <button
                       onClick={() => {
@@ -176,12 +176,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 )}
               </div>
               <button
-                onClick={() => copyShareUrl(true)}
+                onClick={() => copyShareUrl(false)}
                 className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                title="Copy message & link"
+                title="Copy link"
               >
-                {copied && copiedType === 'message' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied && copiedType === 'message' ? 'copied!' : 'copy'}</span>
+                {copied && copiedType === 'link' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                <span>{copied && copiedType === 'link' ? 'copied!' : 'copy'}</span>
               </button>
               <div className="relative copy-menu-container hidden sm:block">
                 <button
@@ -204,11 +204,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       </button>
                     )}
                     <button
-                      onClick={() => copyShareUrl(false)}
+                      onClick={() => copyShareUrl(true)}
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
-                      <Link className="h-4 w-4" />
-                      <span>link only</span>
+                      <MessageSquare className="h-4 w-4" />
+                      <span>copy message</span>
                     </button>
                     <button
                       onClick={() => {
