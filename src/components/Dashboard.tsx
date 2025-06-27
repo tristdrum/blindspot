@@ -98,7 +98,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">dashboard</h1>
           <p className="text-gray-600 dark:text-gray-400">share your link, find out what others think</p>
         </div>
 
