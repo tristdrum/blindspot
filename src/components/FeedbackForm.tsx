@@ -22,7 +22,9 @@ export const FeedbackForm: React.FC = () => {
   const [showTooltip, setShowTooltip] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  // Auto-resize textarea when content changes
+  // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
+  // This useEffect enables the beautiful bi-directional growth behavior
+  // ⚠️ DO NOT MODIFY - this is what makes the form grow naturally!
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto'
@@ -93,30 +95,50 @@ export const FeedbackForm: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
-      <div className="absolute top-4 right-4">
-        <ModeToggle />
-      </div>
-      
-      {/* Header - Absolute positioned */}
-      <div className="absolute top-0 left-0 right-0 max-w-2xl mx-auto px-4 pt-8 w-full">
-        <div className="text-center">
-          <div className="flex justify-center mb-4">
-            <Logo className="h-8 w-8" />
-          </div>
-          <h1 className="text-3xl text-gray-900 dark:text-gray-300 mb-2">
-            share a thought
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            help someone discover their blindspots through honest, constructive thoughts
-          </p>
+    // 🎯 PERFECT LAYOUT SYSTEM - DO NOT BREAK THIS! 🎯
+    // This layout achieves perfect constrained growth behavior:
+    // 1. Form starts 10vh higher than center for better visual balance
+    // 2. Form grows UP and DOWN simultaneously until hitting header "ceiling"
+    // 3. Once ceiling hit, form continues growing only DOWN, pushing footer away
+    // 4. Natural page scrolling reveals pushed-down footer
+    <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors flex flex-col">
+      {/* 🏠 HEADER CEILING SYSTEM 🏠
+          CRITICAL: mb-[10vh] creates "ceiling" boundary that prevents form overlap
+          This margin MUST match the -translate-y-[10vh] offset on form below!
+          flex-shrink-0 = Never shrinks, always maintains height
+          ⚠️ DO NOT REMOVE mb-[10vh] - prevents form from growing into header! */}
+      <header className="flex-shrink-0 mb-[10vh]">
+        <div className="flex justify-end p-4">
+          <ModeToggle />
         </div>
-      </div>
+        <div className="max-w-2xl mx-auto px-4 pb-8">
+          <div className="text-center">
+            <div className="flex justify-center mb-4">
+              <Logo className="h-8 w-8" />
+            </div>
+            <h1 className="text-3xl text-gray-900 dark:text-gray-300 mb-2">
+              share a thought
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400">
+              help someone discover their blindspots through honest, constructive thoughts
+            </p>
+          </div>
+        </div>
+      </header>
 
-      {/* Centered Form - Absolute positioning */}
-      <div className="absolute top-[47%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl px-4">
-        {/* Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4 relative">
+      {/* 🎯 MAIN CONTENT AREA - THE MAGIC HAPPENS HERE 🎯
+          flex-1 = Takes all available space between header and footer
+          justify-center = Centers content vertically (enables bi-directional growth)
+          min-h-0 = Allows content to shrink below initial size if needed
+          ⚠️ DO NOT CHANGE justify-center to justify-start - breaks bi-directional growth! */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8 min-h-0">
+        {/* 🎨 FORM POSITIONING SYSTEM 🎨
+            transform -translate-y-[10vh] shifts form UP by 10vh from center
+            CRITICAL BALANCE: Form UP 10vh + Header ceiling DOWN 10vh = Perfect!
+            ⚠️ These two values MUST stay synchronized! */}
+        <div className="w-full max-w-2xl transform -translate-y-[10vh]">
+          {/* Form */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4 relative">
             {/* Help Icon with Tooltip */}
             <div 
               className="absolute top-4 right-4"
@@ -161,6 +183,11 @@ export const FeedbackForm: React.FC = () => {
               <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
                 your thought
               </label>
+              {/* 📏 TEXTAREA AUTO-RESIZE MAGIC 📏
+                  overflow: 'hidden' prevents scrollbars (whole page scrolls instead)
+                  minHeight: '150px' sets comfortable starting size
+                  resize-none prevents manual resizing (auto-resize only)
+                  ⚠️ DO NOT add max-height - breaks constrained growth system! */}
               <textarea
                 ref={textareaRef}
                 required
@@ -302,19 +329,24 @@ export const FeedbackForm: React.FC = () => {
                 )}
               </button>
             )}
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      </main>
 
-      {/* Fixed Footer */}
-      <div className="fixed bottom-0 left-0 right-0 p-4">
+      {/* 🦶 FOOTER PUSH-DOWN SYSTEM 🦶
+          flex-shrink-0 = Never shrinks, maintains height
+          Natural positioning = Gets pushed down by growing form content
+          When form grows beyond viewport, footer gets pushed off-screen
+          ⚠️ DO NOT use fixed positioning - breaks push-down behavior! */}
+      <footer className="flex-shrink-0 p-4">
         <button
           onClick={() => navigate('/')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-300 transition-colors mx-auto"
         >
           <span>blindspot.ltd</span>
         </button>
-      </div>
+      </footer>
     </div>
   )
 }
