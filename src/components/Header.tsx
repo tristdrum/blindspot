@@ -19,7 +19,6 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
       toast.error('failed to sign out')
     } else {
       navigate('/')
-      toast.success('signed out successfully')
     }
   }
 

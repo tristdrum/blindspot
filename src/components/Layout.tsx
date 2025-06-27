@@ -20,7 +20,6 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
       toast.error('failed to sign out')
     } else {
       navigate('/')
-      toast.success('signed out successfully')
     }
   }
 
