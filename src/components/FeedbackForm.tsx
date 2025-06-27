@@ -20,6 +20,7 @@ export const FeedbackForm: React.FC = () => {
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
   const [finalContent, setFinalContent] = useState('')
   const [showTooltip, setShowTooltip] = useState(false)
+  const [originalContent, setOriginalContent] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
@@ -74,6 +75,7 @@ export const FeedbackForm: React.FC = () => {
         setForm({ content: '', useAI: false, delay: 'immediate' })
         setAiReview(null)
         setFinalContent('')
+        setOriginalContent('')
       } else {
         // If not approved, just show error
         toast.error('please improve your feedback based on the AI suggestions')
@@ -157,14 +159,14 @@ export const FeedbackForm: React.FC = () => {
               {showTooltip && (
                 <div className="absolute top-6 right-0 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 z-10 transition-all duration-200 ease-in-out select-text">
                   <div className="text-sm text-gray-700 dark:text-gray-300">
-                    <p className="font-semibold mb-2">Try the FBI feedback method:</p>
+                    <p className="mb-2">Try the FBI feedback method:</p>
                     <ul className="space-y-2 mb-3">
-                      <li><span className="font-medium">Feelings:</span> Start with how you felt.</li>
-                      <li><span className="font-medium">Behaviour:</span> Clearly state the specific behaviour that caused it.</li>
-                      <li><span className="font-medium">Impact:</span> Share the impact it had on you personally.</li>
+                      <li><span>Feelings:</span> Start with how you felt.</li>
+                      <li><span>Behaviour:</span> Clearly state the specific behaviour that caused it.</li>
+                      <li><span>Impact:</span> Share the impact it had on you personally.</li>
                     </ul>
                     <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
-                      <p className="font-medium mb-1">Example:</p>
+                      <p className="mb-1">Example:</p>
                       <p className="text-xs italic text-gray-600 dark:text-gray-400 mb-2">
                         "I felt hurt (Feeling) when you joked about my mistake in front of others (Behaviour) because it made it harder for me to trust you (Impact)."
                       </p>
@@ -180,9 +182,27 @@ export const FeedbackForm: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
             {/* Feedback Content */}
             <div>
-              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
-                your thought
-              </label>
+              <div className="mb-4">
+                <div className="flex justify-between items-center">
+                  <label className="block text-sm text-gray-700 dark:text-gray-300">
+                    your thought
+                  </label>
+                  {originalContent && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm({ ...form, content: originalContent })
+                        setAiReview(null)
+                        setFinalContent('')
+                        setOriginalContent('')
+                      }}
+                      className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
+                    >
+                      restore your original words
+                    </button>
+                  )}
+                </div>
+              </div>
               {/* 📏 TEXTAREA AUTO-RESIZE MAGIC 📏
                   overflow: 'hidden' prevents scrollbars (whole page scrolls instead)
                   minHeight: '150px' sets comfortable starting size
@@ -211,57 +231,68 @@ export const FeedbackForm: React.FC = () => {
             {/* AI Review Results */}
             {aiReview && (
               <div className={`rounded-lg p-4 ${
-                aiReview.approved 
-                  ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' 
+                aiReview.category === 'approve'
+                  ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
+                  : aiReview.category === 'elaborate'
+                  ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
                   : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
               }`}>
                 <div className="flex items-start space-x-3">
-                  {aiReview.approved ? (
+                  {aiReview.category === 'approve' ? (
                     <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5" />
+                  ) : aiReview.category === 'elaborate' ? (
+                    <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5" />
                   ) : (
                     <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
                   )}
                   <div className="flex-1">
-                    <p className={`text-sm font-medium ${
-                      aiReview.approved 
-                        ? 'text-green-800 dark:text-green-200' 
+                    <p className={`text-sm ${
+                      aiReview.category === 'approve'
+                        ? 'text-green-800 dark:text-green-200'
+                        : aiReview.category === 'elaborate'
+                        ? 'text-blue-800 dark:text-blue-200'
                         : 'text-red-800 dark:text-red-200'
                     }`}>
-                      {aiReview.approved ? 'approved for sharing' : 'needs improvement'}
+                      {aiReview.category === 'approve' 
+                        ? 'approved for sharing' 
+                        : aiReview.category === 'elaborate'
+                        ? 'accepted with suggestion'
+                        : 'needs improvement'}
                     </p>
                     <p className={`text-xs mt-1 ${
-                      aiReview.approved 
-                        ? 'text-green-700 dark:text-green-300' 
+                      aiReview.category === 'approve'
+                        ? 'text-green-700 dark:text-green-300'
+                        : aiReview.category === 'elaborate'
+                        ? 'text-blue-700 dark:text-blue-300'
                         : 'text-red-700 dark:text-red-300'
                     }`}>
                       {aiReview.feedback}
                     </p>
-                    {aiReview.suggestedContent && !aiReview.approved && (
+                    {aiReview.suggestedContent && aiReview.category !== 'approve' && (
                       <div className="mt-3">
-                        <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          suggested version:
+                        <p className="text-xs text-gray-700 dark:text-gray-300 mb-2">
+                          {aiReview.category === 'elaborate' ? 'suggested enhancement:' : 'suggested version:'}
                         </p>
                         <div className="bg-white dark:bg-gray-700 rounded p-3 text-sm text-gray-800 dark:text-gray-200">
                           {aiReview.suggestedContent}
                         </div>
-                        <div className="flex space-x-2 mt-2">
+                        <div className="mt-2">
                           <button
                             type="button"
                             onClick={() => {
+                              // Store original content when clicking use enhanced version
+                              setOriginalContent(form.content)
                               setForm({ ...form, content: aiReview.suggestedContent! })
                               setAiReview(null)
                               setFinalContent('')
                             }}
-                            className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                            className={`text-xs hover:underline ${
+                              aiReview.category === 'elaborate'
+                                ? 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
+                                : 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
+                            }`}
                           >
-                            use suggested version
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setFinalContent(form.content)}
-                            className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
-                          >
-                            keep original
+                            {aiReview.category === 'elaborate' ? 'use enhanced version' : 'use suggested version'}
                           </button>
                         </div>
                       </div>
@@ -275,7 +306,7 @@ export const FeedbackForm: React.FC = () => {
             {/* Delivery Delay */}
             {aiReview?.approved && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-3">
                   <Clock className="h-4 w-4 inline mr-2" />
                   delivery timing
                 </label>
@@ -297,7 +328,7 @@ export const FeedbackForm: React.FC = () => {
                         onChange={(e) => setForm({ ...form, delay: e.target.value as 'immediate' | '1week' | '1month' })}
                         className="sr-only"
                       />
-                      <span className="text-sm font-medium text-gray-900 dark:text-gray-300">
+                      <span className="text-sm text-gray-900 dark:text-gray-300">
                         {option.label}
                       </span>
                       <span className="text-xs text-gray-600 dark:text-gray-300 mt-1">
@@ -314,7 +345,7 @@ export const FeedbackForm: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-gray-300 py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-gray-300 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
                 title={`${shortcutKey}+Enter to submit`}
               >
                 {loading ? (
