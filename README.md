@@ -86,4 +86,4 @@ A tiny GitHub logo appears in the footer to hint at the source.
 
 ## 📜 License
 
-MIT — see LICENSE.
+Functional Source License, Version 1.1, Apache 2.0 Future License — see LICENSE.
