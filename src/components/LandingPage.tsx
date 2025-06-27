@@ -69,7 +69,7 @@ export const LandingPage: React.FC = () => {
               
               <button
                 onClick={() => navigate('/auth')}
-                className="text-gold-light hover:text-gold text-sm underline transition-colors"
+                className="text-gold-light hover:text-gold text-sm transition-colors"
               >
                 sign in
               </button>
