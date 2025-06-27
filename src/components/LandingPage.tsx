@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
 import { SimpleThemeToggle } from './SimpleThemeToggle'
+import { Logo } from './Logo'
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate()
@@ -90,8 +91,14 @@ export const LandingPage: React.FC = () => {
         }}
       />
       
+      {/* Logo and name - top left */}
+      <div className="absolute top-6 left-6 z-50 flex items-center space-x-2">
+        <Logo className="h-6 w-6" />
+        <h1 className="text-lg text-gray-200 dark:text-gray-200">blindspot</h1>
+      </div>
+
       {/* Dark mode toggle */}
-      <div className="absolute top-4 right-4 z-50">
+      <div className="absolute top-6 right-6 z-50">
         <SimpleThemeToggle />
       </div>
 
