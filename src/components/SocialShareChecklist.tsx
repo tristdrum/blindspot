@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Check, 
   ChevronDown, 
@@ -10,7 +10,7 @@ import {
   Linkedin,
   ExternalLink,
   Link,
-  Share2
+  Copy
 } from 'lucide-react';
 import { 
   SHARE_PLATFORMS, 
@@ -19,9 +19,7 @@ import {
   getSharedPlatforms, 
   saveSharedPlatform,
   clearSharedPlatforms,
-  copyToClipboard,
-  canUseWebShare,
-  webShare 
+  copyToClipboard
 } from '../lib/sharing';
 import toast from 'react-hot-toast';
 
@@ -30,7 +28,6 @@ interface SocialShareChecklistProps {
 }
 
 const platformIcons: Record<string, React.ReactNode> = {
-  share: <Share2 className="h-4 w-4" />,
   tiktok: (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.34 6.34 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
@@ -47,9 +44,38 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
   const [isExpanded, setIsExpanded] = useState(false);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
+  const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n${shareUrl}`);
+  const [copied, setCopied] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setSharedPlatforms(getSharedPlatforms());
+  }, []);
+
+  // Update fullMessage when shareUrl changes
+  useEffect(() => {
+    setFullMessage(`${SHARE_MESSAGE}\n\n${shareUrl}`);
+  }, [shareUrl]);
+
+  // Auto-resize textarea
+  const resizeTextarea = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.max(textarea.scrollHeight, 120)}px`;
+    }
+  };
+
+  useEffect(() => {
+    resizeTextarea();
+  }, [fullMessage]);
+
+  useEffect(() => {
+    // Initial resize after component mounts with better timing
+    const timer = requestAnimationFrame(() => {
+      requestAnimationFrame(resizeTextarea);
+    });
+    return () => cancelAnimationFrame(timer);
   }, []);
 
   const handleShare = (platform: string, linkOnly: boolean = false) => {
@@ -144,7 +170,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     toast.success('checklist reset!');
   };
 
-  const totalPlatforms = SHARE_PLATFORMS.length + (canUseWebShare() ? 1 : 0);
+  const totalPlatforms = SHARE_PLATFORMS.length;
   const completionPercentage = Math.round((sharedPlatforms.length / totalPlatforms) * 100);
 
   return (
@@ -155,7 +181,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       >
         <div className="flex items-center space-x-3">
           <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-lg text-gray-900 dark:text-white">the truth will set you free</h3>
+          <h3 className="text-lg text-gray-900 dark:text-white">share your link</h3>
         </div>
         {isExpanded ? (
           <ChevronUp className="h-5 w-5 text-gray-400" />
@@ -166,56 +192,41 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
 
       {isExpanded && (
         <div className="px-6 pb-6">
-          {/* Progress bar */}
-          <div className="mb-4">
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div
-                className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${completionPercentage}%` }}
+          {/* Message editor */}
+          <div className="mb-6 mt-4">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-3 space-y-3 sm:space-y-0">
+              <textarea
+                ref={textareaRef}
+                value={fullMessage}
+                onChange={(e) => {
+                  setFullMessage(e.target.value);
+                  requestAnimationFrame(resizeTextarea);
+                }}
+                className="flex-1 px-4 py-3 bg-transparent border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden"
+                placeholder="Edit your share message..."
+                style={{ minHeight: '120px' }}
               />
+              <button
+                onClick={async () => {
+                  const success = await copyToClipboard(fullMessage);
+                  if (success) {
+                    setCopied(true);
+                    toast.success('message copied!', { duration: 2000 });
+                    setTimeout(() => setCopied(false), 2000);
+                  } else {
+                    toast.error('failed to copy');
+                  }
+                }}
+                className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                <span>{copied ? 'copied!' : 'copy'}</span>
+              </button>
             </div>
           </div>
 
           {/* Platform list */}
           <div className="space-y-2">
-            {/* Native Share Option */}
-            {canUseWebShare() && (
-              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                <div className="flex items-center space-x-3">
-                  <button
-                    onClick={() => togglePlatform('share')}
-                    className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
-                      sharedPlatforms.includes('share')
-                        ? 'bg-blue-600 border-blue-600 text-white'
-                        : 'border-gray-300 dark:border-gray-600'
-                    }`}
-                  >
-                    {sharedPlatforms.includes('share') && <Check className="h-3 w-3" />}
-                  </button>
-                  <span className="text-gray-700 dark:text-gray-300">
-                    {platformIcons['share']}
-                  </span>
-                  <span className={`${sharedPlatforms.includes('share') ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
-                    share
-                  </span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <button
-                    onClick={async () => {
-                      const success = await webShare(shareUrl);
-                      if (success) {
-                        markAsShared('share');
-                      }
-                    }}
-                    className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium px-2 py-1"
-                    title="share using native share"
-                  >
-                    share
-                  </button>
-                </div>
-              </div>
-            )}
-            
             {/* Social Platforms */}
             {SHARE_PLATFORMS.map((platform) => {
               const isShared = sharedPlatforms.includes(platform.name);
