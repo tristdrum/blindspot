@@ -236,7 +236,7 @@ export const FeedbackForm: React.FC = () => {
                     }`}>
                       {aiReview.feedback}
                     </p>
-                    {aiReview.suggestedContent && (
+                    {aiReview.suggestedContent && !aiReview.approved && (
                       <div className="mt-3">
                         <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                           suggested version:
@@ -256,15 +256,13 @@ export const FeedbackForm: React.FC = () => {
                           >
                             use suggested version
                           </button>
-                          {aiReview.approved && (
-                            <button
-                              type="button"
-                              onClick={() => setFinalContent(form.content)}
-                              className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
-                            >
-                              keep original
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => setFinalContent(form.content)}
+                            className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
+                          >
+                            keep original
+                          </button>
                         </div>
                       </div>
                     )}
