@@ -48,14 +48,9 @@ export const LandingPage: React.FC = () => {
       </div>
 
       {/* Container */}
-      <div className="h-screen flex">
+      <div className="h-screen flex bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
         {/* Left side - Hidden text area */}
-        <div className="w-1/3 relative flex items-center justify-center bg-black dark:bg-gray-950">
-          {/* Glittering background effect */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute inset-0 bg-gradient-to-r from-gold-sparkle via-gold to-gold-sparkle animate-shimmer bg-[length:200%_100%]" />
-          </div>
-          
+        <div className="w-1/3 relative flex items-center justify-center">
           {/* Text content */}
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
@@ -83,7 +78,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Right side - Eye */}
-        <div className="w-2/3 flex items-center justify-center bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
+        <div className="w-2/3 flex items-center justify-center">
           <div className="w-4/5 max-w-2xl">
             <AnimatedEye isLookingLeft={isLookingLeft} className="w-full h-auto" />
           </div>

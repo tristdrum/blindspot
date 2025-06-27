@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Heart } from 'lucide-react'
 
 interface AnimatedEyeProps {
   isLookingLeft: boolean
@@ -94,20 +95,15 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, classNa
             className="fill-blue-500 dark:fill-blue-400"
           />
           
-          {/* Pupil - Heart shape */}
-          <path
-            d="M 100 48 C 100 44, 96 42, 92 42 C 88 42, 84 44, 84 48 C 84 52, 100 60, 100 60 C 100 60, 116 52, 116 48 C 116 44, 112 42, 108 42 C 104 42, 100 44, 100 48 Z"
-            className="fill-gray-900 dark:fill-gray-950"
-            transform="scale(0.8) translate(25, 15)"
-          />
+          {/* Pupil - Heart icon */}
+          <foreignObject x="88" y="38" width="24" height="24">
+            <Heart className="w-6 h-6 fill-gray-900 dark:fill-gray-950 text-gray-900 dark:text-gray-950" />
+          </foreignObject>
           
-          {/* Light reflection */}
-          <circle
-            cx="105"
-            cy="45"
-            r="4"
-            className="fill-white opacity-70"
-          />
+          {/* Light reflection - Heart icon */}
+          <foreignObject x="103" y="42" width="8" height="8">
+            <Heart className="w-2 h-2 fill-white text-white opacity-70" />
+          </foreignObject>
         </g>
       </svg>
     </div>
