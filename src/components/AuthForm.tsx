@@ -120,7 +120,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
               <>
                 {signUpStep === 'nickname' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       what should we call you?
                     </label>
                     <div className="relative">
@@ -140,7 +140,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
 
                 {signUpStep === 'email' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       email address
                     </label>
                     <div className="relative">
@@ -160,8 +160,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
 
                 {signUpStep === 'password' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      password (optional)
+                    <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                      password
                     </label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
@@ -170,7 +170,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full pl-10 pr-12 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        placeholder="create a password (or leave blank for magic link)"
+                        placeholder="optional"
                         autoFocus
                       />
                       <button
@@ -182,7 +182,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       </button>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      leave blank to receive a magic link instead
+                      leave blank to receive an email to sign in
                     </p>
                   </div>
                 )}
@@ -217,16 +217,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </button>
                 </div>
 
-                {signUpStep === 'password' && !password.trim() && (
-                  <button
-                    type="button"
-                    onClick={handleSkipPassword}
-                    disabled={loading}
-                    className="w-full text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium py-2"
-                  >
-                    skip password - send magic link instead
-                  </button>
-                )}
               </>
             ) : (
               <>

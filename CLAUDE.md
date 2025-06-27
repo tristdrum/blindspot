@@ -77,3 +77,7 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 ### Development Notes
 
 **Do not run dev server**: Do not run `npm run dev` or any development server commands
+
+### UI Styling Guidelines
+
+Never use any font weight (I've set-up the custom font in the css file and I want everything to be consistent).
