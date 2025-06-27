@@ -3,28 +3,17 @@ import { Heart } from 'lucide-react'
 
 interface AnimatedEyeProps {
   isLookingLeft: boolean
+  isTouchDevice: boolean
   className?: string
 }
 
-export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, className = '' }) => {
+export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouchDevice, className = '' }) => {
   const eyeRef = useRef<HTMLDivElement>(null)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-  const [isMobile, setIsMobile] = useState(false)
   const [randomPosition, setRandomPosition] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768)
-    }
-    
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
-  useEffect(() => {
-    if (!isMobile && !isLookingLeft) {
+    if (!isTouchDevice && !isLookingLeft) {
       const handleMouseMove = (e: MouseEvent) => {
         if (eyeRef.current) {
           const rect = eyeRef.current.getBoundingClientRect()
@@ -44,10 +33,10 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, classNa
       window.addEventListener('mousemove', handleMouseMove)
       return () => window.removeEventListener('mousemove', handleMouseMove)
     }
-  }, [isMobile, isLookingLeft])
+  }, [isTouchDevice, isLookingLeft])
 
   useEffect(() => {
-    if (isMobile) {
+    if (isTouchDevice) {
       const interval = setInterval(() => {
         const x = (Math.random() - 0.5) * 20
         const y = (Math.random() - 0.5) * 10
@@ -56,11 +45,11 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, classNa
 
       return () => clearInterval(interval)
     }
-  }, [isMobile])
+  }, [isTouchDevice])
 
   const pupilPosition = isLookingLeft 
     ? { x: -20, y: 0 } 
-    : isMobile 
+    : isTouchDevice 
     ? randomPosition 
     : mousePosition
 

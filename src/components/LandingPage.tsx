@@ -8,6 +8,7 @@ export const LandingPage: React.FC = () => {
   const [isLookingLeft, setIsLookingLeft] = useState(false)
   const [showText, setShowText] = useState(false)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isTouchDevice, setIsTouchDevice] = useState(false)
 
   const rafId = useRef<number>()
   
@@ -27,16 +28,42 @@ export const LandingPage: React.FC = () => {
       const shouldLookLeft = mouseX < leftThreshold
       setIsLookingLeft(shouldLookLeft)
       
-      if (shouldLookLeft) {
+      if (shouldLookLeft && !isTouchDevice) {
         setTimeout(() => setShowText(true), 300)
-      } else {
+      } else if (!isTouchDevice) {
         setShowText(false)
       }
     })
-  }, [])
+  }, [isTouchDevice])
 
   useEffect(() => {
+    const checkTouchDevice = () => {
+      const screenWidth = window.innerWidth
+      const userAgent = navigator.userAgent.toLowerCase()
+      
+      // Screen width detection for tablets and mobile
+      const isMobileOrTabletSize = screenWidth <= 1024
+      
+      // User agent detection for known touch devices
+      const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
+      const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
+      
+      // Traditional touch capability detection
+      const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
+                                 'ontouchstart' in window ||
+                                 navigator.maxTouchPoints > 0
+      
+      const isTouchSupported = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
+      
+      setIsTouchDevice(isTouchSupported)
+      if (isTouchSupported) {
+        setShowText(true)
+      }
+    }
+    
+    checkTouchDevice()
     window.addEventListener('mousemove', handleMouseMove)
+    
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       if (rafId.current) {
@@ -93,7 +120,7 @@ export const LandingPage: React.FC = () => {
         {/* Right side - Eye */}
         <div className="w-2/3 flex items-center justify-center">
           <div className="w-4/5 max-w-2xl">
-            <AnimatedEye isLookingLeft={isLookingLeft} className="w-full h-auto" />
+            <AnimatedEye isLookingLeft={isLookingLeft} isTouchDevice={isTouchDevice} className="w-full h-auto" />
           </div>
         </div>
       </div>
@@ -101,7 +128,7 @@ export const LandingPage: React.FC = () => {
       {/* Mobile layout */}
       <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-gray-900 to-black">
         <div className="w-full max-w-sm mb-12">
-          <AnimatedEye isLookingLeft={false} className="w-full h-auto" />
+          <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" />
         </div>
         
         <div className="text-center space-y-6">
