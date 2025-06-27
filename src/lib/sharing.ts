@@ -19,13 +19,13 @@ export interface SharePlatform {
 
 export const SHARE_PLATFORMS: SharePlatform[] = [
   { name: 'linkedin', icon: 'linkedin', color: '#0A66C2' },
-  { name: 'email', icon: 'email', color: '#6B7280' },
+  { name: 'email', icon: 'email', color: '#FF7043' },
   { name: 'whatsapp', icon: 'whatsapp', color: '#25D366' },
   { name: 'slack', icon: 'slack', color: '#4A154B' },
   { name: 'teams', icon: 'teams', color: '#6264A7' },
-  { name: 'tiktok', icon: 'tiktok', color: '#000000' },
-  { name: 'instagram', icon: 'instagram', color: '#E4405F' },
+  { name: 'instagram', icon: 'instagram', color: '#E1306C' },
   { name: 'facebook', icon: 'facebook', color: '#1877F2' },
+  { name: 'tiktok', icon: 'tiktok', color: '#FE2C55' },
   { name: 'twitter', icon: 'twitter', color: '#1DA1F2' },
 ];
 
