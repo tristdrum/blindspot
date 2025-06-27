@@ -33,7 +33,7 @@ export const LandingPage: React.FC = () => {
   }, [])
 
   return (
-    <div className="min-h-screen bg-gray-900 dark:bg-black relative overflow-hidden">
+    <div className="min-h-screen bg-gray-900 dark:bg-black relative overflow-x-hidden">
       {/* Spotlight effect */}
       <div 
         className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 hidden md:block"
@@ -50,12 +50,12 @@ export const LandingPage: React.FC = () => {
       {/* Container */}
       <div className="h-screen flex bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
         {/* Left side - Hidden text area */}
-        <div className="w-1/3 relative flex items-center justify-center">
+        <div className="w-1/3 relative flex items-start justify-center pt-[40vh]">
           {/* Text content */}
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
-            <h1 className="text-4xl md:text-5xl mb-8 leading-relaxed bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
             </h1>
             
@@ -92,7 +92,7 @@ export const LandingPage: React.FC = () => {
         </div>
         
         <div className="text-center space-y-6">
-          <h1 className="text-3xl leading-relaxed bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+          <h1 className="text-3xl leading-loose pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
           
