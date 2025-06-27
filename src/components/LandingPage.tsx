@@ -1,15 +1,66 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
-import { SimpleThemeToggle } from './SimpleThemeToggle'
-import { Logo } from './Logo'
+import { Header } from './Header'
+import { addNewPlaceholder } from '../lib/fun-placeholders'
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate()
   const [isLookingLeft, setIsLookingLeft] = useState(false)
-  const [showText, setShowText] = useState(false)
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-  const [isTouchDevice, setIsTouchDevice] = useState(false)
+  const [showText, setShowText] = useState(() => {
+    if (typeof window === 'undefined') return false
+    
+    const screenWidth = window.innerWidth
+    const userAgent = navigator.userAgent.toLowerCase()
+    const isMobileOrTabletSize = screenWidth <= 1024
+    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
+    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
+    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
+                               'ontouchstart' in window ||
+                               navigator.maxTouchPoints > 0
+    
+    const isTouch = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
+    
+    // For touch devices, show text from the start
+    return isTouch
+  })
+  const [mousePosition, setMousePosition] = useState(() => {
+    if (typeof window === 'undefined') return { x: 0, y: 0 }
+    
+    const screenWidth = window.innerWidth
+    const userAgent = navigator.userAgent.toLowerCase()
+    const isMobileOrTabletSize = screenWidth <= 1024
+    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
+    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
+    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
+                               'ontouchstart' in window ||
+                               navigator.maxTouchPoints > 0
+    
+    const isTouch = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
+    
+    // For touch devices, set spotlight at top-left from the start
+    return isTouch ? { x: 0, y: 0 } : { x: 0, y: 0 }
+  })
+  const [isTouchDevice, setIsTouchDevice] = useState(() => {
+    if (typeof window === 'undefined') return false
+    
+    const screenWidth = window.innerWidth
+    const userAgent = navigator.userAgent.toLowerCase()
+    
+    // Screen width detection for tablets and mobile
+    const isMobileOrTabletSize = screenWidth <= 1024
+    
+    // User agent detection for known touch devices
+    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
+    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
+    
+    // Traditional touch capability detection
+    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
+                               'ontouchstart' in window ||
+                               navigator.maxTouchPoints > 0
+    
+    return isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
+  })
 
   const rafId = useRef<number>()
   
@@ -37,35 +88,18 @@ export const LandingPage: React.FC = () => {
     })
   }, [isTouchDevice])
 
+  // Generate fun placeholders on every page load
   useEffect(() => {
-    const checkTouchDevice = () => {
-      const screenWidth = window.innerWidth
-      const userAgent = navigator.userAgent.toLowerCase()
-      
-      // Screen width detection for tablets and mobile
-      const isMobileOrTabletSize = screenWidth <= 1024
-      
-      // User agent detection for known touch devices
-      const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
-      const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
-      
-      // Traditional touch capability detection
-      const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
-                                 'ontouchstart' in window ||
-                                 navigator.maxTouchPoints > 0
-      
-      const isTouchSupported = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-      
-      setIsTouchDevice(isTouchSupported)
-      if (isTouchSupported) {
-        setShowText(true)
-        // Set fixed spotlight position for touch devices at absolute top left
-        setMousePosition({ x: 0, y: 0 })
-      }
+    const generateNewPlaceholder = async () => {
+      // Always generate a new placeholder on page load
+      // This runs in the background and doesn't block the UI
+      await addNewPlaceholder()
     }
     
-    checkTouchDevice()
-    
+    generateNewPlaceholder()
+  }, [])
+
+  useEffect(() => {
     // Only add mousemove listener for non-touch devices
     if (!isTouchDevice) {
       window.addEventListener('mousemove', handleMouseMove)
@@ -87,25 +121,18 @@ export const LandingPage: React.FC = () => {
       <div 
         className="spotlight-effect"
         style={{
-          background: `radial-gradient(circle 200px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 40%)`,
+          background: isTouchDevice 
+            ? `radial-gradient(circle 200px at 0px 0px, var(--spotlight-color), var(--spotlight-transparent) 40%)`
+            : `radial-gradient(circle 200px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 40%)`,
         }}
       />
       
-      {/* Logo and name - top left */}
-      <div className="absolute top-6 left-6 z-50 flex items-center space-x-2">
-        <Logo className="h-6 w-6" />
-        <h1 className="text-lg text-gray-200 dark:text-gray-200">blindspot</h1>
-      </div>
-
-      {/* Dark mode toggle */}
-      <div className="absolute top-6 right-6 z-50">
-        <SimpleThemeToggle />
-      </div>
+      <Header />
 
       {/* Container */}
-      <div className="h-screen flex bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
+      <div className="hidden md:flex h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
         {/* Left side - Hidden text area */}
-        <div className="w-1/3 relative flex items-start justify-center pt-[40vh]">
+        <div className="w-1/3 relative flex items-center justify-center">
           {/* Text content */}
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
@@ -121,13 +148,6 @@ export const LandingPage: React.FC = () => {
               >
                 find your blindspots
               </button>
-              
-              <button
-                onClick={() => navigate('/auth')}
-                className="text-gold-light hover:text-gold text-sm transition-colors"
-              >
-                sign in
-              </button>
             </div>
           </div>
         </div>
@@ -135,7 +155,7 @@ export const LandingPage: React.FC = () => {
         {/* Right side - Eye */}
         <div className="w-2/3 flex items-center justify-center">
           <div className="w-4/5 max-w-2xl">
-            <AnimatedEye isLookingLeft={isLookingLeft} isTouchDevice={isTouchDevice} className="w-full h-auto" />
+            <AnimatedEye isLookingLeft={isLookingLeft} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-desktop" />
           </div>
         </div>
       </div>
@@ -143,11 +163,11 @@ export const LandingPage: React.FC = () => {
       {/* Mobile layout */}
       <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-gray-900 to-black">
         <div className="w-full max-w-sm mb-12">
-          <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" />
+          <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-mobile" />
         </div>
         
         <div className="text-center space-y-6">
-          <h1 className="text-3xl leading-loose pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+          <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
           
@@ -157,13 +177,6 @@ export const LandingPage: React.FC = () => {
               className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg"
             >
               find your blindspots
-            </button>
-            
-            <button
-              onClick={() => navigate('/auth')}
-              className="text-gold-light hover:text-gold text-sm underline"
-            >
-              sign in
             </button>
           </div>
         </div>

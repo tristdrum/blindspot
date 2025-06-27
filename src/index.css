@@ -28,11 +28,6 @@
     will-change: background;
   }
 
-  @media (max-width: 768px) {
-    .spotlight-effect {
-      display: none;
-    }
-  }
 }
 
 /* Onest font weight utilities */
