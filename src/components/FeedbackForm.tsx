@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Send, Clock, Home, CheckCircle, XCircle } from 'lucide-react'
+import { Send, Clock, CheckCircle, XCircle } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { FeedbackForm as FeedbackFormType } from '../types'
@@ -96,26 +96,30 @@ export const FeedbackForm: React.FC = () => {
       <div className="absolute top-4 right-4">
         <ModeToggle />
       </div>
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
+      
+      {/* Header - Absolute positioned */}
+      <div className="absolute top-0 left-0 right-0 max-w-2xl mx-auto px-4 pt-8 w-full">
+        <div className="text-center">
           <div className="flex justify-center mb-4">
             <Logo className="h-8 w-8" />
           </div>
-          <h1 className="text-3xl text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl text-gray-900 dark:text-gray-300 mb-2">
             share a thought
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
             help someone discover their blindspots through honest, constructive thoughts
           </p>
         </div>
+      </div>
 
+      {/* Centered Form - Absolute positioning */}
+      <div className="absolute top-[47%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl px-4">
         {/* Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 px-8 pb-4 pt-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
             {/* Feedback Content */}
             <div>
-              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
                 your thought
               </label>
               <textarea
@@ -134,9 +138,8 @@ export const FeedbackForm: React.FC = () => {
                   }
                 }}
                 style={{ minHeight: '150px', overflow: 'hidden' }}
-                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="share your honest thoughts, observations, or suggestions. what blindspots do you notice? be constructive and specific..."
-              />
+                className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-300"
+                placeholder="share one honest, specific thought to help reveal a blindspot..."              />
             </div>
 
             {/* AI Review Results */}
@@ -191,7 +194,7 @@ export const FeedbackForm: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setFinalContent(form.content)}
-                              className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                              className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
                             >
                               keep original
                             </button>
@@ -241,10 +244,10 @@ export const FeedbackForm: React.FC = () => {
                         onChange={(e) => setForm({ ...form, delay: e.target.value as 'immediate' | '1week' | '1month' })}
                         className="sr-only"
                       />
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                      <span className="text-sm font-medium text-gray-900 dark:text-gray-300">
                         {option.label}
                       </span>
-                      <span className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                      <span className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                         {option.description}
                       </span>
                     </label>
@@ -254,34 +257,35 @@ export const FeedbackForm: React.FC = () => {
             )}
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading || form.content.trim().length < 10}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
-              title={`${shortcutKey}+Enter to submit`}
-            >
-              {loading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
-                </>
-              )}
-            </button>
+            {form.content.trim().length >= 10 && (
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-gray-300 py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+                title={`${shortcutKey}+Enter to submit`}
+              >
+                {loading ? (
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-100"></div>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
+                  </>
+                )}
+              </button>
+            )}
           </form>
         </div>
+      </div>
 
-        {/* Footer */}
-        <div className="text-center mt-8">
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors mx-auto"
-          >
-            <Home className="h-4 w-4" />
-            <span>create your own blindspot link</span>
-          </button>
-        </div>
+      {/* Fixed Footer */}
+      <div className="fixed bottom-0 left-0 right-0 p-4">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-300 transition-colors mx-auto"
+        >
+          <span>blindspot.ltd</span>
+        </button>
       </div>
     </div>
   )
