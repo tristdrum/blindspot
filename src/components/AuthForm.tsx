@@ -103,15 +103,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
             <p className="text-gray-600 dark:text-gray-400">
               {isSignUp ? 'create your account' : 'welcome back'}
             </p>
-            {isSignUp && (
-              <div className="flex justify-center mt-4">
-                <div className="flex space-x-2">
-                  <div className={`w-2 h-2 rounded-full ${signUpStep === 'nickname' ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
-                  <div className={`w-2 h-2 rounded-full ${signUpStep === 'email' ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
-                  <div className={`w-2 h-2 rounded-full ${signUpStep === 'password' ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Form */}
@@ -193,7 +184,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       type="button"
                       onClick={handleBack}
                       disabled={loading}
-                      className="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 py-3 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-500 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                      className="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 py-3 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
                     >
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       back
@@ -202,7 +193,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className={`${signUpStep === 'nickname' ? 'w-full' : 'flex-1'} bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
+                    className={`${signUpStep === 'nickname' ? 'w-full' : 'flex-1'} bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
                   >
                     {loading ? 'please wait...' : (
                       signUpStep === 'password' ? (
@@ -221,7 +212,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
             ) : (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                     email address
                   </label>
                   <div className="relative">
@@ -238,7 +229,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                     password
                   </label>
                   <div className="relative">
@@ -264,7 +255,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                   {loading ? 'please wait...' : 'sign in'}
                 </button>
@@ -281,7 +272,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 setNickname('')
                 // Keep email and password fields preserved for later steps
               }}
-              className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+              className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
               {isSignUp ? 'already have an account? sign in' : "don't have an account? sign up"}
             </button>
