@@ -3,7 +3,7 @@ import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
 import { signIn, signUp, signUpWithMagicLink } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { Header } from './Header'
-import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS } from '../lib/fun-placeholders'
+import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS, addNewPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 
 interface AuthFormProps {
@@ -82,7 +82,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     }
   }
 
-  // Load random fun placeholder on component mount
+  // Load random fun placeholder and generate new one on component mount
   useEffect(() => {
     try {
       const randomPlaceholder = getRandomPlaceholder()
@@ -91,6 +91,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       console.error('Failed to get random placeholder:', error)
       setPlaceholders(DEFAULT_PLACEHOLDERS)
     }
+  }, [])
+
+  // Generate new placeholder on every component mount (like LandingPage)
+  useEffect(() => {
+    const generateNewPlaceholder = async () => {
+      // Always generate a new placeholder when AuthForm loads
+      // This runs in the background and doesn't block the UI
+      await addNewPlaceholder()
+    }
+    
+    generateNewPlaceholder()
   }, [])
 
   // Countdown timer for resend functionality
