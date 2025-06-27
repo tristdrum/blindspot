@@ -38,3 +38,18 @@ export const getCurrentUser = async () => {
   const { data: { user }, error } = await supabase.auth.getUser()
   return { user, error }
 }
+
+export const getUserNickname = async (userId: string): Promise<string> => {
+  try {
+    // Use RPC function to get user nickname from auth metadata
+    const { data, error } = await supabase.rpc('get_user_nickname', { user_id: userId })
+    if (error) {
+      console.error('Error fetching user nickname:', error)
+      return 'someone'
+    }
+    return data || 'someone'
+  } catch (error) {
+    console.error('Error fetching user nickname:', error)
+    return 'someone'
+  }
+}
