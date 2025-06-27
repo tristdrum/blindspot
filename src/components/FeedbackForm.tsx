@@ -23,7 +23,7 @@ export const FeedbackForm: React.FC = () => {
 
   const handleGetReview = async () => {
     if (form.content.trim().length < 10) {
-      toast.error('Please write more detailed thoughts (at least 10 characters)')
+      toast.error('please write more detailed thoughts (at least 10 characters)')
       return
     }
 
@@ -34,7 +34,7 @@ export const FeedbackForm: React.FC = () => {
       setFinalContent(review.suggestedContent || form.content)
     } catch (error) {
       console.error('Error getting AI review:', error)
-      toast.error('Failed to get AI review')
+      toast.error('failed to get ai review')
     } finally {
       setReviewLoading(false)
     }
@@ -44,12 +44,12 @@ export const FeedbackForm: React.FC = () => {
     e.preventDefault()
     
     if (!userId) {
-      toast.error('Invalid feedback link')
+      toast.error('invalid feedback link')
       return
     }
 
     if (!aiReview?.approved) {
-      toast.error('Please get AI approval before submitting')
+      toast.error('please get ai approval before submitting')
       return
     }
 
@@ -63,22 +63,22 @@ export const FeedbackForm: React.FC = () => {
       })
       if (error) throw error
       
-      toast.success('Your thought was shared successfully!')
+      toast.success('your thought was shared successfully!')
       setForm({ content: '', useAI: false, delay: 'immediate' })
       setAiReview(null)
       setFinalContent('')
     } catch (error) {
       console.error('Error sharing thought:', error)
-      toast.error('Failed to share your thought')
+      toast.error('failed to share your thought')
     } finally {
       setLoading(false)
     }
   }
 
   const delayOptions = [
-    { value: 'immediate', label: 'Immediate', description: 'Deliver right away' },
-    { value: '1week', label: '1 Week', description: 'Deliver in 1 week' },
-    { value: '1month', label: '1 Month', description: 'Deliver in 1 month' }
+    { value: 'immediate', label: 'immediate', description: 'deliver right away' },
+    { value: '1week', label: '1 week', description: 'deliver in 1 week' },
+    { value: '1month', label: '1 month', description: 'deliver in 1 month' }
   ]
 
   const resetReview = () => {
@@ -98,10 +98,10 @@ export const FeedbackForm: React.FC = () => {
             <Logo className="h-8 w-8" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Share a Thought
+            share a thought
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Help someone discover their blindspots through honest, constructive thoughts
+            help someone discover their blindspots through honest, constructive thoughts
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export const FeedbackForm: React.FC = () => {
             {/* Feedback Content */}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Your Thought
+                your thought
               </label>
               <textarea
                 required
@@ -122,7 +122,7 @@ export const FeedbackForm: React.FC = () => {
                 }}
                 rows={6}
                 className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="Share your honest thoughts, observations, or suggestions. What blindspots do you notice? Be constructive and specific..."
+                placeholder="share your honest thoughts, observations, or suggestions. what blindspots do you notice? be constructive and specific..."
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {form.content.length}/500 characters
@@ -136,7 +136,7 @@ export const FeedbackForm: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                     <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      Get AI Review
+                      get ai review
                     </span>
                   </div>
                   <button
@@ -150,11 +150,11 @@ export const FeedbackForm: React.FC = () => {
                     ) : (
                       <Sparkles className="h-4 w-4" />
                     )}
-                    <span>{reviewLoading ? 'Reviewing...' : 'Instant Review'}</span>
+                    <span>{reviewLoading ? 'reviewing...' : 'instant review'}</span>
                   </button>
                 </div>
                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                  AI will review your thought for constructiveness and suggest improvements if needed
+                  ai will review your thought for constructiveness and suggest improvements if needed
                 </p>
               </div>
             ) : (
@@ -175,7 +175,7 @@ export const FeedbackForm: React.FC = () => {
                         ? 'text-green-800 dark:text-green-200' 
                         : 'text-red-800 dark:text-red-200'
                     }`}>
-                      {aiReview.approved ? 'Approved for sharing' : 'Needs improvement'}
+                      {aiReview.approved ? 'approved for sharing' : 'needs improvement'}
                     </p>
                     <p className={`text-xs mt-1 ${
                       aiReview.approved 
@@ -187,7 +187,7 @@ export const FeedbackForm: React.FC = () => {
                     {aiReview.suggestedContent && (
                       <div className="mt-3">
                         <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          Suggested version:
+                          suggested version:
                         </p>
                         <div className="bg-white dark:bg-gray-700 rounded p-3 text-sm text-gray-800 dark:text-gray-200">
                           {aiReview.suggestedContent}
@@ -198,14 +198,14 @@ export const FeedbackForm: React.FC = () => {
                             onClick={() => setFinalContent(aiReview.suggestedContent!)}
                             className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                           >
-                            Use suggested version
+                            use suggested version
                           </button>
                           <button
                             type="button"
                             onClick={() => setFinalContent(form.content)}
                             className="text-xs text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
                           >
-                            Keep original
+                            keep original
                           </button>
                         </div>
                       </div>
@@ -216,7 +216,7 @@ export const FeedbackForm: React.FC = () => {
                     onClick={resetReview}
                     className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                   >
-                    Edit
+                    edit
                   </button>
                 </div>
               </div>
@@ -226,7 +226,7 @@ export const FeedbackForm: React.FC = () => {
             {aiReview?.approved && finalContent && (
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                 <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Final thought to be shared:
+                  final thought to be shared:
                 </p>
                 <p className="text-sm text-gray-800 dark:text-gray-200 italic">
                   "{finalContent}"
@@ -239,7 +239,7 @@ export const FeedbackForm: React.FC = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                   <Clock className="h-4 w-4 inline mr-2" />
-                  Delivery Timing
+                  delivery timing
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {delayOptions.map((option) => (
@@ -282,7 +282,7 @@ export const FeedbackForm: React.FC = () => {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>Share Thought</span>
+                  <span>share thought</span>
                 </>
               )}
             </button>
@@ -296,7 +296,7 @@ export const FeedbackForm: React.FC = () => {
             className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors mx-auto"
           >
             <Home className="h-4 w-4" />
-            <span>Create your own Blindspot link</span>
+            <span>create your own blindspot link</span>
           </button>
         </div>
       </div>

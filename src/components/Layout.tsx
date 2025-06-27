@@ -17,10 +17,10 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
   const handleSignOut = async () => {
     const { error } = await signOut()
     if (error) {
-      toast.error('Failed to sign out')
+      toast.error('failed to sign out')
     } else {
       navigate('/')
-      toast.success('Signed out successfully')
+      toast.success('signed out successfully')
     }
   }
 
@@ -31,7 +31,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Logo className="h-6 w-6" />
-              <span className="text-xl font-semibold text-gray-900 dark:text-white">Blindspot</span>
+              <span className="text-xl font-semibold text-gray-900 dark:text-white">blindspot</span>
             </div>
             <div className="flex items-center space-x-2">
               <ModeToggle />
@@ -40,7 +40,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
                 className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
+                <span>sign out</span>
               </button>
             </div>
           </div>

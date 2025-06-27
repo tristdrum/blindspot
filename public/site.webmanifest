@@ -1,6 +1,6 @@
 {
-  "name": "Blindspot",
-  "short_name": "Blindspot",
+  "name": "blindspot",
+  "short_name": "blindspot",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

@@ -24,15 +24,15 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       if (isSignUp) {
         const { error } = await signUp(email, password)
         if (error) throw error
-        toast.success('Account created successfully!')
+        toast.success('account created successfully!')
       } else {
         const { error } = await signIn(email, password)
         if (error) throw error
-        toast.success('Signed in successfully!')
+        toast.success('signed in successfully!')
       }
       onSuccess()
     } catch (error: any) {
-      toast.error(error.message || 'Authentication failed')
+      toast.error(error.message || 'authentication failed')
     } finally {
       setLoading(false)
     }
@@ -51,10 +51,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
               <Logo className="h-8 w-8" />
             </div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Blindspot
+              blindspot
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
-              {isSignUp ? 'Create your account' : 'Welcome back'}
+              {isSignUp ? 'create your account' : 'welcome back'}
             </p>
           </div>
 
@@ -62,7 +62,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Email Address
+                email address
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
@@ -72,14 +72,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="Enter your email"
+                  placeholder="enter your email"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Password
+                password
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
@@ -89,7 +89,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-12 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="Enter your password"
+                  placeholder="enter your password"
                 />
                 <button
                   type="button"
@@ -106,7 +106,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
               disabled={loading}
               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
+              {loading ? 'please wait...' : isSignUp ? 'create account' : 'sign in'}
             </button>
           </form>
 
@@ -116,7 +116,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
               onClick={() => setIsSignUp(!isSignUp)}
               className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
             >
-              {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+              {isSignUp ? 'already have an account? sign in' : "don't have an account? sign up"}
             </button>
           </div>
         </div>

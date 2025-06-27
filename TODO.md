@@ -48,10 +48,10 @@
 ---
 
 ## 6. Marketing Site
-- [ ] **Landing page** (`blindspot.ltd` root):
+- [x] **Landing page** (`blindspot.ltd` root):
   - 2/3 width eye (right hand side) that follows cursor on desktop (mobile it just looks around).
   - the left 1/3 is in the dark but when the eye looks at the left of the screen it should reveal glittering gold text behind: "You cannot fix what you cannot see."
-  - also in gold text, there should be a CTA "Claim your link", small "Sign in".
+  - also in gold text, there should be a CTA "find your blindspot", small "Sign in".
 
 ---
 

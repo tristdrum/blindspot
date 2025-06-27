@@ -66,15 +66,15 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
         if (success) {
           // Show toast immediately
           if (platformLower === 'facebook') {
-            toast.success('Now paste it in your Facebook post!', {
+            toast.success('now paste it in your facebook post!', {
               duration: 4000,
             });
           } else if (platformLower === 'instagram') {
-            toast.success('Now paste in your Instagram story or bio!', {
+            toast.success('now paste in your instagram story or bio!', {
               duration: 4000,
             });
           } else {
-            toast.success('Now paste in your TikTok caption or bio!', {
+            toast.success('now paste in your tiktok caption or bio!', {
               duration: 4000,
             });
           }
@@ -96,14 +96,14 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           }, 2000);
         } else {
           setCopyingPlatform(null);
-          toast.error('Failed to copy');
+          toast.error('failed to copy');
         }
       });
     } else if ((platformLower === 'instagram' || platformLower === 'tiktok') && linkOnly) {
       // Instagram/TikTok link-only
       copyToClipboard(shareUrl).then(success => {
         if (success) {
-          toast.success('Link copied!', { duration: 2000 });
+          toast.success('link copied!', { duration: 2000 });
         }
       });
     } else {
@@ -141,7 +141,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const resetChecklist = () => {
     clearSharedPlatforms();
     setSharedPlatforms([]);
-    toast.success('Checklist reset!');
+    toast.success('checklist reset!');
   };
 
   const totalPlatforms = SHARE_PLATFORMS.length + (canUseWebShare() ? 1 : 0);
@@ -155,7 +155,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       >
         <div className="flex items-center space-x-3">
           <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Be Brave</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">be brave</h3>
           <span className="text-sm text-gray-600 dark:text-gray-400">
             ({sharedPlatforms.length}/{SHARE_PLATFORMS.length} shared)
           </span>
@@ -186,20 +186,20 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
               <div className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                 <div className="flex items-center space-x-3">
                   <button
-                    onClick={() => togglePlatform('Share')}
+                    onClick={() => togglePlatform('share')}
                     className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
-                      sharedPlatforms.includes('Share')
+                      sharedPlatforms.includes('share')
                         ? 'bg-blue-600 border-blue-600 text-white'
                         : 'border-gray-300 dark:border-gray-600'
                     }`}
                   >
-                    {sharedPlatforms.includes('Share') && <Check className="h-3 w-3" />}
+                    {sharedPlatforms.includes('share') && <Check className="h-3 w-3" />}
                   </button>
                   <span className="text-gray-700 dark:text-gray-300">
                     {platformIcons['share']}
                   </span>
-                  <span className={`${sharedPlatforms.includes('Share') ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
-                    Share
+                  <span className={`${sharedPlatforms.includes('share') ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                    share
                   </span>
                 </div>
                 <div className="flex items-center space-x-1">
@@ -207,13 +207,13 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                     onClick={async () => {
                       const success = await webShare(shareUrl);
                       if (success) {
-                        markAsShared('Share');
+                        markAsShared('share');
                       }
                     }}
                     className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium px-2 py-1"
-                    title="Share using native share"
+                    title="share using native share"
                   >
-                    Share
+                    share
                   </button>
                 </div>
               </div>
@@ -253,21 +253,21 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                       onClick={() => handleShare(platform.name)}
                       disabled={copyingPlatform === platform.name}
                       className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
-                      title="Share with message"
+                      title="share with message"
                     >
                       {copyingPlatform === platform.name ? (
                         <span className="flex items-center space-x-1">
-                          <span>Copied!</span>
+                          <span>copied!</span>
                           <span className="animate-spin h-3 w-3 border-2 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full"></span>
                         </span>
                       ) : (
-                        'Share'
+                        'share'
                       )}
                     </button>
                     <button
                       onClick={() => handleShare(platform.name, true)}
                       className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 p-1"
-                      title="Share link only"
+                      title="share link only"
                     >
                       <Link className="h-3 w-3" />
                     </button>
@@ -283,7 +283,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
               onClick={resetChecklist}
               className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              Reset checklist
+              reset checklist
             </button>
           )}
         </div>

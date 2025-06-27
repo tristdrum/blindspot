@@ -45,7 +45,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         setFeedback(feedbackResult.data || [])
       } catch (error) {
         console.error('Error loading data:', error)
-        toast.error('Failed to load data')
+        toast.error('failed to load data')
       } finally {
         setLoading(false)
       }
@@ -57,7 +57,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const handleMarkAsRead = async (feedbackId: string) => {
     const { error } = await markAsRead(feedbackId)
     if (error) {
-      toast.error('Failed to mark as read')
+      toast.error('failed to mark as read')
     } else {
       setFeedback(prev => prev.map(f => 
         f.id === feedbackId ? { ...f, is_read: true } : f
@@ -72,13 +72,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     if (success) {
       setCopied(true);
       setCopiedType(includeMessage ? 'message' : 'link');
-      toast.success(includeMessage ? 'Message & link copied!' : 'Link copied!');
+      toast.success(includeMessage ? 'message & link copied!' : 'link copied!');
       setTimeout(() => {
         setCopied(false);
         setCopiedType(null);
       }, 2000);
     } else {
-      toast.error('Failed to copy');
+      toast.error('failed to copy');
     }
     setShowCopyMenu(false);
   }
@@ -117,15 +117,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Your Blindspot Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-400">Share your link to discover your blindspots through anonymous thoughts</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">your blindspot dashboard</h1>
+          <p className="text-gray-600 dark:text-gray-400">share your link to discover your blindspots through anonymous thoughts</p>
         </div>
 
         {/* Share URL */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Blindspot Link</h2>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">your blindspot link</h2>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
             <input
@@ -152,7 +152,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                       >
                         <Smartphone className="h-4 w-4" />
-                        <span>Share</span>
+                        <span>share</span>
                       </button>
                     )}
                     <button
@@ -160,7 +160,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       <Link className="h-4 w-4" />
-                      <span>Link only</span>
+                      <span>link only</span>
                     </button>
                     <button
                       onClick={() => {
@@ -170,7 +170,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      <span>Open link</span>
+                      <span>open link</span>
                     </button>
                   </div>
                 )}
@@ -181,7 +181,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 title="Copy message & link"
               >
                 {copied && copiedType === 'message' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied && copiedType === 'message' ? 'Copied!' : 'Copy'}</span>
+                <span>{copied && copiedType === 'message' ? 'copied!' : 'copy'}</span>
               </button>
               <div className="relative copy-menu-container hidden sm:block">
                 <button
@@ -200,7 +200,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                       >
                         <Smartphone className="h-4 w-4" />
-                        <span>Share</span>
+                        <span>share</span>
                       </button>
                     )}
                     <button
@@ -208,7 +208,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       <Link className="h-4 w-4" />
-                      <span>Link only</span>
+                      <span>link only</span>
                     </button>
                     <button
                       onClick={() => {
@@ -218,7 +218,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       className="flex items-center space-x-2 w-full px-4 py-2 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      <span>Open link</span>
+                      <span>open link</span>
                     </button>
                   </div>
                 )}
@@ -232,12 +232,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Feedback List */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Thoughts People Shared</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">thoughts people shared</h2>
           {feedback.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No thoughts yet</h3>
-              <p className="text-gray-600 dark:text-gray-400">Share your Blindspot link to start receiving anonymous thoughts</p>
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">no thoughts yet</h3>
+              <p className="text-gray-600 dark:text-gray-400">share your blindspot link to start receiving anonymous thoughts</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -253,12 +253,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       {item.is_ai_rewritten && (
                         <div className="flex items-center space-x-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs">
                           <Sparkles className="h-3 w-3" />
-                          <span>AI Anonymized</span>
+                          <span>ai anonymized</span>
                         </div>
                       )}
                       {!item.is_read && (
                         <div className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-full text-xs">
-                          New
+                          new
                         </div>
                       )}
                     </div>
@@ -272,7 +272,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       onClick={() => handleMarkAsRead(item.id)}
                       className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
                     >
-                      Mark as read
+                      mark as read
                     </button>
                   )}
                 </div>

@@ -56,7 +56,7 @@ export const LandingPage: React.FC = () => {
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
             <h1 className="text-4xl md:text-5xl font-bold mb-8 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
-              You cannot fix what you cannot see.
+              you cannot fix what you cannot see.
             </h1>
             
             <div className="space-y-4">
@@ -64,14 +64,14 @@ export const LandingPage: React.FC = () => {
                 onClick={() => navigate('/auth')}
                 className="block w-full px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 font-semibold rounded-lg shadow-lg hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
-                Claim your link
+                find your blindspot
               </button>
               
               <button
                 onClick={() => navigate('/auth')}
                 className="text-gold-light hover:text-gold text-sm underline transition-colors"
               >
-                Sign in
+                sign in
               </button>
             </div>
           </div>
@@ -93,7 +93,7 @@ export const LandingPage: React.FC = () => {
         
         <div className="text-center space-y-6">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
-            You cannot fix what you cannot see.
+            you cannot fix what you cannot see.
           </h1>
           
           <div className="space-y-4">
@@ -101,14 +101,14 @@ export const LandingPage: React.FC = () => {
               onClick={() => navigate('/auth')}
               className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 font-semibold rounded-lg shadow-lg"
             >
-              Claim your link
+              find your blindspot
             </button>
             
             <button
               onClick={() => navigate('/auth')}
               className="text-gold-light hover:text-gold text-sm underline"
             >
-              Sign in
+              sign in
             </button>
           </div>
         </div>

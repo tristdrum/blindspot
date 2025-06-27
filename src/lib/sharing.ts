@@ -1,5 +1,5 @@
-export const SHARE_MESSAGE = `I have blind spots—you see them, I don't.
-Please help me grow by gently pointing one out.
+export const SHARE_MESSAGE = `i have blind spots—you see them, i don't.
+please help me grow by gently pointing one out.
 15 seconds, completely anonymous, safe, and free.`;
 
 export interface SharePlatform {
@@ -9,12 +9,12 @@ export interface SharePlatform {
 }
 
 export const SHARE_PLATFORMS: SharePlatform[] = [
-  { name: 'TikTok', icon: 'tiktok', color: '#000000' },
-  { name: 'Instagram', icon: 'instagram', color: '#E4405F' },
-  { name: 'Facebook', icon: 'facebook', color: '#1877F2' },
-  { name: 'WhatsApp', icon: 'whatsapp', color: '#25D366' },
-  { name: 'Twitter', icon: 'twitter', color: '#1DA1F2' },
-  { name: 'LinkedIn', icon: 'linkedin', color: '#0A66C2' },
+  { name: 'tiktok', icon: 'tiktok', color: '#000000' },
+  { name: 'instagram', icon: 'instagram', color: '#E4405F' },
+  { name: 'facebook', icon: 'facebook', color: '#1877F2' },
+  { name: 'whatsapp', icon: 'whatsapp', color: '#25D366' },
+  { name: 'twitter', icon: 'twitter', color: '#1DA1F2' },
+  { name: 'linkedin', icon: 'linkedin', color: '#0A66C2' },
 ];
 
 export const generateShareUrl = (platform: string, url: string, message: string = SHARE_MESSAGE): string => {
@@ -108,7 +108,7 @@ export const webShare = async (url: string, message: string = SHARE_MESSAGE): Pr
 
   try {
     await navigator.share({
-      title: 'Blindspot - Anonymous Feedback',
+      title: 'blindspot - anonymous feedback',
       text: message,
       url: url,
     });
