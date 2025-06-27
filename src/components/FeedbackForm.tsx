@@ -4,7 +4,7 @@ import { Send, Clock, CheckCircle, XCircle, HelpCircle } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { FeedbackForm as FeedbackFormType } from '../types'
-import { ModeToggle } from './mode-toggle'
+import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
@@ -109,7 +109,7 @@ export const FeedbackForm: React.FC = () => {
           ⚠️ DO NOT REMOVE mb-[10vh] - prevents form from growing into header! */}
       <header className="flex-shrink-0 mb-[10vh]">
         <div className="flex justify-end p-4">
-          <ModeToggle />
+          <SimpleThemeToggle />
         </div>
         <div className="max-w-2xl mx-auto px-4 pb-8">
           <div className="text-center">

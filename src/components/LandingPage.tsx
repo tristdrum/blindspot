@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
-import { ModeToggle } from './mode-toggle'
+import { SimpleThemeToggle } from './SimpleThemeToggle'
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate()
@@ -57,7 +57,7 @@ export const LandingPage: React.FC = () => {
       
       {/* Dark mode toggle */}
       <div className="absolute top-4 right-4 z-50">
-        <ModeToggle />
+        <SimpleThemeToggle />
       </div>
 
       {/* Container */}

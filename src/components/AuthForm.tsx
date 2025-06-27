@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Eye, Mail, Lock, EyeOff } from 'lucide-react'
 import { signIn, signUp } from '../lib/auth'
-import { ModeToggle } from './mode-toggle'
+import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
@@ -41,7 +41,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
       <div className="absolute top-4 right-4">
-        <ModeToggle />
+        <SimpleThemeToggle />
       </div>
       <div className="max-w-md w-full mx-4">
         <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8">

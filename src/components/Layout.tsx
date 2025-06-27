@@ -2,7 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { signOut } from '../lib/auth'
-import { ModeToggle } from './mode-toggle'
+import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
@@ -34,7 +34,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
               <span className="text-xl text-gray-900 dark:text-white">blindspot</span>
             </div>
             <div className="flex items-center space-x-4">
-              <ModeToggle />
+              <SimpleThemeToggle />
               <button
                 onClick={handleSignOut}
                 className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
