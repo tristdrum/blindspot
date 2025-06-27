@@ -60,6 +60,13 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
         className="w-full h-full"
         style={{ filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))' }}
       >
+        <defs>
+          <linearGradient id="irisGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgb(37 99 235)" />
+            <stop offset="100%" stopColor="rgb(147 51 234)" />
+          </linearGradient>
+        </defs>
+        
         {/* Eye outline */}
         <ellipse
           cx="100"
@@ -67,7 +74,7 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
           rx="90"
           ry="45"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="1"
           className="fill-gray-100 dark:fill-gray-800 text-gray-300 dark:text-gray-600"
         />
         
@@ -80,7 +87,7 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
             cx="100"
             cy="50"
             r="25"
-            className="fill-blue-500 dark:fill-blue-400"
+            fill="url(#irisGradient)"
           />
           
           {/* Pupil - Heart icon */}

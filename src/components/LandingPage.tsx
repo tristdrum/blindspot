@@ -58,19 +58,27 @@ export const LandingPage: React.FC = () => {
       setIsTouchDevice(isTouchSupported)
       if (isTouchSupported) {
         setShowText(true)
+        // Set fixed spotlight position for touch devices at absolute top left
+        setMousePosition({ x: 0, y: 0 })
       }
     }
     
     checkTouchDevice()
-    window.addEventListener('mousemove', handleMouseMove)
+    
+    // Only add mousemove listener for non-touch devices
+    if (!isTouchDevice) {
+      window.addEventListener('mousemove', handleMouseMove)
+    }
     
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
+      if (!isTouchDevice) {
+        window.removeEventListener('mousemove', handleMouseMove)
+      }
       if (rafId.current) {
         cancelAnimationFrame(rafId.current)
       }
     }
-  }, [handleMouseMove])
+  }, [handleMouseMove, isTouchDevice])
 
   return (
     <div className="min-h-screen bg-gray-900 dark:bg-black relative overflow-x-hidden">
