@@ -1,9 +1,22 @@
 import { supabase } from './supabase'
 
-export const signUp = async (email: string, password: string) => {
+export const signUp = async (email: string, password: string, metadata?: { nickname?: string }) => {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
+    options: {
+      data: metadata || {}
+    }
+  })
+  return { data, error }
+}
+
+export const signUpWithMagicLink = async (email: string, metadata?: { nickname?: string }) => {
+  const { data, error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      data: metadata || {}
+    }
   })
   return { data, error }
 }
