@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
-import { signIn, signUp, signUpWithMagicLink } from '../lib/auth'
-import { supabase } from '../lib/supabase'
+import { signIn, signUp, signUpWithMagicLink, checkEmailExists } from '../lib/auth'
 import { Header } from './Header'
 import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS, addNewPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
@@ -17,7 +16,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   
-  // Email validation and user lookup
+  // Email validation and user detection
   const [isValidEmail, setIsValidEmail] = useState(false)
   const [userExists, setUserExists] = useState<boolean | null>(null)
   const [isCheckingEmail, setIsCheckingEmail] = useState(false)
@@ -37,26 +36,15 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     return emailRegex.test(email)
   }
 
-  // Check if user exists in database
+  // Check if user exists using the database function
   const checkUserExists = async (email: string) => {
     setIsCheckingEmail(true)
     try {
-      // Use admin API to check if user exists (this is a simple approach)
-      // In a real app, you'd want to call your backend API
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://example.com'
-      })
-      
-      // If this succeeds, user exists (we're not actually sending the reset email)
-      // If it fails with user not found, user doesn't exist
-      if (error && error.message.includes('User not found')) {
-        setUserExists(false)
-      } else {
-        setUserExists(true)
-      }
-    } catch {
-      // On any error, assume new user for better UX
-      setUserExists(false)
+      const exists = await checkEmailExists(email)
+      setUserExists(exists)
+    } catch (error) {
+      console.error('Error checking user existence:', error)
+      setUserExists(false) // Default to new user on error
     } finally {
       setIsCheckingEmail(false)
     }
@@ -74,7 +62,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       // Reset states when email changes
       setUserExists(null)
       setNickname('')
-      setPassword('')
+      // Don't reset password - let user keep it across email changes
       // Check if user exists
       checkUserExists(newEmail)
     } else if (!valid) {
@@ -290,8 +278,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </div>
                 )}
 
-                {/* Password field - show after valid email and user status is determined */}
-                {isValidEmail && userExists !== null && (
+                {/* Password field - show after valid email */}
+                {isValidEmail && (
                   <div>
                     <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       password
@@ -314,7 +302,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       </button>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      leave blank to receive an email to sign in
+                      leave blank to receive a magic link
                     </p>
                   </div>
                 )}
