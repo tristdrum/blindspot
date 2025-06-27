@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>confirm reauthentication - blindspot</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 100;
+      background: linear-gradient(135deg, #1f2937 0%, #111827 50%, #000000 100%);
+      min-height: 100vh;
+      color: #ffffff;
+    }
+    
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+    
+    .card {
+      background: #f8f9fa;
+      border-radius: 16px;
+      padding: 48px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      text-align: center;
+    }
+    
+    .logo {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 20px;
+      display: block;
+    }
+    
+    .title {
+      font-size: 24px;
+      font-weight: 100;
+      color: #111827;
+      margin: 0 0 48px 0;
+      letter-spacing: -0.025em;
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      color: #6b7280;
+      margin: 0 0 32px 0;
+      line-height: 1.5;
+    }
+    
+    .content {
+      font-size: 16px;
+      color: #374151;
+      margin: 0 0 32px 0;
+      line-height: 1.6;
+    }
+    
+    .code-container {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 24px 0;
+    }
+    
+    .code {
+      font-family: 'SF Mono', Monaco, 'Roboto Mono', monospace;
+      font-size: 32px;
+      font-weight: 100;
+      color: #1f2937;
+      letter-spacing: 8px;
+      margin: 0;
+    }
+    
+    .code-label {
+      font-size: 12px;
+      font-weight: 100;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    
+    .footer {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 14px;
+      font-weight: 100;
+      color: #9ca3af;
+      text-align: center;
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 40px 24px;
+      }
+      
+      .card {
+        padding: 32px;
+      }
+      
+      .title {
+        font-size: 20px;
+      }
+      
+      .code {
+        font-size: 24px;
+        font-weight: 100;
+        letter-spacing: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <img src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets//blindspot.svg" alt="blindspot" class="logo">
+      
+      <h1 class="title">blindspot</h1>
+      
+      <div class="code-container">
+        <div class="code-label">verification code</div>
+        <div class="code">{{ .Token }}</div>
+      </div>
+      
+      <div class="footer">
+        ignore if not you
+      </div>
+    </div>
+  </div>
+</body>
+</html>
