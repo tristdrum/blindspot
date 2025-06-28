@@ -46,6 +46,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
     // For touch devices, set spotlight at top-left from the start
     return isTouch ? { x: 0, y: 0 } : { x: 0, y: 0 }
   })
+  const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
   const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
@@ -81,6 +82,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       const leftThreshold = screenWidth * 0.33
       
       setMousePosition({ x: mouseX, y: mouseY })
+      setIsCursorOnScreen(true)
       
       const shouldLookLeft = mouseX < leftThreshold
       setIsLookingLeft(shouldLookLeft)
@@ -92,6 +94,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       }
     })
   }, [isTouchDevice])
+
+  const handleMouseLeave = useCallback(() => {
+    setIsCursorOnScreen(false)
+  }, [])
 
   // Generate fun placeholders on every page load
   useEffect(() => {
@@ -105,32 +111,34 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   }, [])
 
   useEffect(() => {
-    // Only add mousemove listener for non-touch devices
+    // Only add mouse listeners for non-touch devices
     if (!isTouchDevice) {
       window.addEventListener('mousemove', handleMouseMove)
+      document.addEventListener('mouseleave', handleMouseLeave)
     }
     
     return () => {
       if (!isTouchDevice) {
         window.removeEventListener('mousemove', handleMouseMove)
+        document.removeEventListener('mouseleave', handleMouseLeave)
       }
       if (rafId.current) {
         cancelAnimationFrame(rafId.current)
       }
     }
-  }, [handleMouseMove, isTouchDevice])
+  }, [handleMouseMove, handleMouseLeave, isTouchDevice])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 relative overflow-x-hidden">
       {/* Spotlight effect */}
-      <div 
-        className="spotlight-effect"
-        style={{
-          background: isTouchDevice 
-            ? `radial-gradient(circle 250px at 0px 0px, var(--spotlight-color), var(--spotlight-transparent) 50%)`
-            : `radial-gradient(circle 250px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 50%)`,
-        }}
-      />
+      {!isTouchDevice && isCursorOnScreen && (
+        <div 
+          className="spotlight-effect"
+          style={{
+            background: `radial-gradient(circle 250px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 50%)`,
+          }}
+        />
+      )}
       
       <Header />
 
@@ -160,7 +168,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         {/* Right side - Eye */}
         <div className="w-2/3 flex items-center justify-center">
           <div className="w-4/5 max-w-2xl">
-            <AnimatedEye isLookingLeft={isLookingLeft} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-desktop" />
+            <AnimatedEye isLookingLeft={isLookingLeft} isTouchDevice={isTouchDevice || !isCursorOnScreen} className="w-full h-auto" gradientId="irisGradient-desktop" />
           </div>
         </div>
       </div>
