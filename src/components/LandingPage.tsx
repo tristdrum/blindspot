@@ -164,7 +164,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                 onClick={() => navigate(user ? '/truth' : '/auth')}
                 onMouseEnter={() => setIsHoveringButton(true)}
                 onMouseLeave={() => setIsHoveringButton(false)}
-                className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-8 py-4 relative transform hover:scale-105 transition-all duration-300 dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
+                className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-8 py-4 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
               >
                 find your blindspots
               </button>
@@ -196,7 +196,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
               onClick={() => navigate(user ? '/truth' : '/auth')}
               onMouseEnter={() => setIsHoveringButton(true)}
               onMouseLeave={() => setIsHoveringButton(false)}
-              className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
+              className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
             >
               find your blindspots
             </button>
