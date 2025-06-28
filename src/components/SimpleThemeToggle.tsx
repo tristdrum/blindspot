@@ -1,5 +1,5 @@
 import { Moon, Sun, Palette } from "lucide-react"
-import { useTheme } from "./theme-provider"
+import { useTheme } from "./use-theme"
 
 export function SimpleThemeToggle() {
   const { theme, setTheme, getSystemTheme } = useTheme()
@@ -47,7 +47,7 @@ export function SimpleThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="flex items-center space-x-2 p-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+      className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
       title={getTooltip()}
     >
       {getIcon()}
