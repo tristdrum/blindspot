@@ -8,7 +8,6 @@ import {
   MessageCircle,
   Instagram,
   Linkedin,
-  ExternalLink,
   Mail,
   Briefcase,
   Users,
