@@ -48,6 +48,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   })
   const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
   const [isHoveringButton, setIsHoveringButton] = useState(false)
+  const [hasFoundCTA, setHasFoundCTA] = useState(false)
   const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
@@ -89,12 +90,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       setIsLookingLeft(shouldLookLeft)
       
       if (shouldLookLeft && !isTouchDevice) {
-        setTimeout(() => setShowText(true), 300)
-      } else if (!isTouchDevice) {
+        setTimeout(() => {
+          setShowText(true)
+          setHasFoundCTA(true)
+        }, 300)
+      } else if (!isTouchDevice && !hasFoundCTA) {
         setShowText(false)
       }
     })
-  }, [isTouchDevice])
+  }, [isTouchDevice, hasFoundCTA])
 
   const handleMouseLeave = useCallback(() => {
     setIsCursorOnScreen(false)
@@ -149,7 +153,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         <div className="w-1/3 relative flex items-center justify-center">
           {/* Text content */}
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
-            showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            showText || hasFoundCTA ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
             <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
