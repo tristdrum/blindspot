@@ -39,7 +39,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
                 className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">exit</span>
+                <span className="hidden sm:inline">sign out</span>
               </button>
             </div>
           </div>

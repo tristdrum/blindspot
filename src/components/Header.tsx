@@ -7,10 +7,10 @@ import { Logo } from './Logo'
 import toast from 'react-hot-toast'
 
 interface HeaderProps {
-  showExit?: boolean
+  showSignOut?: boolean
 }
 
-export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
+export const Header: React.FC<HeaderProps> = ({ showSignOut = false }) => {
   const navigate = useNavigate()
 
   const handleSignOut = async () => {
@@ -36,13 +36,13 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
       {/* Controls - top right */}
       <div className="absolute top-6 right-6 z-50 flex items-center space-x-4">
         <SimpleThemeToggle />
-        {showExit && (
+        {showSignOut && (
           <button
             onClick={handleSignOut}
             className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
           >
             <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">exit</span>
+            <span className="hidden sm:inline">sign out</span>
           </button>
         )}
       </div>
