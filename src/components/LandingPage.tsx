@@ -121,35 +121,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   }, [handleMouseMove, isTouchDevice])
 
   return (
-    <div className="min-h-screen bg-gray-900 dark:bg-black relative overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 relative overflow-x-hidden">
       {/* Spotlight effect */}
       <div 
         className="spotlight-effect"
         style={{
           background: isTouchDevice 
-            ? `radial-gradient(circle 200px at 0px 0px, var(--spotlight-color), var(--spotlight-transparent) 40%)`
-            : `radial-gradient(circle 200px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 40%)`,
+            ? `radial-gradient(circle 250px at 0px 0px, var(--spotlight-color), var(--spotlight-transparent) 50%)`
+            : `radial-gradient(circle 250px at ${mousePosition.x}px ${mousePosition.y}px, var(--spotlight-color), var(--spotlight-transparent) 50%)`,
         }}
       />
       
       <Header />
 
       {/* Container */}
-      <div className="hidden md:flex h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950">
+      <div className="hidden md:flex h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-800 dark:via-gray-900 dark:to-black">
         {/* Left side - Hidden text area */}
         <div className="w-1/3 relative flex items-center justify-center">
           {/* Text content */}
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
-            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
             </h1>
             
             <div className="space-y-4">
               <button
                 onClick={() => navigate(user ? '/truth' : '/auth')}
-                className="block w-full px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                className="block w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg shadow-lg hover:shadow-amber-500/30 dark:hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
                 find your blindspots
               </button>
@@ -166,20 +166,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       </div>
 
       {/* Mobile layout */}
-      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-gray-900 to-black">
+      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-black">
         <div className="w-full max-w-sm mb-12">
           <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-mobile" />
         </div>
         
         <div className="text-center space-y-6">
-          <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark bg-clip-text text-transparent">
+          <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
           
           <div className="space-y-4">
             <button
               onClick={() => navigate(user ? '/truth' : '/auth')}
-              className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg"
+              className="block w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg shadow-lg"
             >
               find your blindspots
             </button>

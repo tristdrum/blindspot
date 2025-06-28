@@ -124,8 +124,12 @@
   }
 
   :root {
-    --spotlight-color: rgba(255, 215, 0, 0.15);
+    --spotlight-color: rgba(99, 102, 241, 0.20);
     --spotlight-transparent: transparent;
+  }
+
+  :root.dark {
+    --spotlight-color: rgba(255, 215, 0, 0.15);
   }
 
   /* Dark Reader compatibility */
