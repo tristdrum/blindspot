@@ -2,7 +2,7 @@ export const SHARE_MESSAGE = `i have blindspots — you may see them
 
                                        i don't
 
-please help me grow by gently pointing them out
+please help me grow by gently pointing them out to me
 
 it'll take you 15 seconds
 it'll make me a better human
