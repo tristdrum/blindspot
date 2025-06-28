@@ -28,9 +28,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, showHeader = true }) =
       {showHeader && (
         <header className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 text-gray-900 dark:text-white">
               <Logo className="h-6 w-6" />
-              <span className="text-xl text-gray-900 dark:text-white">blindspot</span>
+              <span className="text-xl">blindspot</span>
             </div>
             <div className="flex items-center space-x-4">
               <SimpleThemeToggle />

@@ -27,10 +27,10 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false }) => {
       {/* Logo and name - top left */}
       <Link 
         to="/"
-        className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity"
+        className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity text-gray-900 dark:text-gray-200"
       >
         <Logo className="h-6 w-6" />
-        <h1 className="text-lg text-gray-900 dark:text-gray-200">blindspot</h1>
+        <h1 className="text-lg">blindspot</h1>
       </Link>
 
       {/* Controls - top right */}
