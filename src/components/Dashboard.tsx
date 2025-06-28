@@ -16,14 +16,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [loading, setLoading] = useState(true)
   const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
-  const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
+  const [originalMessage, setOriginalMessage] = useState('')
+  const [isMessageModified, setIsMessageModified] = useState(false)
+  const [isTextareaHovered, setIsTextareaHovered] = useState(false)
+  const [isTextareaFocused, setIsTextareaFocused] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  
+  // Textarea is expanded if either focused or hovered
+  const isTextareaExpanded = isTextareaFocused || isTextareaHovered
 
   const shareUrl = `${window.location.origin}/love/${userId}`
 
   // Initialize fullMessage with shareUrl
   useEffect(() => {
-    setFullMessage(`${SHARE_MESSAGE}\n\n${shareUrl}`)
+    const initialMessage = `${SHARE_MESSAGE}\n\n${shareUrl}`;
+    setFullMessage(initialMessage);
+    setOriginalMessage(initialMessage);
   }, [shareUrl])
 
   // Helper function to extract and restore URLs
@@ -59,8 +68,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   // Capitalize text properly
   const capitalizeText = useCallback((text: string): string => {
     return withUrlsPreserved(text, (text) => {
-      // Capitalize sentence beginnings
-      text = text.replace(/(^|[.!?—]\s*)([a-z])/g, (_, prefix, letter) => {
+      // Capitalize sentence beginnings and line beginnings
+      text = text.replace(/(^|[.!?—]\s*|\n\s*)([a-z])/g, (_, prefix, letter) => {
         return prefix + letter.toUpperCase();
       });
       // Capitalize standalone "i" pronoun
@@ -80,50 +89,101 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     return firstLetter === firstLetter.toUpperCase() && firstLetter !== firstLetter.toLowerCase();
   }, []);
 
-  // Auto-resize textarea
+  // Helper function to refocus textarea and position cursor at end
+  const refocusTextarea = useCallback(() => {
+    requestAnimationFrame(() => {
+      const textarea = textareaRef.current;
+      if (textarea) {
+        textarea.focus();
+        // Position cursor at end of text
+        const textLength = textarea.value.length;
+        textarea.setSelectionRange(textLength, textLength);
+      }
+    });
+  }, []);
+
+  // Reset message to original
+  const resetMessage = useCallback(() => {
+    setFullMessage(originalMessage);
+    setIsMessageModified(false);
+    refocusTextarea();
+  }, [originalMessage, refocusTextarea]);
+
+  // Calculate textarea dimensions
+  const getTextareaDimensions = useCallback((textarea: HTMLTextAreaElement) => {
+    const computedStyle = window.getComputedStyle(textarea);
+    const paddingTop = parseFloat(computedStyle.paddingTop) || 12;
+    const paddingBottom = parseFloat(computedStyle.paddingBottom) || 12;
+    
+    // Better line height calculation
+    let actualLineHeight = parseFloat(computedStyle.lineHeight);
+    if (isNaN(actualLineHeight)) {
+      const fontSize = parseFloat(computedStyle.fontSize) || 14;
+      actualLineHeight = fontSize * 1.5;
+    }
+    
+    return { paddingTop, paddingBottom, actualLineHeight };
+  }, []);
+
+  // Set initial height without transition
+  const setInitialHeight = useCallback((textarea: HTMLTextAreaElement) => {
+    const { paddingTop, paddingBottom, actualLineHeight } = getTextareaDimensions(textarea);
+    const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
+    
+    // Temporarily disable transitions
+    const originalTransition = textarea.style.transition;
+    textarea.style.transition = 'none';
+    textarea.style.height = `${collapsedHeight}px`;
+    
+    // Force reflow to apply the height without transition
+    textarea.offsetHeight;
+    
+    // Re-enable transitions
+    textarea.style.transition = originalTransition;
+  }, [getTextareaDimensions]);
+
+  // Auto-resize textarea with smooth transitions
   const resizeTextarea = useCallback(() => {
     const textarea = textareaRef.current;
     if (textarea) {
-      // Get computed styles once
-      const computedStyle = window.getComputedStyle(textarea);
-      const actualLineHeight = parseFloat(computedStyle.lineHeight) || 24;
-      const paddingTop = parseFloat(computedStyle.paddingTop) || 12;
-      const paddingBottom = parseFloat(computedStyle.paddingBottom) || 12;
+      const { paddingTop, paddingBottom, actualLineHeight } = getTextareaDimensions(textarea);
       
       if (isTextareaExpanded) {
-        // Count actual lines in the content
-        const lineCount = (fullMessage.match(/\n/g) || []).length + 1;
-        
-        // Calculate height based on actual content
-        const expandedHeight = (lineCount * actualLineHeight) + paddingTop + paddingBottom;
-        
-        // Set the height to show all content
+        // Use scrollHeight for accurate content measurement
+        const expandedHeight = Math.max(textarea.scrollHeight, paddingTop + paddingBottom + actualLineHeight);
         textarea.style.height = `${expandedHeight}px`;
       } else {
-        // Collapsed state - show only 3 lines with shadow
-        const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
+        // Collapsed state - show only 3 lines with shadow, add small buffer
+        const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom + 2;
         textarea.style.height = `${collapsedHeight}px`;
       }
     }
-  }, [fullMessage, isTextareaExpanded]);
+  }, [fullMessage, isTextareaExpanded, getTextareaDimensions]);
 
-  useEffect(() => {
-    // Use requestAnimationFrame to ensure DOM is updated
-    const timer = requestAnimationFrame(() => {
-      requestAnimationFrame(resizeTextarea);
-    });
-    return () => cancelAnimationFrame(timer);
-  }, [fullMessage, resizeTextarea]);
+  // Ref callback to set initial height immediately
+  const textareaRefCallback = useCallback((textarea: HTMLTextAreaElement | null) => {
+    if (textarea) {
+      textareaRef.current = textarea;
+      // Set initial height immediately when textarea is available
+      setInitialHeight(textarea);
+    }
+  }, [setInitialHeight]);
 
+  // Update height when content or expansion state changes
   useEffect(() => {
-    // Initial resize after component mounts with better timing
-    const timer = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resizeTextarea);
-      });
-    });
-    return () => cancelAnimationFrame(timer);
-  }, [resizeTextarea]);
+    if (textareaRef.current) {
+      resizeTextarea();
+    }
+  }, [fullMessage, isTextareaExpanded, resizeTextarea]);
+
+  // Cleanup blur timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (blurTimeoutRef.current) {
+        clearTimeout(blurTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const loadData = async () => {
@@ -188,7 +248,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400">share your link <br /> know what others think</p>
+          <p className="text-gray-600 dark:text-gray-400">share your link. <br /> know <br />  what others think</p>
         </div>
 
         {/* Share URL */}
@@ -223,43 +283,72 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           {/* Message editor */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0 mt-4">
             <textarea
-              ref={textareaRef}
+              ref={textareaRefCallback}
               value={fullMessage}
               onChange={(e) => {
                 setFullMessage(e.target.value);
+                if (e.target.value !== originalMessage) {
+                  setIsMessageModified(true);
+                } else {
+                  setIsMessageModified(false);
+                }
                 requestAnimationFrame(resizeTextarea);
               }}
-              onFocus={() => setIsTextareaExpanded(true)}
-              onBlur={() => setIsTextareaExpanded(false)}
-              onMouseEnter={() => setIsTextareaExpanded(true)}
-              onMouseLeave={() => setIsTextareaExpanded(false)}
+              onFocus={() => {
+                // Clear any pending blur timeout
+                if (blurTimeoutRef.current) {
+                  clearTimeout(blurTimeoutRef.current);
+                  blurTimeoutRef.current = null;
+                }
+                setIsTextareaFocused(true);
+              }}
+              onBlur={() => {
+                // Delay setting focused to false to allow quick refocus
+                blurTimeoutRef.current = setTimeout(() => {
+                  setIsTextareaFocused(false);
+                  blurTimeoutRef.current = null;
+                }, 50);
+              }}
+              onMouseEnter={() => setIsTextareaHovered(true)}
+              onMouseLeave={() => setIsTextareaHovered(false)}
               className={`flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden transition-all duration-300 ${
-                !isTextareaExpanded ? 'shadow-[inset_0_-8px_16px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-8px_16px_-8px_rgba(0,0,0,0.3)]' : ''
+                !isTextareaExpanded ? 'shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.3)]' : ''
               }`}
               placeholder="Edit your share message..."
             />
-            <div className="flex items-center space-x-2">
-              <CopyButton
-                textToCopy={fullMessage}
-                label="copy"
-                toastMessage="message copied!"
-                title="Copy message"
-              />
+            <div className="flex items-start space-x-2">
+              <div className="flex flex-col space-y-2 items-center">
+                <CopyButton
+                  textToCopy={fullMessage}
+                  label="copy"
+                  toastMessage="message copied!"
+                  title="Copy message"
+                />
+                {isMessageModified && (
+                  <button
+                    onClick={resetMessage}
+                    className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+                  >
+                    reset
+                  </button>
+                )}
+              </div>
               <button
                 onClick={() => {
                   const isCapitalized = isTextCapitalized(fullMessage);
                   if (isCapitalized) {
                     const uncapitalizedMessage = uncapitalizeText(fullMessage);
                     setFullMessage(uncapitalizedMessage);
-                    toast.success('text uncapitalised!', { duration: 1500 });
+                    toast.success('no caps', { duration: 1500 });
                   } else {
                     const capitalizedMessage = capitalizeText(fullMessage);
                     setFullMessage(capitalizedMessage);
-                    toast.success('text capitalised!', { duration: 1500 });
+                    toast.success('Grown Ups', { duration: 1500 });
                   }
+                  refocusTextarea();
                 }}
                 className="flex items-center justify-center px-3 h-12 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm font-mono"
-                title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'properly capitalise'}
+                title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
               >
                 aA
               </button>
@@ -272,7 +361,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Feedback List */}
         <div className="space-y-4">
-          <h2 className="text-xl text-gray-900 dark:text-white">thoughts people shared</h2>
+          <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
           {feedback.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />

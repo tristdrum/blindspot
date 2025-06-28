@@ -83,7 +83,7 @@
 
 - [ ] add an install open on mobile (install PWA to home screen) KISS. discrete. 
 
-- [ ] get a theme/design for the app.
+- [ ] get a theme/design for the app. for light & dark mode. unified.
 
 - [ ] no capital letters anywhere in the app. search and remvoe them all extensively. (not even in share sheets/messages/brand name/etc))
 
@@ -128,37 +128,33 @@ Onest: CSS class for a variable style
 
 
 
-blindspot for work
+- [ ] blindspot for work
 I only take one company a quarter, first come first serve.
 professional pyscological counselling & help & training on how to seek & receive feedback. and personal growth etc
 $10 000 once off, lifetime access.
 pay a $1000 deposit to secure your spot.
-show how many spots left
+show how many spots left 
+"1 spot left this quarter", then, if it's 0, show "next spot open in October"
+
+- [ ] ask Matt Budden if we can use a Stripe bank account to take the deposit
 
 
 
-don't call the together ai from the frontend. call it from the backend. (currently we're exposing the api key to all users - which is fine bc they don't have my credit card details). when I fix this i should cancel that api key and make a new one (before adding my credit card details lol)
-
-
-
-
-
-
-
+- [ ] don't call the together ai from the frontend. call it from the backend. (currently we're exposing the api key to all users - which is fine bc they don't have my credit card details). when I fix this i should cancel that api key and make a new one (before adding my credit card details lol)
 
 
 
 
+- [ ] password reset flow.
+- [ ] change email flow.
+
+- [ ] export user data
 
 
+- [ ] reset link
 
 
-
-
-
-
-
-
+- [ ] performance review & optimisation.
 
 
 
@@ -189,8 +185,20 @@ don't call the together ai from the frontend. call it from the backend. (current
 
 
 
+- [ ] show whether a rewrite was used or not to the receipient
 
 
+
+
+
+
+
+
+
+- [ ] the drop down stays highlisted on mobile (the result of a tap...but it should not stay highlighted  )
+
+
+- [ ] emails (get multiple resend accounts set-up (for each of the 3000 emails per day))
 
 
 
