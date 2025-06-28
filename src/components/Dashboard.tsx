@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Eye, Package, Undo2, X, Heart } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Package, Undo2, X, Heart, ChevronDown, ChevronUp } from 'lucide-react'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE } from '../lib/sharing'
@@ -22,18 +22,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
   const [originalMessage, setOriginalMessage] = useState('')
   const [isMessageModified, setIsMessageModified] = useState(false)
-  const [isTextareaHovered, setIsTextareaHovered] = useState(false)
-  const [isTextareaFocused, setIsTextareaFocused] = useState(false)
+  const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [feedbackToDelete, setFeedbackToDelete] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const stillnessTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const lastMousePosRef = useRef<{ x: number; y: number } | null>(null)
   
-  // Textarea is expanded if either focused or hovered
-  const isTextareaExpanded = isTextareaFocused || isTextareaHovered
 
   const shareUrl = `${window.location.origin}/love/${userId}`
 
@@ -134,24 +127,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     return { paddingTop, paddingBottom, actualLineHeight };
   }, []);
 
-  // Set initial height without transition
-  const setInitialHeight = useCallback((textarea: HTMLTextAreaElement) => {
-    const { paddingTop, paddingBottom, actualLineHeight } = getTextareaDimensions(textarea);
-    const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
-    
-    // Temporarily disable transitions
-    const originalTransition = textarea.style.transition;
-    textarea.style.transition = 'none';
-    textarea.style.height = `${collapsedHeight}px`;
-    
-    // Force reflow to apply the height without transition
-    void textarea.offsetHeight;
-    
-    // Re-enable transitions
-    textarea.style.transition = originalTransition;
-  }, [getTextareaDimensions]);
 
-  // Auto-resize textarea with smooth transitions
+  // Simple resize textarea
   const resizeTextarea = useCallback(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -162,21 +139,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         const expandedHeight = Math.max(textarea.scrollHeight, paddingTop + paddingBottom + actualLineHeight);
         textarea.style.height = `${expandedHeight}px`;
       } else {
-        // Collapsed state - show only 3 lines with shadow, add small buffer
-        const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom + 2;
+        // Collapsed state - show only 3 lines
+        const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
         textarea.style.height = `${collapsedHeight}px`;
       }
     }
   }, [isTextareaExpanded, getTextareaDimensions]);
 
-  // Ref callback to set initial height immediately
-  const textareaRefCallback = useCallback((textarea: HTMLTextAreaElement | null) => {
-    if (textarea) {
-      textareaRef.current = textarea;
-      // Set initial height immediately when textarea is available
-      setInitialHeight(textarea);
-    }
-  }, [setInitialHeight]);
 
   // Update height when content or expansion state changes
   useEffect(() => {
@@ -185,20 +154,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     }
   }, [fullMessage, isTextareaExpanded, resizeTextarea]);
 
-  // Cleanup timeouts on unmount
+  // Set initial height on mount
   useEffect(() => {
-    return () => {
-      if (blurTimeoutRef.current) {
-        clearTimeout(blurTimeoutRef.current);
-      }
-      if (hoverTimeoutRef.current) {
-        clearTimeout(hoverTimeoutRef.current);
-      }
-      if (stillnessTimeoutRef.current) {
-        clearTimeout(stillnessTimeoutRef.current);
-      }
-    };
-  }, []);
+    if (textareaRef.current) {
+      const textarea = textareaRef.current;
+      const { paddingTop, paddingBottom, actualLineHeight } = getTextareaDimensions(textarea);
+      const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
+      textarea.style.height = `${collapsedHeight}px`;
+    }
+  }, [getTextareaDimensions]);
+
 
   useEffect(() => {
     const loadData = async () => {
@@ -389,7 +354,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
-        <Header showExit={true} />
+        <Header showSignOut={true} />
 
         <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -400,7 +365,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
-      <Header showExit={true} />
+      <Header showSignOut={true} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">
@@ -440,102 +405,35 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           </div>
           {/* Message editor */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0 mt-4">
-            <textarea
-              ref={textareaRefCallback}
-              value={fullMessage}
-              onChange={(e) => {
-                setFullMessage(e.target.value);
-                if (e.target.value !== originalMessage) {
-                  setIsMessageModified(true);
-                } else {
-                  setIsMessageModified(false);
-                }
-                requestAnimationFrame(resizeTextarea);
-              }}
-              onFocus={() => {
-                // Clear any pending blur timeout
-                if (blurTimeoutRef.current) {
-                  clearTimeout(blurTimeoutRef.current);
-                  blurTimeoutRef.current = null;
-                }
-                setIsTextareaFocused(true);
-              }}
-              onBlur={() => {
-                // Delay setting focused to false to allow quick refocus
-                blurTimeoutRef.current = setTimeout(() => {
-                  setIsTextareaFocused(false);
-                  blurTimeoutRef.current = null;
-                }, 50);
-              }}
-              onMouseMove={(e) => {
-                const textarea = textareaRef.current;
-                if (!textarea) return;
-
-                const rect = textarea.getBoundingClientRect();
-                const relativeY = e.clientY - rect.top;
-                const mouseX = e.clientX - rect.left;
-                const mouseY = relativeY;
-
-                // Clear any pending stillness timeout
-                if (stillnessTimeoutRef.current) {
-                  clearTimeout(stillnessTimeoutRef.current);
-                  stillnessTimeoutRef.current = null;
-                }
-
-                // Calculate shadow area (bottom ~20px based on CSS shadow)
-                const shadowAreaHeight = 20;
-                const isInShadowArea = relativeY > (rect.height - shadowAreaHeight);
-
-                // Check movement direction if we have a previous position
-                const lastPos = lastMousePosRef.current;
-                if (lastPos && isInShadowArea) {
-                  const deltaY = mouseY - (lastPos.y - rect.top);
-                  
-                  // Expand if moving down or horizontal (not upward)
-                  if (deltaY >= 0) {
-                    // Clear any pending hover timeout
-                    if (hoverTimeoutRef.current) {
-                      clearTimeout(hoverTimeoutRef.current);
-                      hoverTimeoutRef.current = null;
-                    }
-                    setIsTextareaHovered(true);
+            <div className="relative flex-1">
+              <textarea
+                ref={textareaRef}
+                value={fullMessage}
+                onChange={(e) => {
+                  setFullMessage(e.target.value);
+                  if (e.target.value !== originalMessage) {
+                    setIsMessageModified(true);
+                  } else {
+                    setIsMessageModified(false);
                   }
-                }
-
-                // Update last mouse position
-                lastMousePosRef.current = { x: e.clientX, y: e.clientY };
-
-                // Start stillness timer (500ms)
-                stillnessTimeoutRef.current = setTimeout(() => {
-                  setIsTextareaHovered(true);
-                  stillnessTimeoutRef.current = null;
-                }, 500);
-              }}
-              onMouseLeave={() => {
-                // Clear all timeouts
-                if (hoverTimeoutRef.current) {
-                  clearTimeout(hoverTimeoutRef.current);
-                  hoverTimeoutRef.current = null;
-                }
-                if (stillnessTimeoutRef.current) {
-                  clearTimeout(stillnessTimeoutRef.current);
-                  stillnessTimeoutRef.current = null;
-                }
-                
-                // Reset mouse position
-                lastMousePosRef.current = null;
-                
-                // Set collapse delay
-                hoverTimeoutRef.current = setTimeout(() => {
-                  setIsTextareaHovered(false);
-                  hoverTimeoutRef.current = null;
-                }, 750);
-              }}
-              className={`textarea-base flex-1 px-4 py-3 text-sm overflow-hidden transition-all duration-300 ${
-                !isTextareaExpanded ? 'shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.3)]' : ''
-              }`}
-              placeholder="Edit your share message..."
-            />
+                  requestAnimationFrame(resizeTextarea);
+                }}
+                className="textarea-base w-full px-4 py-3 text-sm overflow-hidden transition-all duration-300"
+                placeholder="Edit your share message..."
+              />
+              {/* Expand/Collapse Button */}
+              <button
+                onClick={() => setIsTextareaExpanded(!isTextareaExpanded)}
+                className="absolute bottom-0 left-0 right-0 h-8 flex items-center justify-center bg-gradient-to-t from-white dark:from-gray-800 to-transparent cursor-pointer"
+                title={isTextareaExpanded ? "Collapse" : "Expand"}
+              >
+                {isTextareaExpanded ? (
+                  <ChevronUp className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                )}
+              </button>
+            </div>
             <div className="flex items-start space-x-2">
               <div className="flex flex-col space-y-2 items-center">
                 <CopyButton
