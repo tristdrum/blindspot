@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback } from '../lib/feedback'
+import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Eye, Package, Undo2, X } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Eye, Package, Undo2, X, Heart } from 'lucide-react'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE } from '../lib/sharing'
@@ -17,6 +17,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
   const [showArchived, setShowArchived] = useState(false)
+  const [showFavsOnly, setShowFavsOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
   const [originalMessage, setOriginalMessage] = useState('')
@@ -28,6 +29,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const stillnessTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const lastMousePosRef = useRef<{ x: number; y: number } | null>(null)
   
   // Textarea is expanded if either focused or hovered
   const isTextareaExpanded = isTextareaFocused || isTextareaHovered
@@ -191,6 +194,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       if (hoverTimeoutRef.current) {
         clearTimeout(hoverTimeoutRef.current);
       }
+      if (stillnessTimeoutRef.current) {
+        clearTimeout(stillnessTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -252,7 +258,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
     } else {
       setFeedback(prev => prev.map(f => ({ ...f, is_read: true })))
-      // Removed toast for mark all as read
+      // Removed toast for read all
     }
   }
 
@@ -345,6 +351,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     setFeedbackToDelete(null)
   }
 
+  const handleToggleFavorite = async (feedbackId: string) => {
+    // Optimistic update
+    const updateFeedbackState = (prev: Feedback[]) => 
+      prev.map(f => f.id === feedbackId ? { ...f, is_favorite: !f.is_favorite } : f)
+    
+    setFeedback(updateFeedbackState)
+    setArchivedFeedback(updateFeedbackState)
+
+    const { error } = await toggleFavorite(feedbackId)
+    
+    if (error) {
+      // Revert optimistic update on error
+      setFeedback(updateFeedbackState)
+      setArchivedFeedback(updateFeedbackState)
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+    }
+  }
+
 
 
 
@@ -357,6 +381,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       minute: '2-digit'
     })
   }
+
+  // Filter feedback based on favorites
+  const filteredFeedback = showFavsOnly ? feedback.filter(f => f.is_favorite) : feedback
+  const filteredArchivedFeedback = showFavsOnly ? archivedFeedback.filter(f => f.is_favorite) : archivedFeedback
 
   if (loading) {
     return (
@@ -439,20 +467,65 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   blurTimeoutRef.current = null;
                 }, 50);
               }}
-              onMouseEnter={() => {
-                // Clear any pending hover timeout
+              onMouseMove={(e) => {
+                const textarea = textareaRef.current;
+                if (!textarea) return;
+
+                const rect = textarea.getBoundingClientRect();
+                const relativeY = e.clientY - rect.top;
+                const mouseX = e.clientX - rect.left;
+                const mouseY = relativeY;
+
+                // Clear any pending stillness timeout
+                if (stillnessTimeoutRef.current) {
+                  clearTimeout(stillnessTimeoutRef.current);
+                  stillnessTimeoutRef.current = null;
+                }
+
+                // Calculate shadow area (bottom ~20px based on CSS shadow)
+                const shadowAreaHeight = 20;
+                const isInShadowArea = relativeY > (rect.height - shadowAreaHeight);
+
+                // Check movement direction if we have a previous position
+                const lastPos = lastMousePosRef.current;
+                if (lastPos && isInShadowArea) {
+                  const deltaY = mouseY - (lastPos.y - rect.top);
+                  
+                  // Expand if moving down or horizontal (not upward)
+                  if (deltaY >= 0) {
+                    // Clear any pending hover timeout
+                    if (hoverTimeoutRef.current) {
+                      clearTimeout(hoverTimeoutRef.current);
+                      hoverTimeoutRef.current = null;
+                    }
+                    setIsTextareaHovered(true);
+                  }
+                }
+
+                // Update last mouse position
+                lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+
+                // Start stillness timer (500ms)
+                stillnessTimeoutRef.current = setTimeout(() => {
+                  setIsTextareaHovered(true);
+                  stillnessTimeoutRef.current = null;
+                }, 500);
+              }}
+              onMouseLeave={() => {
+                // Clear all timeouts
                 if (hoverTimeoutRef.current) {
                   clearTimeout(hoverTimeoutRef.current);
                   hoverTimeoutRef.current = null;
                 }
-                // Set a 200ms delay before expanding
-                hoverTimeoutRef.current = setTimeout(() => {
-                  setIsTextareaHovered(true);
-                  hoverTimeoutRef.current = null;
-                }, 300);
-              }}
-              onMouseLeave={() => {
-                // Set a 1.5-second delay before collapsing
+                if (stillnessTimeoutRef.current) {
+                  clearTimeout(stillnessTimeoutRef.current);
+                  stillnessTimeoutRef.current = null;
+                }
+                
+                // Reset mouse position
+                lastMousePosRef.current = null;
+                
+                // Set collapse delay
                 hoverTimeoutRef.current = setTimeout(() => {
                   setIsTextareaHovered(false);
                   hoverTimeoutRef.current = null;
@@ -510,31 +583,82 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
-            {feedback.some(f => !f.is_read) && (
+            <div className="flex items-center space-x-3 mr-6">
+              {feedback.filter(f => !f.is_read).length > 1 && (
+                <button
+                  onClick={handleMarkAllAsRead}
+                  className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+                >
+                  read all
+                </button>
+              )}
               <button
-                onClick={handleMarkAllAsRead}
-                className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+                onClick={() => setShowFavsOnly(!showFavsOnly)}
+                className={`p-1 rounded transition-colors ${
+                  showFavsOnly 
+                    ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
+                    : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                }`}
+                title="favs only"
               >
-                mark all as read
+                <Heart className={`h-4 w-4 ${showFavsOnly ? 'fill-current' : ''}`} />
               </button>
-            )}
+            </div>
           </div>
-          {feedback.length === 0 ? (
+          {filteredFeedback.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-              <h3 className="text-lg text-gray-900 dark:text-white mb-2">no thoughts yet</h3>
-              <p className="text-gray-600 dark:text-gray-400">share your blindspot link to start receiving anonymous thoughts</p>
+              <h3 className="text-lg text-gray-900 dark:text-white mb-2">
+                {showFavsOnly ? 'no favorite thoughts yet' : 'no thoughts yet'}
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400">
+                {showFavsOnly 
+                  ? 'favorite some feedback to see it here'
+                  : 'share your blindspot link to start receiving anonymous thoughts'
+                }
+              </p>
             </div>
           ) : (
             <div className="space-y-4">
-              {feedback.map((item) => (
+              {filteredFeedback.map((item) => (
                 <div
                   key={item.id}
                   className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all duration-200 hover:shadow-md ${
                     !item.is_read ? 'ring-2 ring-blue-100 dark:ring-blue-900' : ''
                   }`}
                 >
+                  {/* Top row: timestamp (left) and icons (right) */}
                   <div className="flex items-start justify-between mb-4">
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      {formatDate(item.deliver_at)}
+                    </span>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => handleArchiveFeedback(item.id)}
+                        className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
+                        title="Archive feedback"
+                      >
+                        <Archive className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleToggleFavorite(item.id)}
+                        className={`transition-colors p-1 rounded ${
+                          item.is_favorite 
+                            ? 'text-red-500 hover:text-red-600' 
+                            : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                        }`}
+                        title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                      >
+                        <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Content */}
+                  <p className="text-gray-800 dark:text-gray-200 mb-4 leading-relaxed">{item.content}</p>
+                  
+                  {/* Bottom row: badges (left) and mark as read (right) */}
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       {item.is_ai_rewritten && (
                         <div className="flex items-center space-x-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs">
@@ -548,75 +672,63 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {formatDate(item.deliver_at)}
-                      </span>
+                    {!item.is_read && (
                       <button
-                        onClick={() => handleArchiveFeedback(item.id)}
-                        className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
-                        title="Archive feedback"
+                        onClick={() => handleMarkAsRead(item.id)}
+                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
                       >
-                        <Archive className="h-4 w-4" />
+                        mark as read
                       </button>
-                    </div>
+                    )}
                   </div>
-                  <p className="text-gray-800 dark:text-gray-200 mb-4 leading-relaxed">{item.content}</p>
-                  {!item.is_read && (
-                    <button
-                      onClick={() => handleMarkAsRead(item.id)}
-                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
-                    >
-                      mark as read
-                    </button>
-                  )}
                 </div>
               ))}
             </div>
           )}
           
           {/* Archive Button - Below feedback list, right aligned */}
-          {archivedFeedback.length > 0 && (
+          {filteredArchivedFeedback.length > 0 && (
             <div className="text-right mt-4">
               <button
                 onClick={() => setShowArchived(!showArchived)}
                 className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
               >
-{showArchived ? 'hide archive' : 'show archive'}
+{showArchived ? 'hide archive' : `show archive (${filteredArchivedFeedback.length})`}
               </button>
             </div>
           )}
         </div>
 
         {/* Archive Section */}
-        {archivedFeedback.length > 0 && (
+        {filteredArchivedFeedback.length > 0 && (
           <div 
             className={`overflow-hidden transition-all duration-500 ease-in-out ${
               showArchived ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'
             }`}
           >
             <div className="space-y-4 pt-4">
-            {archivedFeedback.map((item) => (
+            {filteredArchivedFeedback.map((item) => (
                   <div
                     key={item.id}
                     className="bg-gray-50 dark:bg-gray-800/50 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all hover:shadow-md opacity-75"
                   >
+                    {/* Top row: timestamp (left) and icons (right) */}
                     <div className="flex items-start justify-between mb-4">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {formatDate(item.archived_at || item.deliver_at)}
+                      </span>
                       <div className="flex items-center space-x-2">
-                        {item.is_ai_rewritten && (
-                          <div className="flex items-center space-x-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs">
-                            <Sparkles className="h-3 w-3" />
-                            <span>ai anonymized</span>
-                          </div>
-                        )}
-                        <div className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full text-xs">
-                          archived
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          {formatDate(item.archived_at || item.deliver_at)}
-                        </span>
+                        <button
+                          onClick={() => handleToggleFavorite(item.id)}
+                          className={`transition-colors p-1 rounded ${
+                            item.is_favorite 
+                              ? 'text-red-500 hover:text-red-600' 
+                              : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                          }`}
+                          title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                        >
+                          <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
+                        </button>
                         <button
                           onClick={() => handleUnarchiveFeedback(item.id)}
                           className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
@@ -633,7 +745,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         </button>
                       </div>
                     </div>
-                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{item.content}</p>
+                    
+                    {/* Content */}
+                    <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">{item.content}</p>
+                    
+                    {/* Bottom row: badges (left) */}
+                    <div className="flex items-center space-x-2">
+                      {item.is_ai_rewritten && (
+                        <div className="flex items-center space-x-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs">
+                          <Sparkles className="h-3 w-3" />
+                          <span>ai anonymized</span>
+                        </div>
+                      )}
+                      <div className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full text-xs">
+                        archived
+                      </div>
+                    </div>
                   </div>
                 ))}
             </div>

@@ -102,3 +102,12 @@ export const softDeleteFeedback = async (feedbackId: string) => {
 
   return { error }
 }
+
+export const toggleFavorite = async (feedbackId: string) => {
+  const { error } = await supabase
+    .from('feedback')
+    .update({ is_favorite: supabase.raw('NOT is_favorite') })
+    .eq('id', feedbackId)
+
+  return { error }
+}

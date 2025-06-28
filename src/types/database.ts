@@ -11,6 +11,7 @@ export interface Database {
           is_read: boolean
           deleted_at: string | null
           archived_at: string | null
+          is_favorite: boolean
         }
         Insert: {
           id?: string
@@ -21,6 +22,7 @@ export interface Database {
           is_read?: boolean
           deleted_at?: string | null
           archived_at?: string | null
+          is_favorite?: boolean
         }
         Update: {
           id?: string
@@ -31,6 +33,7 @@ export interface Database {
           is_read?: boolean
           deleted_at?: string | null
           archived_at?: string | null
+          is_favorite?: boolean
         }
       }
     }
