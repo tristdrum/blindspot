@@ -47,6 +47,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
     return isTouch ? { x: 0, y: 0 } : { x: 0, y: 0 }
   })
   const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
+  const [isHoveringButton, setIsHoveringButton] = useState(false)
   const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
@@ -131,7 +132,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 relative overflow-x-hidden">
       {/* Spotlight effect */}
-      {!isTouchDevice && isCursorOnScreen && (
+      {!isTouchDevice && isCursorOnScreen && !isHoveringButton && (
         <div 
           className="spotlight-effect"
           style={{
@@ -157,7 +158,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
             <div className="space-y-4">
               <button
                 onClick={() => navigate(user ? '/truth' : '/auth')}
-                className="block w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg shadow-lg hover:shadow-amber-500/30 dark:hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                onMouseEnter={() => setIsHoveringButton(true)}
+                onMouseLeave={() => setIsHoveringButton(false)}
+                className="block w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
               >
                 find your blindspots
               </button>
@@ -187,7 +190,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
           <div className="space-y-4">
             <button
               onClick={() => navigate(user ? '/truth' : '/auth')}
-              className="block w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg shadow-lg"
+              onMouseEnter={() => setIsHoveringButton(true)}
+              onMouseLeave={() => setIsHoveringButton(false)}
+              className="block w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
             >
               find your blindspots
             </button>
