@@ -277,3 +277,6 @@ adjust feedback unique link to not be the user_id (feels risky...maybe make a ne
 
 - [ ] some form of presence indicator for how many people are online.
 - [ ] some form of live count for number of feedbacks shared, and 'faved'
+
+
+eye on mobile use gyroscope to mimic movement?
