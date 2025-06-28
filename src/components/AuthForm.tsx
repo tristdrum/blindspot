@@ -29,6 +29,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const [sentEmail, setSentEmail] = useState('')
   const [countdown, setCountdown] = useState(30)
   const [canResend, setCanResend] = useState(false)
+  
+  // Nickname caps message state
+  const [showCapsMessage, setShowCapsMessage] = useState(false)
 
   // Email validation function
   const isEmailValid = (email: string): boolean => {
@@ -68,6 +71,22 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     } else if (!valid) {
       setUserExists(null)
     }
+  }
+
+  // Handle nickname changes with lowercase enforcement
+  const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target.value
+    const lowercased = input.toLowerCase()
+    
+    // Check if user tried to enter uppercase
+    if (input !== lowercased) {
+      setShowCapsMessage(true)
+      // Auto-hide message after 3 seconds (50% longer than original 2 seconds)
+      setTimeout(() => setShowCapsMessage(false), 3000)
+    }
+    
+    // Always set the lowercase version
+    setNickname(lowercased)
   }
 
   // Load random fun placeholder and generate new one on component mount
@@ -270,11 +289,16 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         type="text"
                         required
                         value={nickname}
-                        onChange={(e) => setNickname(e.target.value)}
+                        onChange={handleNicknameChange}
                         className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         placeholder="enter your nickname"
                       />
                     </div>
+                    {showCapsMessage && (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 transition-opacity duration-300">
+                        we don't do caps around here ;)
+                      </p>
+                    )}
                   </div>
                 )}
 
