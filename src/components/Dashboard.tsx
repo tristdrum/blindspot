@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { getFeedback, markAsRead, softDeleteFeedback } from '../lib/feedback'
+import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2 } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Eye, Package, Undo2, X } from 'lucide-react'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE } from '../lib/sharing'
@@ -15,6 +15,8 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedback, setFeedback] = useState<Feedback[]>([])
+  const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
+  const [showArchived, setShowArchived] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
   const [originalMessage, setOriginalMessage] = useState('')
@@ -140,7 +142,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     textarea.style.height = `${collapsedHeight}px`;
     
     // Force reflow to apply the height without transition
-    textarea.offsetHeight;
+    void textarea.offsetHeight;
     
     // Re-enable transitions
     textarea.style.transition = originalTransition;
@@ -162,7 +164,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         textarea.style.height = `${collapsedHeight}px`;
       }
     }
-  }, [fullMessage, isTextareaExpanded, getTextareaDimensions]);
+  }, [isTextareaExpanded, getTextareaDimensions]);
 
   // Ref callback to set initial height immediately
   const textareaRefCallback = useCallback((textarea: HTMLTextAreaElement | null) => {
@@ -195,14 +197,29 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const feedbackResult = await getFeedback(userId)
+        console.log('Loading data for userId:', userId)
+        const [feedbackResult, archivedResult] = await Promise.all([
+          getFeedback(userId),
+          getArchivedFeedback(userId)
+        ])
 
-        if (feedbackResult.error) throw feedbackResult.error
+        if (feedbackResult.error) {
+          console.error('Feedback error:', feedbackResult.error)
+          throw feedbackResult.error
+        }
+        if (archivedResult.error) {
+          console.error('Archived feedback error:', archivedResult.error)
+          throw archivedResult.error
+        }
 
         setFeedback(feedbackResult.data || [])
+        setArchivedFeedback(archivedResult.data || [])
+        console.log('Loaded feedback:', feedbackResult.data?.length || 0)
+        console.log('Loaded archived feedback:', archivedResult.data?.length || 0)
+        console.log('Archived data:', archivedResult.data)
       } catch (error) {
         console.error('Error loading data:', error)
-        toast.error('failed to load data')
+        toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
       } finally {
         setLoading(false)
       }
@@ -211,14 +228,85 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     loadData()
   }, [userId])
 
+
   const handleMarkAsRead = async (feedbackId: string) => {
     const { error } = await markAsRead(feedbackId)
     if (error) {
-      toast.error('failed to mark as read')
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
     } else {
       setFeedback(prev => prev.map(f => 
         f.id === feedbackId ? { ...f, is_read: true } : f
       ))
+    }
+  }
+
+  const handleMarkAllAsRead = async () => {
+    const unreadFeedback = feedback.filter(f => !f.is_read)
+    if (unreadFeedback.length === 0) return
+
+    const markPromises = unreadFeedback.map(f => markAsRead(f.id))
+    const results = await Promise.all(markPromises)
+    
+    const hasErrors = results.some(result => result.error)
+    if (hasErrors) {
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+    } else {
+      setFeedback(prev => prev.map(f => ({ ...f, is_read: true })))
+      // Removed toast for mark all as read
+    }
+  }
+
+  const handleArchiveFeedback = async (feedbackId: string) => {
+    const { error } = await archiveFeedback(feedbackId)
+    
+    if (error) {
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      return
+    }
+    
+    // Reload data from backend after successful archive
+    try {
+      const [feedbackResult, archivedResult] = await Promise.all([
+        getFeedback(userId),
+        getArchivedFeedback(userId)
+      ])
+      
+      if (feedbackResult.error) throw feedbackResult.error
+      if (archivedResult.error) throw archivedResult.error
+      
+      setFeedback(feedbackResult.data || [])
+      setArchivedFeedback(archivedResult.data || [])
+      toast('archived', { icon: <Package size={16} />, style: { background: '#92400e', color: 'white' }})
+    } catch (reloadError) {
+      console.error('Error reloading data after archive:', reloadError)
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+    }
+  }
+
+  const handleUnarchiveFeedback = async (feedbackId: string) => {
+    const { error } = await unarchiveFeedback(feedbackId)
+    
+    if (error) {
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      return
+    }
+    
+    // Reload data from backend after successful unarchive
+    try {
+      const [feedbackResult, archivedResult] = await Promise.all([
+        getFeedback(userId),
+        getArchivedFeedback(userId)
+      ])
+      
+      if (feedbackResult.error) throw feedbackResult.error
+      if (archivedResult.error) throw archivedResult.error
+      
+      setFeedback(feedbackResult.data || [])
+      setArchivedFeedback(archivedResult.data || [])
+      toast('unarchived', { icon: <Undo2 size={16} />, style: { background: '#ea580c', color: 'white' }})
+    } catch (reloadError) {
+      console.error('Error reloading data after unarchive:', reloadError)
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
     }
   }
 
@@ -230,16 +318,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const confirmDeleteFeedback = async () => {
     if (!feedbackToDelete) return
 
-    console.log('🚀 Starting delete process for feedback:', feedbackToDelete)
     const { error } = await softDeleteFeedback(feedbackToDelete)
     
     if (error) {
-      console.error('❌ Delete failed with error:', error)
-      toast.error(`failed to delete feedback: ${error.message}`)
+      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
     } else {
-      console.log('✅ Delete successful!')
-      setFeedback(prev => prev.filter(f => f.id !== feedbackToDelete))
-      toast.success('feedback deleted')
+      // Reload archived data from backend after successful delete
+      try {
+        const archivedResult = await getArchivedFeedback(userId)
+        if (archivedResult.error) throw archivedResult.error
+        
+        setArchivedFeedback(archivedResult.data || [])
+        toast('deleted', { icon: <Trash2 size={16} />, style: { background: '#dc2626', color: 'white' }})
+      } catch (reloadError) {
+        console.error('Error reloading archived data after delete:', reloadError)
+        toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      }
     }
 
     setShowDeleteModal(false)
@@ -284,7 +378,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400">share your link. <br /> know <br />  what others think</p>
+          <p className="text-gray-600 dark:text-gray-400">share your link to know  what others think</p>
         </div>
 
         {/* Share URL */}
@@ -351,7 +445,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   clearTimeout(hoverTimeoutRef.current);
                   hoverTimeoutRef.current = null;
                 }
-                setIsTextareaHovered(true);
+                // Set a 200ms delay before expanding
+                hoverTimeoutRef.current = setTimeout(() => {
+                  setIsTextareaHovered(true);
+                  hoverTimeoutRef.current = null;
+                }, 300);
               }}
               onMouseLeave={() => {
                 // Set a 1.5-second delay before collapsing
@@ -410,7 +508,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Feedback List */}
         <div className="space-y-4">
-          <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
+            {feedback.some(f => !f.is_read) && (
+              <button
+                onClick={handleMarkAllAsRead}
+                className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+              >
+                mark all as read
+              </button>
+            )}
+          </div>
           {feedback.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
@@ -422,7 +530,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               {feedback.map((item) => (
                 <div
                   key={item.id}
-                  className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all hover:shadow-md ${
+                  className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all duration-200 hover:shadow-md ${
                     !item.is_read ? 'ring-2 ring-blue-100 dark:ring-blue-900' : ''
                   }`}
                 >
@@ -442,14 +550,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                     </div>
                     <div className="flex items-center space-x-2">
                       <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {formatDate(item.delay_until || item.created_at)}
+                        {formatDate(item.deliver_at)}
                       </span>
                       <button
-                        onClick={() => handleDeleteFeedback(item.id)}
-                        className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors p-1 rounded"
-                        title="Delete feedback"
+                        onClick={() => handleArchiveFeedback(item.id)}
+                        className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
+                        title="Archive feedback"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Archive className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -466,7 +574,71 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               ))}
             </div>
           )}
+          
+          {/* Archive Button - Below feedback list, right aligned */}
+          {archivedFeedback.length > 0 && (
+            <div className="text-right mt-4">
+              <button
+                onClick={() => setShowArchived(!showArchived)}
+                className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              >
+{showArchived ? 'hide archive' : 'show archive'}
+              </button>
+            </div>
+          )}
         </div>
+
+        {/* Archive Section */}
+        {archivedFeedback.length > 0 && (
+          <div 
+            className={`overflow-hidden transition-all duration-500 ease-in-out ${
+              showArchived ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'
+            }`}
+          >
+            <div className="space-y-4 pt-4">
+            {archivedFeedback.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-gray-50 dark:bg-gray-800/50 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all hover:shadow-md opacity-75"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center space-x-2">
+                        {item.is_ai_rewritten && (
+                          <div className="flex items-center space-x-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs">
+                            <Sparkles className="h-3 w-3" />
+                            <span>ai anonymized</span>
+                          </div>
+                        )}
+                        <div className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full text-xs">
+                          archived
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                          {formatDate(item.archived_at || item.deliver_at)}
+                        </span>
+                        <button
+                          onClick={() => handleUnarchiveFeedback(item.id)}
+                          className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
+                          title="Unarchive feedback"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteFeedback(item.id)}
+                          className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors p-1 rounded"
+                          title="Delete feedback permanently"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{item.content}</p>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
       </div>
       </main>
 
