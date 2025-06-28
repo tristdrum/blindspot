@@ -9,7 +9,10 @@ import {
   Instagram,
   Linkedin,
   ExternalLink,
-  Mail
+  Mail,
+  Briefcase,
+  Users,
+  Globe
 } from 'lucide-react';
 import { 
   SHARE_PLATFORMS, 
@@ -67,7 +70,7 @@ const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => R
   twitter: <Twitter className="h-4 w-4" />,
   threads: (isShared?: boolean) => (
     <img 
-      src="/Threads_(app)_logo.svg"
+      src={isShared ? "/Threads_(app)_logo_purple.svg" : "/Threads_(app)_logo.svg"}
       className={`h-4 w-4 ${isShared ? '' : 'invert-0 dark:invert'}`}
       alt="Threads"
     />
@@ -228,8 +231,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           <div className="flex items-center space-x-3">
-            <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h3 className="text-lg text-gray-900 dark:text-white">share with your colleagues</h3>
+            <Briefcase className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-lg text-gray-900 dark:text-white">colleagues</h3>
           </div>
           {colleaguesExpanded ? (
             <ChevronUp className="h-5 w-5 text-gray-400" />
@@ -318,7 +321,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 onClick={() => resetSection(colleaguesPlatforms)}
                 className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
-                reset colleagues
+                reset
               </button>
             )}
           </div>
@@ -332,8 +335,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           <div className="flex items-center space-x-3">
-            <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h3 className="text-lg text-gray-900 dark:text-white">share with your peeps</h3>
+            <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-lg text-gray-900 dark:text-white">peeps</h3>
           </div>
           {peepsExpanded ? (
             <ChevronUp className="h-5 w-5 text-gray-400" />
@@ -421,7 +424,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 onClick={() => resetSection(peepsPlatforms)}
                 className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
-                reset peeps
+                reset
               </button>
             )}
           </div>
@@ -435,8 +438,8 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           <div className="flex items-center space-x-3">
-            <ExternalLink className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h3 className="text-lg text-gray-900 dark:text-white">share with the world</h3>
+            <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-lg text-gray-900 dark:text-white">world</h3>
           </div>
           {worldExpanded ? (
             <ChevronUp className="h-5 w-5 text-gray-400" />
@@ -524,7 +527,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 onClick={() => resetSection(worldPlatforms)}
                 className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
-                reset world
+                reset
               </button>
             )}
           </div>
