@@ -203,6 +203,12 @@ show how many spots left
 
 - [ ] feedback should come through in realtime to the dashboard.
 
+- [ ] set-up do not pause supabase hack (free plan)
+
+- [ ] refine magic link waiting for email screen
+
+adjust feedback unique link to not be the user_id (feels risky...maybe make a new table called 'feedback_links' that has a user_id and a link_id -> only one link_id per user_id for now)
+
 
 
 

@@ -26,11 +26,11 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
     <>
       {/* Logo and name - top left */}
       <Link 
-        to={showExit ? "/" : "/truth"}
+        to="/"
         className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity"
       >
         <Logo className="h-6 w-6" />
-        <h1 className="text-lg text-gray-200 dark:text-gray-200">blindspot</h1>
+        <h1 className="text-lg text-gray-900 dark:text-gray-200">blindspot</h1>
       </Link>
 
       {/* Controls - top right */}
@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
         {showExit && (
           <button
             onClick={handleSignOut}
-            className="flex items-center space-x-2 text-gray-400 hover:text-gray-200 transition-colors"
+            className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">exit</span>

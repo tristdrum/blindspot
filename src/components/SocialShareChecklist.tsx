@@ -225,7 +225,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
     <div className="space-y-4">
 
       {/* Share with your colleagues */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="card-base overflow-hidden">
         <button
           onClick={() => setColleaguesExpanded(!colleaguesExpanded)}
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -329,7 +329,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       </div>
 
       {/* Share with your peeps */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="card-base overflow-hidden">
         <button
           onClick={() => setPeepsExpanded(!peepsExpanded)}
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -432,7 +432,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       </div>
 
       {/* Share with the world */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="card-base overflow-hidden">
         <button
           onClick={() => setWorldExpanded(!worldExpanded)}
           className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"

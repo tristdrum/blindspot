@@ -39,7 +39,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
       onClick={onCancel}
     >
       <div
-        className="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-xs w-full p-5 transform transition-all text-center"
+        className="card-base max-w-xs w-full p-5 transform transition-all text-center shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Message */}
@@ -50,7 +50,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
         {/* Action */}
         <button
           onClick={onConfirm}
-          className="px-6 py-2 text-white bg-red-600 hover:bg-red-500 dark:bg-red-450 dark:hover:bg-red-600 rounded-lg transition-colors"
+          className="btn-danger"
         >
           delete
         </button>

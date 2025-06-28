@@ -388,7 +388,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
         <Header showExit={true} />
 
         <div className="flex items-center justify-center h-screen">
@@ -399,18 +399,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
       <Header showExit={true} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400">share your link to know  what others think</p>
+          <p className="text-gray-700 dark:text-gray-400">share your link to know  what others think</p>
         </div>
 
         {/* Share URL */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div className="card-base p-6">
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h2 className="text-lg text-gray-900 dark:text-white">your unique link</h2>
@@ -420,7 +420,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               type="text"
               value={shareUrl}
               readOnly
-              className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300"
+              className="input-base flex-1 px-4 py-3 text-sm"
             />
             <div className="flex items-center space-x-2">
               <CopyButton
@@ -431,7 +431,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               />
               <button
                 onClick={() => window.open(shareUrl, '_blank')}
-                className="flex items-center justify-center px-3 h-12 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                className="btn-icon h-12 px-3"
                 title="Open link"
               >
                 <ExternalLink className="h-4 w-4" />
@@ -531,7 +531,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   hoverTimeoutRef.current = null;
                 }, 750);
               }}
-              className={`flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden transition-all duration-300 ${
+              className={`textarea-base flex-1 px-4 py-3 text-sm overflow-hidden transition-all duration-300 ${
                 !isTextareaExpanded ? 'shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.3)]' : ''
               }`}
               placeholder="Edit your share message..."
@@ -547,7 +547,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 {isMessageModified && (
                   <button
                     onClick={resetMessage}
-                    className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+                    className="btn-ghost text-xs"
                   >
                     reset
                   </button>
@@ -567,7 +567,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   }
                   refocusTextarea();
                 }}
-                className="flex items-center justify-center px-3 h-12 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm font-mono"
+                className="btn-icon h-12 px-3 text-sm font-mono"
                 title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
               >
                 aA
@@ -587,17 +587,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               {feedback.filter(f => !f.is_read).length > 1 && (
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+                  className="btn-ghost text-sm"
                 >
                   read all
                 </button>
               )}
               <button
                 onClick={() => setShowFavsOnly(!showFavsOnly)}
-                className={`p-1 rounded transition-colors ${
+                className={`btn-icon ${
                   showFavsOnly 
                     ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
-                    : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                    : ''
                 }`}
                 title="favs only"
               >
@@ -606,12 +606,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             </div>
           </div>
           {filteredFeedback.length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
+            <div className="card-base p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
               <h3 className="text-lg text-gray-900 dark:text-white mb-2">
                 {showFavsOnly ? 'no favorite thoughts yet' : 'no thoughts yet'}
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-gray-700 dark:text-gray-400">
                 {showFavsOnly 
                   ? 'favorite some feedback to see it here'
                   : 'share your blindspot link to start receiving anonymous thoughts'
@@ -623,29 +623,29 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               {filteredFeedback.map((item) => (
                 <div
                   key={item.id}
-                  className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all duration-200 hover:shadow-md ${
+                  className={`card-hover p-6 ${
                     !item.is_read ? 'ring-2 ring-blue-100 dark:ring-blue-900' : ''
                   }`}
                 >
                   {/* Top row: timestamp (left) and icons (right) */}
                   <div className="flex items-start justify-between mb-4">
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
                       {formatDate(item.deliver_at)}
                     </span>
                     <div className="flex items-center space-x-2">
                       <button
                         onClick={() => handleArchiveFeedback(item.id)}
-                        className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
+                        className="btn-icon"
                         title="Archive feedback"
                       >
                         <Archive className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleToggleFavorite(item.id)}
-                        className={`transition-colors p-1 rounded ${
+                        className={`btn-icon ${
                           item.is_favorite 
                             ? 'text-red-500 hover:text-red-600' 
-                            : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                            : ''
                         }`}
                         title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
                       >
@@ -675,7 +675,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                     {!item.is_read && (
                       <button
                         onClick={() => handleMarkAsRead(item.id)}
-                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm"
+                        className="btn-ghost text-sm"
                       >
                         mark as read
                       </button>
@@ -691,7 +691,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             <div className="text-right mt-4">
               <button
                 onClick={() => setShowArchived(!showArchived)}
-                className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                className="btn-ghost text-sm"
               >
 {showArchived ? 'hide archive' : `show archive (${filteredArchivedFeedback.length})`}
               </button>
@@ -710,20 +710,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             {filteredArchivedFeedback.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-gray-50 dark:bg-gray-800/50 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-all hover:shadow-md opacity-75"
+                    className="card-hover p-6 opacity-75 bg-gray-50 dark:bg-gray-800/50"
                   >
                     {/* Top row: timestamp (left) and icons (right) */}
                     <div className="flex items-start justify-between mb-4">
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                      <span className="text-sm text-gray-600 dark:text-gray-400">
                         {formatDate(item.archived_at || item.deliver_at)}
                       </span>
                       <div className="flex items-center space-x-2">
                         <button
                           onClick={() => handleToggleFavorite(item.id)}
-                          className={`transition-colors p-1 rounded ${
+                          className={`btn-icon ${
                             item.is_favorite 
                               ? 'text-red-500 hover:text-red-600' 
-                              : 'text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400'
+                              : ''
                           }`}
                           title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
                         >
@@ -731,14 +731,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         </button>
                         <button
                           onClick={() => handleUnarchiveFeedback(item.id)}
-                          className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400 transition-colors p-1 rounded"
+                          className="btn-icon"
                           title="Unarchive feedback"
                         >
                           <RotateCcw className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteFeedback(item.id)}
-                          className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors p-1 rounded"
+                          className="btn-icon text-red-500 hover:text-red-600"
                           title="Delete feedback permanently"
                         >
                           <Trash2 className="h-4 w-4" />

@@ -194,7 +194,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
       <Header />
       <div className="max-w-md w-full mx-4">
         {/* Content */}
@@ -233,7 +233,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                     <button
                       onClick={handleResendMagicLink}
                       disabled={loading}
-                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm hover:underline disabled:opacity-50"
+                      className="btn-ghost text-sm disabled:opacity-50"
                     >
                       {loading ? 'sending...' : 'resend magic link'}
                     </button>
@@ -243,7 +243,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 {/* Back to change email */}
                 <button
                   onClick={handleGoBackToEmail}
-                  className="text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 text-sm hover:underline"
+                  className="btn-ghost text-sm"
                 >
                   wrong email address?
                 </button>
@@ -265,7 +265,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       required
                       value={email}
                       onChange={handleEmailChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      className="input-base pl-10 pr-4"
                       placeholder={placeholders.email}
                       autoFocus
                     />
@@ -290,7 +290,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         required
                         value={nickname}
                         onChange={handleNicknameChange}
-                        className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        className="input-base pl-10 pr-4"
                         placeholder="enter your nickname"
                       />
                     </div>
@@ -314,13 +314,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-10 pr-12 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        className="input-base pl-10 pr-12"
                         placeholder={placeholders.password}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400"
+                        className="btn-icon absolute right-3 top-1/2 transform -translate-y-1/2"
                       >
                         {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                       </button>
@@ -336,7 +336,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   <button
                     type="submit"
                     disabled={loading || isCheckingEmail}
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    className="btn-primary w-full"
                   >
                     {loading ? 'please wait...' : (
                       userExists ? (
