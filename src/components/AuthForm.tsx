@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
 import { signIn, signUp, signUpWithMagicLink, checkEmailExists } from '../lib/auth'
 import { Header } from './Header'
@@ -17,9 +17,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const [loading, setLoading] = useState(false)
   
   // Email validation and user detection
-  const [isValidEmail, setIsValidEmail] = useState(false)
   const [userExists, setUserExists] = useState<boolean | null>(null)
   const [isCheckingEmail, setIsCheckingEmail] = useState(false)
+  
+  // Debounce timers
+  const emailTimeoutRef = useRef<NodeJS.Timeout>()
+  const nicknameTimeoutRef = useRef<NodeJS.Timeout>()
+  
+  // Field visibility state
+  const [showNicknameField, setShowNicknameField] = useState(false)
+  const [showPasswordField, setShowPasswordField] = useState(false)
+  const [showSubmitButton, setShowSubmitButton] = useState(false)
   
   // Fun placeholders
   const [placeholders, setPlaceholders] = useState(DEFAULT_PLACEHOLDERS)
@@ -39,41 +47,65 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     return emailRegex.test(email)
   }
 
-  // Check if user exists using the database function
-  const checkUserExists = async (email: string) => {
+  // Debounced email checking function
+  const debouncedCheckEmail = useCallback(async (email: string) => {
     setIsCheckingEmail(true)
     try {
       const exists = await checkEmailExists(email)
       setUserExists(exists)
+      
+      // Show appropriate fields based on user status
+      if (exists) {
+        // Existing user - show password field and submit button
+        setShowPasswordField(true)
+        setShowSubmitButton(true)
+        setShowNicknameField(false)
+      } else {
+        // New user - show nickname field only
+        setShowNicknameField(true)
+        setShowPasswordField(false)
+        setShowSubmitButton(false)
+      }
     } catch (error) {
       console.error('Error checking user existence:', error)
-      setUserExists(false) // Default to new user on error
+      setUserExists(false)
+      // Default to new user flow on error
+      setShowNicknameField(true)
+      setShowPasswordField(false)
+      setShowSubmitButton(false)
     } finally {
       setIsCheckingEmail(false)
     }
-  }
+  }, [])
 
-  // Handle email changes
+  // Handle email changes with debouncing
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value
     setEmail(newEmail)
     
     const valid = isEmailValid(newEmail)
-    setIsValidEmail(valid)
     
-    if (valid && newEmail !== email) {
-      // Reset states when email changes
-      setUserExists(null)
-      setNickname('')
-      // Don't reset password - let user keep it across email changes
-      // Check if user exists
-      checkUserExists(newEmail)
-    } else if (!valid) {
-      setUserExists(null)
+    // Reset all states when email changes
+    setUserExists(null)
+    setShowNicknameField(false)
+    setShowPasswordField(false)
+    setShowSubmitButton(false)
+    setNickname('')
+    
+    // Clear existing timeout
+    if (emailTimeoutRef.current) {
+      clearTimeout(emailTimeoutRef.current)
+    }
+    
+    if (valid) {
+      // Set debounced timeout for email checking
+      emailTimeoutRef.current = setTimeout(() => {
+        debouncedCheckEmail(newEmail)
+      }, 500)
     }
   }
 
-  // Handle nickname changes with lowercase enforcement
+  // Handle nickname changes with debouncing and lowercase enforcement
   const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target.value
     const lowercased = input.toLowerCase()
@@ -87,6 +119,28 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     
     // Always set the lowercase version
     setNickname(lowercased)
+    
+    // Clear existing timeout
+    if (nicknameTimeoutRef.current) {
+      clearTimeout(nicknameTimeoutRef.current)
+    }
+    
+    // Only set timeout if there's content
+    if (lowercased.trim().length > 0) {
+      nicknameTimeoutRef.current = setTimeout(() => {
+        // For new users, show password field and submit button after nickname is complete
+        if (userExists === false) {
+          setShowPasswordField(true)
+          setShowSubmitButton(true)
+        }
+      }, 500)
+    } else {
+      // Hide password and submit if nickname is empty
+      if (userExists === false) {
+        setShowPasswordField(false)
+        setShowSubmitButton(false)
+      }
+    }
   }
 
   // Load random fun placeholder and generate new one on component mount
@@ -122,6 +176,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       setCanResend(true)
     }
   }, [magicLinkSent, countdown])
+
+  // Cleanup timeouts on unmount
+  useEffect(() => {
+    return () => {
+      if (emailTimeoutRef.current) {
+        clearTimeout(emailTimeoutRef.current)
+      }
+      if (nicknameTimeoutRef.current) {
+        clearTimeout(nicknameTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -256,7 +322,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 {/* Email field - always shown first */}
                 <div>
                   <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
-                    email address
+                    email
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
@@ -277,8 +343,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </div>
                 </div>
 
-                {/* Nickname field - show for new users only */}
-                {userExists === false && (
+                {/* Nickname field - show for new users only after email is verified */}
+                {showNicknameField && (
                   <div>
                     <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       what should we call you?
@@ -302,8 +368,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </div>
                 )}
 
-                {/* Password field - show after valid email */}
-                {isValidEmail && (
+                {/* Password field - show after email check and conditions are met */}
+                {showPasswordField && (
                   <div>
                     <label className="block text-sm text-gray-700 dark:text-gray-300 mb-2">
                       password
@@ -331,8 +397,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </div>
                 )}
 
-                {/* Submit button - show when requirements are met */}
-                {isValidEmail && userExists !== null && (userExists || nickname.trim().length > 0) && (
+                {/* Submit button - show when conditions are met */}
+                {showSubmitButton && (
                   <button
                     type="submit"
                     disabled={loading || isCheckingEmail}
