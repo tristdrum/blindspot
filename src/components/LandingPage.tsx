@@ -3,8 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
 import { Header } from './Header'
 import { addNewPlaceholder } from '../lib/fun-placeholders'
+import { User } from '@supabase/supabase-js'
 
-export const LandingPage: React.FC = () => {
+interface LandingPageProps {
+  user?: User | null
+}
+
+export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const navigate = useNavigate()
   const [isLookingLeft, setIsLookingLeft] = useState(false)
   const [showText, setShowText] = useState(() => {
@@ -143,7 +148,7 @@ export const LandingPage: React.FC = () => {
             
             <div className="space-y-4">
               <button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate(user ? '/truth' : '/auth')}
                 className="block w-full px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg hover:shadow-gold/50 hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
                 find your blindspots
@@ -173,7 +178,7 @@ export const LandingPage: React.FC = () => {
           
           <div className="space-y-4">
             <button
-              onClick={() => navigate('/auth')}
+              onClick={() => navigate(user ? '/truth' : '/auth')}
               className="block w-full px-6 py-3 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg shadow-lg"
             >
               find your blindspots

@@ -71,11 +71,15 @@ function App() {
           <Routes>
             <Route 
               path="/" 
+              element={<LandingPage user={user} />} 
+            />
+            <Route 
+              path="/truth" 
               element={
                 user ? (
                   <Dashboard userId={user.id} />
                 ) : (
-                  <LandingPage />
+                  <Navigate to="/auth" replace />
                 )
               } 
             />
@@ -83,7 +87,7 @@ function App() {
               path="/auth" 
               element={
                 user ? (
-                  <Navigate to="/" replace />
+                  <Navigate to="/truth" replace />
                 ) : (
                   <AuthForm onSuccess={() => {}} />
                 )

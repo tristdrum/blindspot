@@ -18,7 +18,7 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
     if (error) {
       toast.error('failed to sign out')
     } else {
-      navigate('/')
+      navigate('/truth')
     }
   }
 
@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ showExit = false }) => {
     <>
       {/* Logo and name - top left */}
       <Link 
-        to="/"
+        to={showExit ? "/" : "/truth"}
         className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity"
       >
         <Logo className="h-6 w-6" />
