@@ -116,7 +116,7 @@ export const FeedbackForm: React.FC = () => {
         })
         if (error) throw error
         
-        toast.success('your thought was shared successfully!')
+        toast.success('shared')
         setForm({ content: '', useAI: false, delay: 'immediate' })
         setAiReview(null)
         setFinalContent('')
@@ -175,7 +175,7 @@ export const FeedbackForm: React.FC = () => {
               <div className="mb-4">
                 <div className="flex justify-between items-center">
                   <label className="block text-sm text-gray-300 dark:text-gray-300">
-                    your thought
+                    your anonymous thought
                   </label>
                   {originalContent && (
                     <button
@@ -215,7 +215,7 @@ export const FeedbackForm: React.FC = () => {
                 }}
                 style={{ minHeight: '150px', overflow: 'hidden' }}
                 className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-300"
-                placeholder="share one honest, specific thought to help reveal a blindspot..."              />
+                placeholder={`if you were ${nickname}, what would you want to know about yourself?`}              />
             </div>
 
             {/* AI Review Results */}
@@ -261,7 +261,7 @@ export const FeedbackForm: React.FC = () => {
                     {aiReview.suggestedContent && aiReview.category !== 'approve' && (
                       <div className="mt-3">
                         <p className="text-xs text-gray-700 dark:text-gray-300 mb-2">
-                          {aiReview.category === 'elaborate' ? 'rewrite:' : 'suggested version:'}
+                          rewrite:
                         </p>
                         <div className="bg-white dark:bg-gray-700 rounded p-3 text-sm text-gray-800 dark:text-gray-200">
                           {aiReview.suggestedContent}
@@ -282,7 +282,7 @@ export const FeedbackForm: React.FC = () => {
                                 : 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
                             }`}
                           >
-                            {aiReview.category === 'elaborate' ? 'use rewrite' : 'use suggested version'}
+                            use rewrite
                           </button>
                         </div>
                       </div>
