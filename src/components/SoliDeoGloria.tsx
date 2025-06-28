@@ -42,12 +42,10 @@ export const SoliDeoGloria: React.FC = () => {
       
       setIsNearText(isNear)
       
-      // Set relative position for the gradient effect
-      if (isNear) {
-        const relativeX = mouseX - rect.left
-        const relativeY = mouseY - rect.top
-        setMousePosition({ x: relativeX, y: relativeY })
-      }
+      // Always set relative position for the gradient effect
+      const relativeX = mouseX - rect.left
+      const relativeY = mouseY - rect.top
+      setMousePosition({ x: relativeX, y: relativeY })
     })
   }, [])
 
@@ -71,12 +69,23 @@ export const SoliDeoGloria: React.FC = () => {
       ref={textRef}
       className="fixed bottom-4 left-4 z-50 select-none cursor-default"
     >
+      {/* Light mode version */}
       <span 
-        className="text-xs mouse-follow-text"
+        className="text-xs mouse-follow-text-light dark:hidden"
         style={{
           '--mouse-x': `${mousePosition.x}px`,
-          '--mouse-y': `${mousePosition.y}px`,
-          '--is-near': isNearText ? '1' : '0'
+          '--mouse-y': `${mousePosition.y}px`
+        } as React.CSSProperties}
+      >
+        soli deo gloria
+      </span>
+      
+      {/* Dark mode version */}
+      <span 
+        className="text-xs mouse-follow-text-dark hidden dark:block"
+        style={{
+          '--mouse-x': `${mousePosition.x}px`,
+          '--mouse-y': `${mousePosition.y}px`
         } as React.CSSProperties}
       >
         soli deo gloria
