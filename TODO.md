@@ -201,6 +201,7 @@ show how many spots left
 - [ ] emails (get multiple resend accounts set-up (for each of the 3000 emails per day))
 
 
+- [ ] feedback should come through in realtime to the dashboard.
 
 
 
@@ -268,4 +269,5 @@ show how many spots left
 
 
 
-
+- [ ] some form of presence indicator for how many people are online.
+- [ ] some form of live count for number of feedbacks shared, and 'faved'
