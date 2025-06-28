@@ -6,34 +6,31 @@ export interface Database {
           id: string
           user_id: string
           content: string
-          original_content: string | null
           is_ai_rewritten: boolean
-          delay_until: string | null
-          created_at: string
+          deliver_at: string
           is_read: boolean
           deleted_at: string | null
+          archived_at: string | null
         }
         Insert: {
           id?: string
           user_id: string
           content: string
-          original_content?: string | null
           is_ai_rewritten?: boolean
-          delay_until?: string | null
-          created_at?: string
+          deliver_at?: string
           is_read?: boolean
           deleted_at?: string | null
+          archived_at?: string | null
         }
         Update: {
           id?: string
           user_id?: string
           content?: string
-          original_content?: string | null
           is_ai_rewritten?: boolean
-          delay_until?: string | null
-          created_at?: string
+          deliver_at?: string
           is_read?: boolean
           deleted_at?: string | null
+          archived_at?: string | null
         }
       }
     }
