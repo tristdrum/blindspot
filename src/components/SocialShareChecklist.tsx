@@ -214,7 +214,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   );
   
   const peepsPlatforms = SHARE_PLATFORMS.filter(p => 
-    ['whatsapp', 'facebook', 'instagram'].includes(p.name)
+    ['whatsapp', 'instagram', 'facebook'].includes(p.name)
   );
   
   const worldPlatforms = SHARE_PLATFORMS.filter(p => 
