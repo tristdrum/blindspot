@@ -200,6 +200,59 @@
     pointer-events: none;
   }
 
+  /* Shimmer animations for touch devices */
+  @keyframes shimmer-light {
+    0% { 
+      opacity: 0;
+      background-position: -100% 0;
+    }
+    10% { 
+      opacity: 1;
+    }
+    90% { 
+      opacity: 1;
+    }
+    100% { 
+      opacity: 0;
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes shimmer-dark {
+    0% { 
+      opacity: 0;
+      background-position: -100% 0;
+    }
+    10% { 
+      opacity: 1;
+    }
+    90% { 
+      opacity: 1;
+    }
+    100% { 
+      opacity: 0;
+      background-position: 200% 0;
+    }
+  }
+
+  .shimmer-light {
+    animation: shimmer-light 2s ease-in-out;
+    background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .shimmer-dark {
+    animation: shimmer-dark 2s ease-in-out;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 215, 0, 0.9) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
 }
 
 /* Onest font weight utilities */

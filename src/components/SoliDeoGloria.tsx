@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 
 export const SoliDeoGloria: React.FC = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isShimmering, setIsShimmering] = useState(false)
   const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
@@ -19,6 +20,8 @@ export const SoliDeoGloria: React.FC = () => {
   
   const rafId = useRef<number>()
   const textRef = useRef<HTMLDivElement>(null)
+  const shimmerIntervalRef = useRef<NodeJS.Timeout>()
+  const shimmerTimeoutRef = useRef<NodeJS.Timeout>()
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (rafId.current) {
@@ -54,14 +57,39 @@ export const SoliDeoGloria: React.FC = () => {
     }
   }, [handleMouseMove, isTouchDevice])
 
+  // Shimmer effect for touch devices
+  useEffect(() => {
+    if (isTouchDevice) {
+      shimmerIntervalRef.current = setInterval(() => {
+        setIsShimmering(true)
+        shimmerTimeoutRef.current = setTimeout(() => {
+          setIsShimmering(false)
+        }, 2000)
+      }, 49000)
+    }
+    
+    return () => {
+      if (shimmerIntervalRef.current) {
+        clearInterval(shimmerIntervalRef.current)
+      }
+      if (shimmerTimeoutRef.current) {
+        clearTimeout(shimmerTimeoutRef.current)
+      }
+    }
+  }, [isTouchDevice])
+
   return (
     <div 
       ref={textRef}
-      className="fixed bottom-4 left-4 z-50 select-none cursor-default"
+      className={`fixed bottom-4 left-4 z-50 select-none cursor-default ${
+        isTouchDevice && !isShimmering ? 'opacity-0' : ''
+      }`}
     >
       {/* Light mode version */}
       <span 
-        className="text-xs mouse-follow-text-light dark:hidden"
+        className={`text-xs mouse-follow-text-light dark:hidden ${
+          isTouchDevice && isShimmering ? 'shimmer-light' : ''
+        }`}
         style={{
           '--mouse-x': `${mousePosition.x}px`,
           '--mouse-y': `${mousePosition.y}px`
@@ -72,7 +100,9 @@ export const SoliDeoGloria: React.FC = () => {
       
       {/* Dark mode version */}
       <span 
-        className="text-xs mouse-follow-text-dark hidden dark:block"
+        className={`text-xs mouse-follow-text-dark hidden dark:block ${
+          isTouchDevice && isShimmering ? 'shimmer-dark' : ''
+        }`}
         style={{
           '--mouse-x': `${mousePosition.x}px`,
           '--mouse-y': `${mousePosition.y}px`
