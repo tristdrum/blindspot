@@ -155,7 +155,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
           <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
             showText || hasFoundCTA ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}>
-            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
             </h1>
             
@@ -164,7 +164,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                 onClick={() => navigate(user ? '/truth' : '/auth')}
                 onMouseEnter={() => setIsHoveringButton(true)}
                 onMouseLeave={() => setIsHoveringButton(false)}
-                className="block w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
+                className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-8 py-4 relative transform hover:scale-105 transition-all duration-300 dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
               >
                 find your blindspots
               </button>
@@ -187,7 +187,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         </div>
         
         <div className="text-center space-y-6">
-          <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
+          <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
           
@@ -196,7 +196,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
               onClick={() => navigate(user ? '/truth' : '/auth')}
               onMouseEnter={() => setIsHoveringButton(true)}
               onMouseLeave={() => setIsHoveringButton(false)}
-              className="block w-full px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-gold dark:to-gold-dark text-white dark:text-gray-900 rounded-lg relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
+              className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
             >
               find your blindspots
             </button>
