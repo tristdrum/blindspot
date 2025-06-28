@@ -11,6 +11,7 @@ export interface Database {
           delay_until: string | null
           created_at: string
           is_read: boolean
+          deleted_at: string | null
         }
         Insert: {
           id?: string
@@ -21,6 +22,7 @@ export interface Database {
           delay_until?: string | null
           created_at?: string
           is_read?: boolean
+          deleted_at?: string | null
         }
         Update: {
           id?: string
@@ -31,6 +33,7 @@ export interface Database {
           delay_until?: string | null
           created_at?: string
           is_read?: boolean
+          deleted_at?: string | null
         }
       }
     }

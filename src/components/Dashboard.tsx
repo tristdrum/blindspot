@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { getFeedback, markAsRead } from '../lib/feedback'
+import { getFeedback, markAsRead, softDeleteFeedback } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2 } from 'lucide-react'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
 import { SHARE_MESSAGE } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
+import { DeleteConfirmationModal } from './DeleteConfirmationModal'
 
 interface DashboardProps {
   userId: string
@@ -20,8 +21,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [isMessageModified, setIsMessageModified] = useState(false)
   const [isTextareaHovered, setIsTextareaHovered] = useState(false)
   const [isTextareaFocused, setIsTextareaFocused] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [feedbackToDelete, setFeedbackToDelete] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   
   // Textarea is expanded if either focused or hovered
   const isTextareaExpanded = isTextareaFocused || isTextareaHovered
@@ -176,11 +180,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     }
   }, [fullMessage, isTextareaExpanded, resizeTextarea]);
 
-  // Cleanup blur timeout on unmount
+  // Cleanup timeouts on unmount
   useEffect(() => {
     return () => {
       if (blurTimeoutRef.current) {
         clearTimeout(blurTimeoutRef.current);
+      }
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
       }
     };
   }, []);
@@ -213,6 +220,35 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         f.id === feedbackId ? { ...f, is_read: true } : f
       ))
     }
+  }
+
+  const handleDeleteFeedback = (feedbackId: string) => {
+    setFeedbackToDelete(feedbackId)
+    setShowDeleteModal(true)
+  }
+
+  const confirmDeleteFeedback = async () => {
+    if (!feedbackToDelete) return
+
+    console.log('🚀 Starting delete process for feedback:', feedbackToDelete)
+    const { error } = await softDeleteFeedback(feedbackToDelete)
+    
+    if (error) {
+      console.error('❌ Delete failed with error:', error)
+      toast.error(`failed to delete feedback: ${error.message}`)
+    } else {
+      console.log('✅ Delete successful!')
+      setFeedback(prev => prev.filter(f => f.id !== feedbackToDelete))
+      toast.success('feedback deleted')
+    }
+
+    setShowDeleteModal(false)
+    setFeedbackToDelete(null)
+  }
+
+  const cancelDeleteFeedback = () => {
+    setShowDeleteModal(false)
+    setFeedbackToDelete(null)
   }
 
 
@@ -309,8 +345,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   blurTimeoutRef.current = null;
                 }, 50);
               }}
-              onMouseEnter={() => setIsTextareaHovered(true)}
-              onMouseLeave={() => setIsTextareaHovered(false)}
+              onMouseEnter={() => {
+                // Clear any pending hover timeout
+                if (hoverTimeoutRef.current) {
+                  clearTimeout(hoverTimeoutRef.current);
+                  hoverTimeoutRef.current = null;
+                }
+                setIsTextareaHovered(true);
+              }}
+              onMouseLeave={() => {
+                // Set a 1.5-second delay before collapsing
+                hoverTimeoutRef.current = setTimeout(() => {
+                  setIsTextareaHovered(false);
+                  hoverTimeoutRef.current = null;
+                }, 750);
+              }}
               className={`flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden transition-all duration-300 ${
                 !isTextareaExpanded ? 'shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-16px_24px_-8px_rgba(0,0,0,0.3)]' : ''
               }`}
@@ -391,9 +440,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         </div>
                       )}
                     </div>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatDate(item.delay_until || item.created_at)}
-                    </span>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {formatDate(item.delay_until || item.created_at)}
+                      </span>
+                      <button
+                        onClick={() => handleDeleteFeedback(item.id)}
+                        className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors p-1 rounded"
+                        title="Delete feedback"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                   <p className="text-gray-800 dark:text-gray-200 mb-4 leading-relaxed">{item.content}</p>
                   {!item.is_read && (
@@ -411,6 +469,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
       </div>
       </main>
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmationModal
+        isOpen={showDeleteModal}
+        onConfirm={confirmDeleteFeedback}
+        onCancel={cancelDeleteFeedback}
+      />
     </div>
   )
 }

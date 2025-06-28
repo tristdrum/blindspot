@@ -28,6 +28,7 @@ export const getFeedback = async (userId: string) => {
     .from('feedback')
     .select('*')
     .eq('user_id', userId)
+    .is('deleted_at', null)
     .or(`delay_until.is.null,delay_until.lt.${new Date().toISOString()}`)
     .order('created_at', { ascending: false })
 
@@ -50,6 +51,7 @@ export const getFeedbackStats = async (userId: string) => {
     .from('feedback')
     .select('id, is_read, created_at')
     .eq('user_id', userId)
+    .is('deleted_at', null)
     .or(`delay_until.is.null,delay_until.lt.${new Date().toISOString()}`)
 
   if (error) return { stats: null, error }
@@ -61,4 +63,12 @@ export const getFeedbackStats = async (userId: string) => {
   }
 
   return { stats, error: null }
+}
+
+export const softDeleteFeedback = async (feedbackId: string) => {
+  const { error } = await supabase.rpc('soft_delete_feedback', {
+    feedback_id: feedbackId
+  })
+
+  return { error }
 }
