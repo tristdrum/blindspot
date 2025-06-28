@@ -28,6 +28,55 @@
     will-change: background;
   }
 
+  /* Mouse-following gold effect for soli deo gloria */
+  .mouse-follow-text {
+    color: transparent;
+    position: relative;
+    transition: opacity 0.2s ease;
+  }
+
+  .mouse-follow-text::before {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    color: transparent;
+    background: radial-gradient(
+      circle 25px at var(--mouse-x, 0px) var(--mouse-y, 0px),
+      rgba(255, 215, 0, 1) 0%,
+      rgba(255, 215, 0, 0.8) 40%,
+      transparent 70%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    opacity: calc(var(--is-near, 0));
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .mouse-follow-text::after {
+    content: "soli deo gloria";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    color: transparent;
+    background: radial-gradient(
+      circle 25px at var(--mouse-x, 0px) var(--mouse-y, 0px),
+      rgba(255, 215, 0, 1) 0%,
+      rgba(255, 215, 0, 0.8) 40%,
+      transparent 70%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    opacity: calc(var(--is-near, 0));
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
 }
 
 /* Onest font weight utilities */

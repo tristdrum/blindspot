@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
 import { getFeedback, markAsRead } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, Copy, Check, MessageSquare, ExternalLink } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink } from 'lucide-react'
 import { Header } from './Header'
 import toast from 'react-hot-toast'
-import { SHARE_MESSAGE, copyToClipboard } from '../lib/sharing'
+import { SHARE_MESSAGE } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
+import { CopyButton } from './CopyButton'
 
 interface DashboardProps {
   userId: string
@@ -14,10 +15,115 @@ interface DashboardProps {
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [loading, setLoading] = useState(true)
-  const [copied, setCopied] = useState(false)
-  const [copiedType, setCopiedType] = useState<'link' | 'message' | null>(null)
+  const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
+  const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const shareUrl = `${window.location.origin}/love/${userId}`
+
+  // Initialize fullMessage with shareUrl
+  useEffect(() => {
+    setFullMessage(`${SHARE_MESSAGE}\n\n${shareUrl}`)
+  }, [shareUrl])
+
+  // Helper function to extract and restore URLs
+  const withUrlsPreserved = useCallback((text: string, processor: (text: string) => string): string => {
+    const urlRegex = /https?:\/\/[^\s]+/gi;
+    const urls = text.match(urlRegex) || [];
+    const urlPlaceholders = urls.map((_, index) => `__URL_PLACEHOLDER_${index}__`);
+    
+    // Replace URLs with placeholders
+    let modifiedText = text;
+    urls.forEach((url, index) => {
+      modifiedText = modifiedText.replace(url, urlPlaceholders[index]);
+    });
+    
+    // Process the text
+    modifiedText = processor(modifiedText);
+    
+    // Restore URLs (handle case where placeholders might have been lowercased)
+    urls.forEach((url, index) => {
+      const originalPlaceholder = urlPlaceholders[index];
+      const lowercasePlaceholder = originalPlaceholder.toLowerCase();
+      // Try both original and lowercase versions
+      if (modifiedText.includes(originalPlaceholder)) {
+        modifiedText = modifiedText.replace(originalPlaceholder, url);
+      } else if (modifiedText.includes(lowercasePlaceholder)) {
+        modifiedText = modifiedText.replace(lowercasePlaceholder, url);
+      }
+    });
+    
+    return modifiedText;
+  }, []);
+
+  // Capitalize text properly
+  const capitalizeText = useCallback((text: string): string => {
+    return withUrlsPreserved(text, (text) => {
+      // Capitalize sentence beginnings
+      text = text.replace(/(^|[.!?—]\s*)([a-z])/g, (_, prefix, letter) => {
+        return prefix + letter.toUpperCase();
+      });
+      // Capitalize standalone "i" pronoun
+      text = text.replace(/\bi\b/g, 'I');
+      return text;
+    });
+  }, [withUrlsPreserved]);
+
+  // Uncapitalize text (make lowercase but preserve URLs)
+  const uncapitalizeText = useCallback((text: string): string => {
+    return withUrlsPreserved(text, (text) => text.toLowerCase());
+  }, [withUrlsPreserved]);
+
+  // Detect if text is currently capitalized
+  const isTextCapitalized = useCallback((text: string): boolean => {
+    const firstLetter = text.trim().charAt(0);
+    return firstLetter === firstLetter.toUpperCase() && firstLetter !== firstLetter.toLowerCase();
+  }, []);
+
+  // Auto-resize textarea
+  const resizeTextarea = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      // Get computed styles once
+      const computedStyle = window.getComputedStyle(textarea);
+      const actualLineHeight = parseFloat(computedStyle.lineHeight) || 24;
+      const paddingTop = parseFloat(computedStyle.paddingTop) || 12;
+      const paddingBottom = parseFloat(computedStyle.paddingBottom) || 12;
+      
+      if (isTextareaExpanded) {
+        // Count actual lines in the content
+        const lineCount = (fullMessage.match(/\n/g) || []).length + 1;
+        
+        // Calculate height based on actual content
+        const expandedHeight = (lineCount * actualLineHeight) + paddingTop + paddingBottom;
+        
+        // Set the height to show all content
+        textarea.style.height = `${expandedHeight}px`;
+      } else {
+        // Collapsed state - show only 3 lines with shadow
+        const collapsedHeight = (3 * actualLineHeight) + paddingTop + paddingBottom;
+        textarea.style.height = `${collapsedHeight}px`;
+      }
+    }
+  }, [fullMessage, isTextareaExpanded]);
+
+  useEffect(() => {
+    // Use requestAnimationFrame to ensure DOM is updated
+    const timer = requestAnimationFrame(() => {
+      requestAnimationFrame(resizeTextarea);
+    });
+    return () => cancelAnimationFrame(timer);
+  }, [fullMessage, resizeTextarea]);
+
+  useEffect(() => {
+    // Initial resize after component mounts with better timing
+    const timer = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resizeTextarea);
+      });
+    });
+    return () => cancelAnimationFrame(timer);
+  }, [resizeTextarea]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -49,22 +155,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     }
   }
 
-  const copyShareUrl = async (includeMessage: boolean = false) => {
-    const textToCopy = includeMessage ? `${SHARE_MESSAGE}\n\n${shareUrl}` : shareUrl;
-    const success = await copyToClipboard(textToCopy);
-    
-    if (success) {
-      setCopied(true);
-      setCopiedType(includeMessage ? 'message' : 'link');
-      toast.success(includeMessage ? 'message & link copied!' : 'link copied!');
-      setTimeout(() => {
-        setCopied(false);
-        setCopiedType(null);
-      }, 2000);
-    } else {
-      toast.error('failed to copy');
-    }
-  }
 
 
 
@@ -98,7 +188,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400">share your link, find out what others think</p>
+          <p className="text-gray-600 dark:text-gray-400">share your link <br /> know what others think</p>
         </div>
 
         {/* Share URL */}
@@ -115,14 +205,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300"
             />
             <div className="flex items-center space-x-2">
-              <button
-                onClick={() => copyShareUrl(false)}
-                className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 h-12 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              <CopyButton
+                textToCopy={shareUrl}
+                label="copy"
+                toastMessage="link copied!"
                 title="Copy link"
-              >
-                {copied && copiedType === 'link' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied && copiedType === 'link' ? 'copied!' : 'copy'}</span>
-              </button>
+              />
               <button
                 onClick={() => window.open(shareUrl, '_blank')}
                 className="flex items-center justify-center px-3 h-12 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -132,10 +220,55 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               </button>
             </div>
           </div>
+          {/* Message editor */}
+          <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0 mt-4">
+            <textarea
+              ref={textareaRef}
+              value={fullMessage}
+              onChange={(e) => {
+                setFullMessage(e.target.value);
+                requestAnimationFrame(resizeTextarea);
+              }}
+              onFocus={() => setIsTextareaExpanded(true)}
+              onBlur={() => setIsTextareaExpanded(false)}
+              onMouseEnter={() => setIsTextareaExpanded(true)}
+              onMouseLeave={() => setIsTextareaExpanded(false)}
+              className={`flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 resize-none outline-none overflow-hidden transition-all duration-300 ${
+                !isTextareaExpanded ? 'shadow-[inset_0_-8px_16px_-8px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_-8px_16px_-8px_rgba(0,0,0,0.3)]' : ''
+              }`}
+              placeholder="Edit your share message..."
+            />
+            <div className="flex items-center space-x-2">
+              <CopyButton
+                textToCopy={fullMessage}
+                label="copy"
+                toastMessage="message copied!"
+                title="Copy message"
+              />
+              <button
+                onClick={() => {
+                  const isCapitalized = isTextCapitalized(fullMessage);
+                  if (isCapitalized) {
+                    const uncapitalizedMessage = uncapitalizeText(fullMessage);
+                    setFullMessage(uncapitalizedMessage);
+                    toast.success('text uncapitalised!', { duration: 1500 });
+                  } else {
+                    const capitalizedMessage = capitalizeText(fullMessage);
+                    setFullMessage(capitalizedMessage);
+                    toast.success('text capitalised!', { duration: 1500 });
+                  }
+                }}
+                className="flex items-center justify-center px-3 h-12 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm font-mono"
+                title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'properly capitalise'}
+              >
+                aA
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Social Share Checklist */}
-        <SocialShareChecklist shareUrl={shareUrl} />
+        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} />
 
         {/* Feedback List */}
         <div className="space-y-4">

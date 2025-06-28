@@ -10,6 +10,7 @@ import { FeedbackForm } from './components/FeedbackForm'
 import { LandingPage } from './components/LandingPage'
 import { ThemeProvider } from './components/theme-provider'
 import { User } from '@supabase/supabase-js'
+import { SoliDeoGloria } from './components/SoliDeoGloria'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -66,6 +67,7 @@ function App() {
               },
             }}
           />
+          <SoliDeoGloria />
           <Routes>
             <Route 
               path="/" 

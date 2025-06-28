@@ -27,6 +27,7 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   { name: 'facebook', icon: 'facebook', color: '#1877F2' },
   { name: 'tiktok', icon: 'tiktok', color: '#FE2C55' },
   { name: 'twitter', icon: 'twitter', color: '#1DA1F2' },
+  { name: 'threads', icon: 'threads', color: '#8B5CF6' },
 ];
 
 export const generateShareUrl = (platform: string, url: string, message: string = SHARE_MESSAGE): string => {
@@ -73,6 +74,10 @@ export const generateShareUrl = (platform: string, url: string, message: string 
     case 'teams':
       // Teams doesn't support direct URL sharing, return instructions
       return '#teams-share';
+    
+    case 'threads':
+      // Threads doesn't support direct URL sharing, return instructions
+      return '#threads-share';
     
     default:
       return url;
