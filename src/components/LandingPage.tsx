@@ -46,7 +46,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
     // For touch devices, set spotlight at top-left from the start
     return isTouch ? { x: 0, y: 0 } : { x: 0, y: 0 }
   })
-  const [isTouchDevice, setIsTouchDevice] = useState(() => {
+  const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
     const screenWidth = window.innerWidth
@@ -65,7 +65,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                                navigator.maxTouchPoints > 0
     
     return isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-  })
+  })()
 
   const rafId = useRef<number>()
   

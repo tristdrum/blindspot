@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 
 export const SoliDeoGloria: React.FC = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-  const [isNearText, setIsNearText] = useState(false)
-  const [isTouchDevice, setIsTouchDevice] = useState(() => {
+  const isTouchDevice = (() => {
     if (typeof window === 'undefined') return false
     
     const screenWidth = window.innerWidth
@@ -16,7 +15,7 @@ export const SoliDeoGloria: React.FC = () => {
                                navigator.maxTouchPoints > 0
     
     return isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-  })
+  })()
   
   const rafId = useRef<number>()
   const textRef = useRef<HTMLDivElement>(null)
@@ -32,15 +31,6 @@ export const SoliDeoGloria: React.FC = () => {
       const rect = textRef.current.getBoundingClientRect()
       const mouseX = e.clientX
       const mouseY = e.clientY
-      
-      // Check if mouse is near the text area (expanded hitbox)
-      const padding = 60
-      const isNear = mouseX >= rect.left - padding && 
-                     mouseX <= rect.right + padding && 
-                     mouseY >= rect.top - padding && 
-                     mouseY <= rect.bottom + padding
-      
-      setIsNearText(isNear)
       
       // Always set relative position for the gradient effect
       const relativeX = mouseX - rect.left
