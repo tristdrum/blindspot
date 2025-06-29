@@ -141,9 +141,9 @@ export const FeedbackForm: React.FC = () => {
   }
 
   const delayOptions = [
-    { value: 'immediate', label: 'immediate', description: 'deliver right away' },
-    { value: '1week', label: '1 week', description: 'deliver in 1 week' },
-    { value: '1month', label: '1 month', description: 'deliver in 1 month' }
+    { value: 'immediate', label: 'immediate' },
+    { value: '1week', label: '~ 1 week' },
+    { value: '1month', label: '~ 1 month' }
   ]
 
 
@@ -310,12 +310,12 @@ export const FeedbackForm: React.FC = () => {
 
             {/* Delivery Delay */}
             {aiReview?.approved && (
-              <div>
-                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-3">
+              <div className="mt-8">
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
                   <Clock className="h-4 w-4 inline mr-2" />
                   delivery timing
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
                   {delayOptions.map((option) => (
                     <label
                       key={option.value}
@@ -324,6 +324,13 @@ export const FeedbackForm: React.FC = () => {
                           ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500'
                           : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                       }`}
+                      title={
+                        option.value === 'immediate' 
+                          ? `deliver to ${nickname} right now`
+                          : option.value === '1week'
+                          ? `deliver to ${nickname} in about a week` 
+                          : `deliver to ${nickname} in about a month`
+                      }
                     >
                       <input
                         type="radio"
@@ -335,9 +342,6 @@ export const FeedbackForm: React.FC = () => {
                       />
                       <span className="text-sm text-gray-900 dark:text-gray-300">
                         {option.label}
-                      </span>
-                      <span className="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        {option.description}
                       </span>
                     </label>
                   ))}
