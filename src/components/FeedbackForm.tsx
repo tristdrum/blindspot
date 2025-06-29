@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
-import { Send, Clock, CheckCircle, XCircle } from 'lucide-react'
+import { Send, Clock, CheckCircle, XCircle, Eye } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { getUserNickname } from '../lib/auth'
@@ -22,6 +22,7 @@ export const FeedbackForm: React.FC = () => {
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
   const [aiSuggestedContent, setAiSuggestedContent] = useState('')
   const [userOriginalContent, setUserOriginalContent] = useState('')
+  const [usedAiRewrite, setUsedAiRewrite] = useState(false)
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -125,6 +126,7 @@ export const FeedbackForm: React.FC = () => {
         setAiReview(null)
         setAiSuggestedContent('')
         setUserOriginalContent('')
+        setUsedAiRewrite(false)
       } else {
         // If not approved, just show error
         toast.error('please improve your feedback based on the AI suggestions')
@@ -189,8 +191,9 @@ export const FeedbackForm: React.FC = () => {
                         setAiReview(null)
                         setAiSuggestedContent('')
                         setUserOriginalContent('')
+                        setUsedAiRewrite(false)
                       }}
-                      className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
+                      className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline"
                     >
                       restore your original words
                     </button>
@@ -208,7 +211,13 @@ export const FeedbackForm: React.FC = () => {
                 value={form.content}
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
-                  setAiReview(null)
+                  // Only clear AI review if user modifies the rewritten content
+                  if (usedAiRewrite && e.target.value !== aiSuggestedContent) {
+                    setAiReview(null)
+                    setUsedAiRewrite(false)
+                  } else if (!usedAiRewrite) {
+                    setAiReview(null)
+                  }
                   setAiSuggestedContent('')
                 }}
                 onKeyDown={(e) => {
@@ -277,8 +286,10 @@ export const FeedbackForm: React.FC = () => {
                               // Store original content when clicking use enhanced version
                               setUserOriginalContent(form.content)
                               setForm({ ...form, content: aiReview.suggestedContent! })
-                              setAiReview(null)
-                              setAiSuggestedContent('')
+                              setAiSuggestedContent(aiReview.suggestedContent!)
+                              setUsedAiRewrite(true)
+                              // Keep approved status but hide suggestion box by clearing suggestedContent
+                              setAiReview({ ...aiReview, approved: true, suggestedContent: '' })
                             }}
                             className={`text-xs hover:underline ${
                               aiReview.category === 'elaborate'
@@ -347,8 +358,22 @@ export const FeedbackForm: React.FC = () => {
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-100"></div>
                   ) : (
                     <>
-                      <Send className="h-4 w-4" />
-                      <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
+                      {!aiReview ? (
+                        <>
+                          <Eye className="h-4 w-4" />
+                          <span>review</span>
+                        </>
+                      ) : aiReview.approved ? (
+                        <>
+                          <Send className="h-4 w-4" />
+                          <span>share thought</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-4 w-4" />
+                          <span>review</span>
+                        </>
+                      )}
                     </>
                   )}
                 </button>
