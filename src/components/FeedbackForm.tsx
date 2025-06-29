@@ -6,6 +6,8 @@ import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { getUserNickname } from '../lib/auth'
 import { FeedbackForm as FeedbackFormType } from '../types'
 import { Header } from './Header'
+import { supabase } from '../lib/supabase'
+import { User } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
 
 export const FeedbackForm: React.FC = () => {
@@ -21,6 +23,7 @@ export const FeedbackForm: React.FC = () => {
   const [originalContent, setOriginalContent] = useState('')
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Fetch user nickname on component mount
@@ -29,6 +32,21 @@ export const FeedbackForm: React.FC = () => {
       getUserNickname(userId).then(setNickname)
     }
   }, [userId])
+
+  // Get current user for header
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setCurrentUser(session?.user ?? null)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setCurrentUser(session?.user ?? null)
+      }
+    )
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
   // This useEffect enables the beautiful bi-directional growth behavior
@@ -148,8 +166,8 @@ export const FeedbackForm: React.FC = () => {
     // 2. Form grows UP and DOWN simultaneously until hitting header "ceiling"
     // 3. Once ceiling hit, form continues growing only DOWN, pushing footer away
     // 4. Natural page scrolling reveals pushed-down footer
-    <div className="min-h-screen bg-gradient-to-br from-gray-800 via-gray-900 to-black dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors flex flex-col">
-      <Header />
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-800 dark:via-gray-900 dark:to-black transition-colors flex flex-col">
+      <Header user={currentUser} />
 
       {/* 🎯 MAIN CONTENT AREA - THE MAGIC HAPPENS HERE 🎯
           flex-1 = Takes all available space between header and footer
@@ -161,8 +179,8 @@ export const FeedbackForm: React.FC = () => {
         <div className="w-full max-w-2xl">
           {/* Personalized Header */}
           <div className="text-center mb-6">
-            <h1 className="text-2xl text-white">
-              show truth in love to <span className="text-blue-400">{nickname}</span>
+            <h1 className="text-2xl text-gray-900 dark:text-white">
+              show truth in love to <span className="text-blue-600 dark:text-blue-400">{nickname}</span>
             </h1>
           </div>
           
@@ -174,7 +192,7 @@ export const FeedbackForm: React.FC = () => {
             <div>
               <div className="mb-4">
                 <div className="flex justify-between items-center">
-                  <label className="block text-sm text-gray-300 dark:text-gray-300">
+                  <label className="block text-sm text-gray-700 dark:text-gray-300">
                     your anonymous thought
                   </label>
                   {originalContent && (
@@ -186,7 +204,7 @@ export const FeedbackForm: React.FC = () => {
                         setFinalContent('')
                         setOriginalContent('')
                       }}
-                      className="text-xs text-gray-400 hover:text-gray-300 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
+                      className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
                     >
                       restore your original words
                     </button>
@@ -335,7 +353,7 @@ export const FeedbackForm: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-gray-300 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
                 title={`${shortcutKey}+Enter to submit`}
               >
                 {loading ? (
