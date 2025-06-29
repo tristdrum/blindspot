@@ -195,7 +195,7 @@ export const FeedbackForm: React.FC = () => {
                       }}
                       className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline"
                     >
-                      restore your original words
+                      undo
                     </button>
                   )}
                 </div>
