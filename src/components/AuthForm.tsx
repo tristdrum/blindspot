@@ -236,7 +236,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+    <div className="min-h-screen flex items-center justify-center bg-app-gradient-alt transition-colors">
       <Header />
       <div className="max-w-md w-full mx-4">
         {/* Content */}

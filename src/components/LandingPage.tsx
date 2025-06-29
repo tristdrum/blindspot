@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
 import { Header } from './Header'
 import { addNewPlaceholder } from '../lib/fun-placeholders'
+import { useTouchDevice } from '../hooks/useTouchDevice'
 import { User } from '@supabase/supabase-js'
 
 interface LandingPageProps {
@@ -11,64 +12,13 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const navigate = useNavigate()
+  const isTouchDevice = useTouchDevice()
   const [isLookingLeft, setIsLookingLeft] = useState(false)
-  const [showText, setShowText] = useState(() => {
-    if (typeof window === 'undefined') return false
-    
-    const screenWidth = window.innerWidth
-    const userAgent = navigator.userAgent.toLowerCase()
-    const isMobileOrTabletSize = screenWidth <= 1024
-    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
-    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
-    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
-                               'ontouchstart' in window ||
-                               navigator.maxTouchPoints > 0
-    
-    const isTouch = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-    
-    // For touch devices, show text from the start
-    return isTouch
-  })
-  const [mousePosition, setMousePosition] = useState(() => {
-    if (typeof window === 'undefined') return { x: 0, y: 0 }
-    
-    const screenWidth = window.innerWidth
-    const userAgent = navigator.userAgent.toLowerCase()
-    const isMobileOrTabletSize = screenWidth <= 1024
-    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
-    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
-    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
-                               'ontouchstart' in window ||
-                               navigator.maxTouchPoints > 0
-    
-    const isTouch = isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-    
-    // For touch devices, set spotlight at top-left from the start
-    return isTouch ? { x: 0, y: 0 } : { x: 0, y: 0 }
-  })
+  const [showText, setShowText] = useState(false)
+  const [mousePosition, setMousePosition] = useState(() => ({ x: 0, y: 0 }))
   const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
   const [isHoveringButton, setIsHoveringButton] = useState(false)
   const [hasFoundCTA, setHasFoundCTA] = useState(false)
-  const isTouchDevice = (() => {
-    if (typeof window === 'undefined') return false
-    
-    const screenWidth = window.innerWidth
-    const userAgent = navigator.userAgent.toLowerCase()
-    
-    // Screen width detection for tablets and mobile
-    const isMobileOrTabletSize = screenWidth <= 1024
-    
-    // User agent detection for known touch devices
-    const isTabletUA = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook|bb10/i.test(userAgent)
-    const isMobileUA = /android|webos|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent)
-    
-    // Traditional touch capability detection
-    const hasTouchCapability = window.matchMedia('(pointer: coarse)').matches ||
-                               'ontouchstart' in window ||
-                               navigator.maxTouchPoints > 0
-    
-    return isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
-  })()
 
   const rafId = useRef<number>()
   
@@ -115,6 +65,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
     generateNewPlaceholder()
   }, [])
 
+  // Show text immediately for touch devices
+  useEffect(() => {
+    if (isTouchDevice) {
+      setShowText(true)
+      setHasFoundCTA(true)
+    }
+  }, [isTouchDevice])
+
   useEffect(() => {
     // Only add mouse listeners for non-touch devices
     if (!isTouchDevice) {
@@ -134,7 +92,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   }, [handleMouseMove, handleMouseLeave, isTouchDevice])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 relative overflow-x-hidden">
+    <div className="min-h-screen bg-app-gradient-alt relative overflow-x-hidden">
       {/* Spotlight effect */}
       {!isTouchDevice && isCursorOnScreen && !isHoveringButton && (
         <div 
@@ -148,7 +106,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       <Header user={user} />
 
       {/* Container */}
-      <div className="hidden md:flex h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-800 dark:via-gray-900 dark:to-black">
+      <div className="hidden md:flex h-screen bg-app-gradient">
         {/* Left side - Hidden text area */}
         <div className="w-1/3 relative flex items-center justify-center">
           {/* Text content */}
@@ -181,7 +139,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       </div>
 
       {/* Mobile layout */}
-      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-black">
+      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-app-gradient-mobile">
         <div className="w-full max-w-sm mb-12">
           <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-mobile" />
         </div>

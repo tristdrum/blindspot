@@ -3,7 +3,7 @@ import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiv
 import { Feedback } from '../types/database'
 import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Package, Undo2, X, Heart, ChevronDown, ChevronUp } from 'lucide-react'
 import { Header } from './Header'
-import toast from 'react-hot-toast'
+import { useToast } from '../hooks/useToast'
 import { SHARE_MESSAGE } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
@@ -14,6 +14,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
+  const toast = useToast()
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
   const [showArchived, setShowArchived] = useState(false)
@@ -190,7 +191,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         console.log('Archived data:', archivedResult.data)
       } catch (error) {
         console.error('Error loading data:', error)
-        toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+        toast.failed()
       } finally {
         setLoading(false)
       }
@@ -203,7 +204,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const handleMarkAsRead = async (feedbackId: string) => {
     const { error } = await markAsRead(feedbackId)
     if (error) {
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     } else {
       setFeedback(prev => prev.map(f => 
         f.id === feedbackId ? { ...f, is_read: true } : f
@@ -220,7 +221,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     
     const hasErrors = results.some(result => result.error)
     if (hasErrors) {
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     } else {
       setFeedback(prev => prev.map(f => ({ ...f, is_read: true })))
       // Removed toast for read all
@@ -231,7 +232,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     const { error } = await archiveFeedback(feedbackId)
     
     if (error) {
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
       return
     }
     
@@ -247,10 +248,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       
       setFeedback(feedbackResult.data || [])
       setArchivedFeedback(archivedResult.data || [])
-      toast('archived', { icon: <Package size={16} />, style: { background: '#92400e', color: 'white' }})
+      toast.archived()
     } catch (reloadError) {
       console.error('Error reloading data after archive:', reloadError)
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     }
   }
 
@@ -258,7 +259,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     const { error } = await unarchiveFeedback(feedbackId)
     
     if (error) {
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
       return
     }
     
@@ -274,10 +275,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       
       setFeedback(feedbackResult.data || [])
       setArchivedFeedback(archivedResult.data || [])
-      toast('unarchived', { icon: <Undo2 size={16} />, style: { background: '#ea580c', color: 'white' }})
+      toast.unarchived()
     } catch (reloadError) {
       console.error('Error reloading data after unarchive:', reloadError)
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     }
   }
 
@@ -292,7 +293,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     const { error } = await softDeleteFeedback(feedbackToDelete)
     
     if (error) {
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     } else {
       // Reload archived data from backend after successful delete
       try {
@@ -300,10 +301,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         if (archivedResult.error) throw archivedResult.error
         
         setArchivedFeedback(archivedResult.data || [])
-        toast('deleted', { icon: <Trash2 size={16} />, style: { background: '#dc2626', color: 'white' }})
+        toast.deleted()
       } catch (reloadError) {
         console.error('Error reloading archived data after delete:', reloadError)
-        toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+        toast.failed()
       }
     }
 
@@ -330,7 +331,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       // Revert optimistic update on error
       setFeedback(updateFeedbackState)
       setArchivedFeedback(updateFeedbackState)
-      toast('failed', { icon: <X size={16} />, style: { background: '#991b1b', color: 'white' }})
+      toast.failed()
     }
   }
 
@@ -353,7 +354,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+      <div className="min-h-screen bg-app-gradient-alt transition-colors">
         <Header showSignOut={true} />
 
         <div className="flex items-center justify-center h-screen">
@@ -364,7 +365,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950 transition-colors">
+    <div className="min-h-screen bg-app-gradient-alt transition-colors">
       <Header showSignOut={true} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">

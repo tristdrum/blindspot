@@ -6,12 +6,13 @@ import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { getUserNickname } from '../lib/auth'
 import { FeedbackForm as FeedbackFormType } from '../types'
 import { Header } from './Header'
-import { supabase } from '../lib/supabase'
-import { User } from '@supabase/supabase-js'
-import toast from 'react-hot-toast'
+import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../hooks/useToast'
 
 export const FeedbackForm: React.FC = () => {
   const { userId } = useParams<{ userId: string }>()
+  const { user: currentUser } = useAuth()
+  const toast = useToast()
   const [form, setForm] = useState<FeedbackFormType>({
     content: '',
     useAI: false,
@@ -19,11 +20,10 @@ export const FeedbackForm: React.FC = () => {
   })
   const [loading, setLoading] = useState(false)
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
-  const [finalContent, setFinalContent] = useState('')
-  const [originalContent, setOriginalContent] = useState('')
+  const [aiSuggestedContent, setAiSuggestedContent] = useState('')
+  const [userOriginalContent, setUserOriginalContent] = useState('')
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Fetch user nickname on component mount
@@ -33,20 +33,6 @@ export const FeedbackForm: React.FC = () => {
     }
   }, [userId])
 
-  // Get current user for header
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setCurrentUser(session?.user ?? null)
-    })
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setCurrentUser(session?.user ?? null)
-      }
-    )
-
-    return () => subscription.unsubscribe()
-  }, [])
 
   // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
   // This useEffect enables the beautiful bi-directional growth behavior
@@ -120,7 +106,7 @@ export const FeedbackForm: React.FC = () => {
       if (!aiReview) {
         const review = await getInstantReview(form.content)
         setAiReview(review)
-        setFinalContent(review.suggestedContent || form.content)
+        setAiSuggestedContent(review.suggestedContent || form.content)
         setLoading(false)
         return // Always stop here to show the review
       }
@@ -129,16 +115,16 @@ export const FeedbackForm: React.FC = () => {
       if (aiReview.approved) {
         const { error } = await submitFeedback(userId, {
           ...form,
-          content: finalContent || form.content,
+          content: aiSuggestedContent || form.content,
           useAI: false // AI processing already done
         })
         if (error) throw error
         
-        toast.success('shared')
+        toast.shared()
         setForm({ content: '', useAI: false, delay: 'immediate' })
         setAiReview(null)
-        setFinalContent('')
-        setOriginalContent('')
+        setAiSuggestedContent('')
+        setUserOriginalContent('')
       } else {
         // If not approved, just show error
         toast.error('please improve your feedback based on the AI suggestions')
@@ -166,7 +152,7 @@ export const FeedbackForm: React.FC = () => {
     // 2. Form grows UP and DOWN simultaneously until hitting header "ceiling"
     // 3. Once ceiling hit, form continues growing only DOWN, pushing footer away
     // 4. Natural page scrolling reveals pushed-down footer
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-800 dark:via-gray-900 dark:to-black transition-colors flex flex-col">
+    <div className="min-h-screen bg-app-gradient transition-colors flex flex-col">
       <Header user={currentUser} />
 
       {/* 🎯 MAIN CONTENT AREA - THE MAGIC HAPPENS HERE 🎯
@@ -195,14 +181,14 @@ export const FeedbackForm: React.FC = () => {
                   <label className="block text-sm text-gray-700 dark:text-gray-300">
                     your anonymous thought
                   </label>
-                  {originalContent && (
+                  {userOriginalContent && (
                     <button
                       type="button"
                       onClick={() => {
-                        setForm({ ...form, content: originalContent })
+                        setForm({ ...form, content: userOriginalContent })
                         setAiReview(null)
-                        setFinalContent('')
-                        setOriginalContent('')
+                        setAiSuggestedContent('')
+                        setUserOriginalContent('')
                       }}
                       className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline mr-8"
                     >
@@ -223,7 +209,7 @@ export const FeedbackForm: React.FC = () => {
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
                   setAiReview(null)
-                  setFinalContent('')
+                  setAiSuggestedContent('')
                 }}
                 onKeyDown={(e) => {
                   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -289,10 +275,10 @@ export const FeedbackForm: React.FC = () => {
                             type="button"
                             onClick={() => {
                               // Store original content when clicking use enhanced version
-                              setOriginalContent(form.content)
+                              setUserOriginalContent(form.content)
                               setForm({ ...form, content: aiReview.suggestedContent! })
                               setAiReview(null)
-                              setFinalContent('')
+                              setAiSuggestedContent('')
                             }}
                             className={`text-xs hover:underline ${
                               aiReview.category === 'elaborate'
@@ -348,24 +334,26 @@ export const FeedbackForm: React.FC = () => {
               </div>
             )}
 
-            {/* Submit Button */}
-            {form.content.trim().length >= 10 && (
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
-                title={`${shortcutKey}+Enter to submit`}
-              >
-                {loading ? (
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-100"></div>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
-                  </>
-                )}
-              </button>
-            )}
+            {/* Submit Button - Always reserve space to prevent layout shift */}
+            <div className="h-[52px]"> {/* Reserve exact height for button */}
+              {form.content.trim().length >= 10 && (
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+                  title={`${shortcutKey}+Enter to submit`}
+                >
+                  {loading ? (
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-100"></div>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>{!aiReview ? 'send for review' : (aiReview.approved ? 'share thought' : 'send for review')}</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
             </form>
           </div>
         </div>
