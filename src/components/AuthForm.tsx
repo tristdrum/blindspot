@@ -35,8 +35,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   // Magic link sent state
   const [magicLinkSent, setMagicLinkSent] = useState(false)
   const [sentEmail, setSentEmail] = useState('')
-  const [countdown, setCountdown] = useState(30)
-  const [canResend, setCanResend] = useState(false)
   
   // Nickname caps message state
   const [showCapsMessage, setShowCapsMessage] = useState(false)
@@ -165,17 +163,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     generateNewPlaceholder()
   }, [])
 
-  // Countdown timer for resend functionality
-  useEffect(() => {
-    if (magicLinkSent && countdown > 0) {
-      const timer = setInterval(() => {
-        setCountdown(prev => prev - 1)
-      }, 1000)
-      return () => clearInterval(timer)
-    } else if (countdown === 0) {
-      setCanResend(true)
-    }
-  }, [magicLinkSent, countdown])
 
   // Cleanup timeouts on unmount
   useEffect(() => {
@@ -207,8 +194,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
           if (error) throw error
           setSentEmail(email)
           setMagicLinkSent(true)
-          setCountdown(30)
-          setCanResend(false)
         }
       } else {
         // New user - sign up flow
@@ -223,8 +208,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
           if (error) throw error
           setSentEmail(email)
           setMagicLinkSent(true)
-          setCountdown(30)
-          setCanResend(false)
         }
       }
     } catch (error) {
@@ -235,28 +218,21 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   }
 
 
-  const handleResendMagicLink = async () => {
-    if (!canResend) return
-    
-    setLoading(true)
-    try {
-      const { error } = await signUpWithMagicLink(sentEmail, { nickname })
-      if (error) throw error
-      toast.success('magic link sent again!')
-      setCountdown(30)
-      setCanResend(false)
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'failed to resend')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleGoBackToEmail = () => {
     setMagicLinkSent(false)
     setSentEmail('')
-    setCountdown(30)
-    setCanResend(false)
+  }
+
+  // Check if email is Gmail (including googlemail.com)
+  const isGmail = (email: string): boolean => {
+    const lowerEmail = email.toLowerCase()
+    return lowerEmail.includes('@gmail.com') || lowerEmail.includes('@googlemail.com')
+  }
+
+  // Open Gmail web app
+  const handleOpenGmail = () => {
+    window.open('https://mail.google.com/', '_blank')
   }
 
   return (
@@ -275,9 +251,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   <h2 className="text-xl text-gray-900 dark:text-white mb-2">
                     check your email
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    we sent a magic link to
-                  </p>
                   <p className="text-gray-900 dark:text-white">
                     {sentEmail}
                   </p>
@@ -285,34 +258,31 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
               </div>
               
               <div className="space-y-4">
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  click the link in your email to sign in
-                </div>
-                
-                {/* Resend section */}
-                <div className="space-y-3">
-                  {!canResend ? (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      resend available in {countdown} seconds
-                    </p>
-                  ) : (
-                    <button
-                      onClick={handleResendMagicLink}
-                      disabled={loading}
-                      className="btn-ghost text-sm disabled:opacity-50"
-                    >
-                      {loading ? 'sending...' : 'resend magic link'}
-                    </button>
-                  )}
-                </div>
-                
                 {/* Back to change email */}
                 <button
                   onClick={handleGoBackToEmail}
                   className="btn-ghost text-sm"
                 >
-                  wrong email address?
+                  wrong email?
                 </button>
+                
+                {isGmail(sentEmail) ? (
+                  /* Gmail detected - show major button */
+                  <button
+                    onClick={handleOpenGmail}
+                    className="btn-primary"
+                  >
+                    Open Gmail
+                  </button>
+                ) : (
+                  /* Non-Gmail - show Google Workspace option */
+                  <button
+                    onClick={handleOpenGmail}
+                    className="btn-ghost text-sm"
+                  >
+                    open google workspace
+                  </button>
+                )}
               </div>
             </div>
           ) : (
