@@ -108,6 +108,26 @@
     @apply text-sm text-gray-500 dark:text-gray-500;
   }
   
+  /* Loading Message Animations */
+  .loading-message {
+    @apply text-sm text-gray-500 dark:text-gray-400 transition-all duration-300 ease-in-out;
+  }
+  
+  .loading-message-enter {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  
+  .loading-message-visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  
+  .loading-message-exit {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  
   /* Background Gradients */
   .bg-app-gradient {
     @apply bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-800 dark:via-gray-900 dark:to-black;

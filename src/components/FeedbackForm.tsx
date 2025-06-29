@@ -27,7 +27,22 @@ export const FeedbackForm: React.FC = () => {
   const [approvedReviews, setApprovedReviews] = useState<Map<string, AIReviewResult>>(new Map())
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
+  const [currentLoadingMessage, setCurrentLoadingMessage] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Fun loading messages for AI review process
+  const loadingMessages = [
+    'reading between the lines...',
+    'checking for kindness levels...',
+    'measuring truth-to-love ratio...',
+    'consulting the wisdom council...',
+    'scanning for growth potential...',
+    'calibrating compassion meter...',
+    'running through the care filter...',
+    'detecting hidden insights...',
+    'weighing words with heart...',
+    'fine-tuning for maximum impact...'
+  ]
 
   // Helper functions for approval cache
   const getCachedApproval = (content: string): AIReviewResult | null => {
@@ -99,6 +114,24 @@ export const FeedbackForm: React.FC = () => {
       setButtonWasShown(false)
     }
   }, [form.content, buttonWasShown])
+
+  // Cycle through loading messages when AI is reviewing
+  useEffect(() => {
+    if (!loading) return
+
+    const interval = setInterval(() => {
+      setCurrentLoadingMessage(prev => (prev + 1) % loadingMessages.length)
+    }, 1000) // Change message every second
+
+    return () => clearInterval(interval)
+  }, [loading, loadingMessages.length])
+
+  // Reset loading message when loading stops
+  useEffect(() => {
+    if (!loading) {
+      setCurrentLoadingMessage(0)
+    }
+  }, [loading])
 
   // Detect OS for keyboard shortcut
   const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
@@ -427,6 +460,18 @@ export const FeedbackForm: React.FC = () => {
                 </button>
               )}
             </div>
+
+            {/* Loading Messages */}
+            {loading && (
+              <div className="mt-3 text-center h-6 relative overflow-hidden">
+                <div
+                  key={currentLoadingMessage}
+                  className="loading-message loading-message-visible absolute inset-0 flex items-center justify-center"
+                >
+                  {loadingMessages[currentLoadingMessage]}
+                </div>
+              </div>
+            )}
             </form>
           </div>
         </div>
