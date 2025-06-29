@@ -30,12 +30,16 @@ Generate ONE random email and password combo that is:
 - Creative wordplay and puns encouraged
 - Not actually offensive - just playfully provocative
 - DIFFERENT from any previously generated ones
+- Don't let them become too long
+- don't use any swearing (e.g. don't say 'bs')
 
 Examples of the vibe:
 - "your.blindspot.is.showing@oops.com" / "cant-see-me123"
 - "feedback.ninja@sneaky.truth" / "ouch-that-hurts"
 - "reality.check.bounced@denied.lol" / "truth-serum-404"
 - "self.awareness.exe@not.found" / "delusion-loading"
+Short ones are fine too:
+- oof@truth-hurts.com / "personalgrowth01"
 
 ${existingPlaceholders.length > 0 ? `\n\nAVOID REPEATING THESE EXISTING COMBINATIONS:\n${existingPlaceholders.map(p => `- "${p.email}" / "${p.password}"`).join('\n')}\n\nMake sure your new combination is completely different!` : ''}
 
