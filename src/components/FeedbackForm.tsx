@@ -23,6 +23,7 @@ export const FeedbackForm: React.FC = () => {
   const [aiSuggestedContent, setAiSuggestedContent] = useState('')
   const [userOriginalContent, setUserOriginalContent] = useState('')
   const [usedAiRewrite, setUsedAiRewrite] = useState(false)
+  const [reviewedContent, setReviewedContent] = useState('')
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -108,6 +109,7 @@ export const FeedbackForm: React.FC = () => {
         const review = await getInstantReview(form.content)
         setAiReview(review)
         setAiSuggestedContent(review.suggestedContent || form.content)
+        setReviewedContent(form.content)
         setLoading(false)
         return // Always stop here to show the review
       }
@@ -127,6 +129,7 @@ export const FeedbackForm: React.FC = () => {
         setAiSuggestedContent('')
         setUserOriginalContent('')
         setUsedAiRewrite(false)
+        setReviewedContent('')
       } else {
         // If not approved, just show error
         toast.error('please improve your feedback based on the AI suggestions')
@@ -192,6 +195,7 @@ export const FeedbackForm: React.FC = () => {
                         setAiSuggestedContent('')
                         setUserOriginalContent('')
                         setUsedAiRewrite(false)
+                        setReviewedContent('')
                       }}
                       className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline"
                     >
@@ -215,8 +219,10 @@ export const FeedbackForm: React.FC = () => {
                   if (usedAiRewrite && e.target.value !== aiSuggestedContent) {
                     setAiReview(null)
                     setUsedAiRewrite(false)
+                    setReviewedContent('')
                   } else if (!usedAiRewrite) {
                     setAiReview(null)
+                    setReviewedContent('')
                   }
                   setAiSuggestedContent('')
                 }}
@@ -260,7 +266,11 @@ export const FeedbackForm: React.FC = () => {
                         ? 'approved for sharing' 
                         : aiReview.category === 'elaborate'
                         ? 'suggestion'
-                        : 'needs improvement'}
+                        : aiReview.category === 'reject'
+                        ? 'needs improvement'
+                        : aiReview.category === 'insult'
+                        ? 'inappropriate'
+                        : 'irrelevant'}
                     </p>
                     <p className={`text-xs mt-1 ${
                       aiReview.category === 'approve'
@@ -271,7 +281,7 @@ export const FeedbackForm: React.FC = () => {
                     }`}>
                       {aiReview.feedback}
                     </p>
-                    {aiReview.suggestedContent && aiReview.category !== 'approve' && (
+                    {aiReview.suggestedContent && (aiReview.category === 'elaborate' || aiReview.category === 'reject') && (
                       <div className="mt-3">
                         <p className="text-xs text-gray-700 dark:text-gray-300 mb-2">
                           rewrite:
@@ -351,7 +361,8 @@ export const FeedbackForm: React.FC = () => {
 
             {/* Submit Button - Always reserve space to prevent layout shift */}
             <div className="h-[52px]"> {/* Reserve exact height for button */}
-              {form.content.trim().length >= 10 && (
+              {form.content.trim().length >= 10 && 
+                !(aiReview && !aiReview.approved && form.content === reviewedContent) && (
                 <button
                   type="submit"
                   disabled={loading}
