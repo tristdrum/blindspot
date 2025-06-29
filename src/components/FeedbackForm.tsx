@@ -24,9 +24,25 @@ export const FeedbackForm: React.FC = () => {
   const [userOriginalContent, setUserOriginalContent] = useState('')
   const [usedAiRewrite, setUsedAiRewrite] = useState(false)
   const [reviewedContent, setReviewedContent] = useState('')
+  const [approvedReviews, setApprovedReviews] = useState<Map<string, AIReviewResult>>(new Map())
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Helper functions for approval cache
+  const getCachedApproval = (content: string): AIReviewResult | null => {
+    return approvedReviews.get(content.trim()) || null
+  }
+
+  const cacheApproval = (content: string, review: AIReviewResult) => {
+    if (review.approved) {
+      setApprovedReviews(prev => new Map(prev.set(content.trim(), review)))
+    }
+  }
+
+  const clearCache = () => {
+    setApprovedReviews(new Map())
+  }
 
   // Fetch user nickname on component mount
   useEffect(() => {
@@ -110,6 +126,8 @@ export const FeedbackForm: React.FC = () => {
         setAiReview(review)
         setAiSuggestedContent(review.suggestedContent || form.content)
         setReviewedContent(form.content)
+        // Cache approved reviews for future use
+        cacheApproval(form.content, review)
         setLoading(false)
         return // Always stop here to show the review
       }
@@ -130,6 +148,7 @@ export const FeedbackForm: React.FC = () => {
         setUserOriginalContent('')
         setUsedAiRewrite(false)
         setReviewedContent('')
+        clearCache()
       } else {
         // If not approved, just show error
         toast.error('please improve your feedback based on the AI suggestions')
@@ -190,12 +209,11 @@ export const FeedbackForm: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
+                        // Set content back to original - onChange will handle cache restoration
                         setForm({ ...form, content: userOriginalContent })
-                        setAiReview(null)
-                        setAiSuggestedContent('')
                         setUserOriginalContent('')
                         setUsedAiRewrite(false)
-                        setReviewedContent('')
+                        setAiSuggestedContent('')
                       }}
                       className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline"
                     >
@@ -215,6 +233,19 @@ export const FeedbackForm: React.FC = () => {
                 value={form.content}
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
+                  
+                  // Check if new content has cached approval first
+                  const cachedReview = getCachedApproval(e.target.value)
+                  if (cachedReview) {
+                    // Restore cached approval instantly
+                    setAiReview(cachedReview)
+                    setReviewedContent(e.target.value)
+                    setUsedAiRewrite(false)
+                    setUserOriginalContent('')
+                    setAiSuggestedContent('')
+                    return
+                  }
+                  
                   // Only clear AI review if user modifies the rewritten content
                   if (usedAiRewrite && e.target.value !== aiSuggestedContent) {
                     setAiReview(null)
@@ -295,6 +326,8 @@ export const FeedbackForm: React.FC = () => {
                             onClick={() => {
                               // Store original content when clicking use enhanced version
                               setUserOriginalContent(form.content)
+                              // Cache the original content's approval before switching
+                              cacheApproval(form.content, aiReview)
                               setForm({ ...form, content: aiReview.suggestedContent! })
                               setAiSuggestedContent(aiReview.suggestedContent!)
                               setUsedAiRewrite(true)
