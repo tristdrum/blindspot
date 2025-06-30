@@ -637,7 +637,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   </div>
                 )}
               </div>
-              {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite)) && (
+              {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite) || showFavsOnly) && (
                 <button
                   onClick={() => setShowFavsOnly(!showFavsOnly)}
                   className={`btn-icon flex items-center justify-center ${
@@ -645,7 +645,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
                       : ''
                   }`}
-                  title="favs only"
+                  title="faves only"
                 >
                   <Heart className={`h-4 w-4 ${showFavsOnly ? 'fill-current' : ''}`} />
                 </button>
@@ -654,12 +654,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           </div>
           {filteredFeedback.length === 0 ? (
             <div className="card-base p-12 text-center">
-              <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              {showFavsOnly ? (
+                <Heart className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              ) : (
+                <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              )}
               <h3 className="text-lg text-gray-900 dark:text-white mb-2">
                 {searchQuery.trim() 
                   ? 'no matching thoughts found'
                   : showFavsOnly 
-                    ? 'no favorites yet' 
+                    ? 'no faves' 
                     : 'no thoughts yet'
                 }
               </h3>
@@ -701,7 +705,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                             ? 'text-red-500 hover:text-red-600' 
                             : ''
                         }`}
-                        title={item.is_favorite ? "remove from favorites" : "add to favorites"}
+                        title={item.is_favorite ? "remove from faves" : "add to faves"}
                       >
                         <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
                       </button>
@@ -779,7 +783,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                               ? 'text-red-500 hover:text-red-600' 
                               : ''
                           }`}
-                          title={item.is_favorite ? "remove from favorites" : "add to favorites"}
+                          title={item.is_favorite ? "remove from faves" : "add to faves"}
                         >
                           <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
                         </button>
