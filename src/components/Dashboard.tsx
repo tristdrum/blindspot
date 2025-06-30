@@ -493,20 +493,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               readOnly
               className="input-base flex-1 px-4 py-3 text-sm"
             />
-            <div className="flex items-center space-x-2">
-              <CopyButton
-                textToCopy={shareUrl}
-                label="copy"
-                toastMessage="link copied!"
-                title="copy link"
-              />
+            <div className="flex items-center justify-end space-x-2">
               <button
                 onClick={() => window.open(shareUrl, '_blank')}
-                className="btn-icon h-12 px-3"
+                className="btn-icon h-12 px-3 order-1 sm:order-2"
                 title="open link"
               >
                 <ExternalLink className="h-4 w-4" />
               </button>
+              <div className="order-2 sm:order-1">
+                <CopyButton
+                  textToCopy={shareUrl}
+                  label="copy"
+                  toastMessage="link copied!"
+                  title="copy link"
+                />
+              </div>
             </div>
           </div>
           {/* Message editor */}
@@ -540,23 +542,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 )}
               </button>
             </div>
-            <div className="flex items-start space-x-2">
-              <div className="flex flex-col space-y-2 items-center">
-                <CopyButton
-                  textToCopy={fullMessage}
-                  label="copy"
-                  toastMessage="message copied!"
-                  title="copy message"
-                />
-                {isMessageModified && (
-                  <button
-                    onClick={resetMessage}
-                    className="btn-ghost text-xs"
-                  >
-                    reset
-                  </button>
-                )}
-              </div>
+            <div className="flex items-start justify-end space-x-2">
               <button
                 onClick={() => {
                   // Expand the textarea
@@ -574,11 +560,27 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   }
                   refocusTextarea();
                 }}
-                className="btn-icon h-12 px-3 text-sm font-mono"
+                className="btn-icon h-12 px-3 text-sm font-mono order-1 sm:order-2"
                 title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
               >
                 aA
               </button>
+              <div className="flex flex-col space-y-2 items-center order-2 sm:order-1">
+                <CopyButton
+                  textToCopy={fullMessage}
+                  label="copy"
+                  toastMessage="message copied!"
+                  title="copy message"
+                />
+                {isMessageModified && (
+                  <button
+                    onClick={resetMessage}
+                    className="btn-ghost text-xs"
+                  >
+                    reset
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
