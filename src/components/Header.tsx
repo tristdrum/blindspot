@@ -1,10 +1,9 @@
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { LogOut, LayoutDashboard } from 'lucide-react'
-import { signOut } from '../lib/auth'
+import { Link } from 'react-router-dom'
+import { LayoutDashboard } from 'lucide-react'
 import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
-import toast from 'react-hot-toast'
+import SettingsDropdown from './SettingsDropdown'
 import { User } from '@supabase/supabase-js'
 
 interface HeaderProps {
@@ -13,16 +12,6 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null }) => {
-  const navigate = useNavigate()
-
-  const handleSignOut = async () => {
-    const { error } = await signOut()
-    if (error) {
-      toast.error('failed to sign out')
-    } else {
-      navigate('/truth')
-    }
-  }
 
   return (
     <>
@@ -47,15 +36,7 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
             <span className="hidden sm:inline">dashboard</span>
           </Link>
         )}
-        {showSignOut && (
-          <button
-            onClick={handleSignOut}
-            className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">sign out</span>
-          </button>
-        )}
+        {showSignOut && <SettingsDropdown user={user} />}
       </div>
     </>
   )
