@@ -280,3 +280,6 @@ adjust feedback unique link to not be the user_id (feels risky...maybe make a ne
 
 
 eye on mobile use gyroscope to mimic movement?
+
+
+- [ ] add SEO
