@@ -35,11 +35,11 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
   return (
     <button
       onClick={handleCopy}
-      className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 h-12 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+      className="flex-1 sm:flex-none sm:w-24 flex items-center justify-center space-x-2 px-4 h-12 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
       title={title}
     >
       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-      <span>{copied ? 'copied!' : label}</span>
+      <span>{copied ? 'done' : label}</span>
     </button>
   );
 };
