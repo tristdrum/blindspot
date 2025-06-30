@@ -38,12 +38,76 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   
   // Nickname caps message state
   const [showCapsMessage, setShowCapsMessage] = useState(false)
+  
+  // Dynamic form width state
+  const [dynamicWidth, setDynamicWidth] = useState(448) // Default to max-w-md (448px)
 
   // Email validation function
   const isEmailValid = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     return emailRegex.test(email)
   }
+
+  // Text width measurement utility
+  const measureTextWidth = useCallback((text: string): number => {
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    if (!context) return 0
+    
+    // Match the font from input-base class (default system font, font-weight: 100 from html)
+    context.font = '100 16px system-ui, -apple-system, sans-serif'
+    return Math.ceil(context.measureText(text).width)
+  }, [])
+
+  // Calculate required form width
+  const calculateRequiredWidth = useCallback((): number => {
+    const minWidth = 448 // max-w-md baseline
+    const maxWidth = typeof window !== 'undefined' ? window.innerWidth - 32 : 1200 // Account for mx-4 (32px total)
+    
+    // Email field width
+    const emailTextWidth = Math.max(
+      measureTextWidth(email || ''),
+      measureTextWidth(placeholders.email || '')
+    )
+    
+    // Nickname field width (when visible)
+    const nicknameTextWidth = showNicknameField ? Math.max(
+      measureTextWidth(nickname || ''),
+      measureTextWidth('enter your nickname')
+    ) : 0
+    
+    // Password field width (when visible, respecting hidden/visible state)
+    const passwordTextWidth = showPasswordField ? (() => {
+      const passwordValue = password || ''
+      const placeholderText = placeholders.password || ''
+      
+      if (showPassword) {
+        // Visible password - use actual text width and placeholder
+        return Math.max(
+          measureTextWidth(passwordValue),
+          measureTextWidth(placeholderText)
+        )
+      } else if (passwordValue.length > 0) {
+        // Hidden password with content - only use dots width (no placeholder consideration)
+        const dotsForValue = '.'.repeat(passwordValue.length)
+        return measureTextWidth(dotsForValue)
+      } else {
+        // Empty hidden password - use placeholder width
+        return measureTextWidth(placeholderText)
+      }
+    })() : 0
+    
+    const maxTextWidth = Math.max(emailTextWidth, nicknameTextWidth, passwordTextWidth)
+    
+    // Account for padding and icons:
+    // Email/Nickname: pl-10 (40px) + pr-4 (16px) = 56px
+    // Password: pl-10 (40px) + pr-12 (48px) = 88px (includes eye icon space)
+    // Add buffer for safety
+    const totalPadding = 88 + 32 // Use password padding (largest) + buffer
+    const requiredWidth = maxTextWidth + totalPadding
+    
+    return Math.min(Math.max(requiredWidth, minWidth), maxWidth)
+  }, [email, nickname, password, placeholders.email, placeholders.password, showPasswordField, showNicknameField, showPassword, measureTextWidth])
 
   // Debounced email checking function
   const debouncedCheckEmail = useCallback(async (email: string) => {
@@ -163,6 +227,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     generateNewPlaceholder()
   }, [])
 
+  // Update dynamic width when content changes
+  useEffect(() => {
+    const newWidth = calculateRequiredWidth()
+    setDynamicWidth(newWidth)
+  }, [calculateRequiredWidth])
 
   // Cleanup timeouts on unmount
   useEffect(() => {
@@ -238,7 +307,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-app-gradient-alt transition-colors">
       <Header />
-      <div className="max-w-md w-full mx-4">
+      <div 
+        className="w-full mx-4"
+        style={{ maxWidth: `${dynamicWidth}px` }}
+      >
         {/* Content */}
           {magicLinkSent ? (
             // Magic Link Sent Page
@@ -362,7 +434,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       </button>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      leave blank to receive a magic link
+                      leave blank to receive a magic link instead
                     </p>
                   </div>
                 )}
