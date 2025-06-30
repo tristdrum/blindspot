@@ -39,18 +39,19 @@ export const getCurrentUser = async () => {
   return { user, error }
 }
 
-export const getUserNickname = async (userId: string): Promise<string> => {
+export const getUserNickname = async (userId: string): Promise<string | null> => {
   try {
     // Use RPC function to get user nickname from auth metadata
+    // Returns NULL if user doesn't exist, nickname or 'someone' if user exists
     const { data, error } = await supabase.rpc('get_user_nickname', { user_id: userId })
     if (error) {
       console.error('Error fetching user nickname:', error)
-      return 'someone'
+      return null // Return null on error to trigger user existence check failure
     }
-    return data || 'someone'
+    return data // Will be null if user doesn't exist, string if user exists
   } catch (error) {
     console.error('Error fetching user nickname:', error)
-    return 'someone'
+    return null // Return null on error to trigger user existence check failure
   }
 }
 
@@ -67,4 +68,24 @@ export const checkEmailExists = async (email: string): Promise<boolean> => {
     console.error('Error checking email existence:', error)
     return false // Default to false (new user) on error for better UX
   }
+}
+
+export const resendVerificationEmail = async () => {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: (await supabase.auth.getUser()).data.user?.email || ''
+  })
+  return { error }
+}
+
+
+export const deleteAccount = async () => {
+  const { data, error } = await supabase.rpc('delete_user')
+  
+  // Check if the function returned an error in the data
+  if (data && data.error) {
+    return { error: { message: data.error } }
+  }
+  
+  return { error }
 }
