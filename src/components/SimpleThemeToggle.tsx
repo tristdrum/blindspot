@@ -38,9 +38,9 @@ export function SimpleThemeToggle() {
   const getTooltip = () => {
     if (theme === "system") {
       const systemTheme = getSystemTheme()
-      return `Switch to ${systemTheme === "dark" ? "light" : "dark"} mode`
+      return `switch to ${systemTheme === "dark" ? "light" : "dark"} mode`
     } else {
-      return "Switch to system preference"
+      return "switch to system preference"
     }
   }
 
