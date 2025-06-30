@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { X, Check, AlertCircle, Info, Package, Undo2, Trash2, Heart } from 'lucide-react'
 
@@ -13,7 +14,7 @@ interface ToastOptions {
  * Provides standardized toast notifications across the app
  */
 export const useToast = () => {
-  const showToast = (message: string, type: ToastType = 'info', options: ToastOptions = {}) => {
+  const showToast = useCallback((message: string, type: ToastType = 'info', options: ToastOptions = {}) => {
     const { duration = 4000, position } = options
 
     const toastConfig = getToastConfig(type)
@@ -24,47 +25,47 @@ export const useToast = () => {
       duration,
       position,
     })
-  }
+  }, [])
 
   // Convenience methods for common toast types
-  const success = (message: string, options?: ToastOptions) => 
-    showToast(message, 'success', options)
+  const success = useCallback((message: string, options?: ToastOptions) => 
+    showToast(message, 'success', options), [showToast])
 
-  const error = (message: string, options?: ToastOptions) => 
-    showToast(message, 'error', options)
+  const error = useCallback((message: string, options?: ToastOptions) => 
+    showToast(message, 'error', options), [showToast])
 
-  const warning = (message: string, options?: ToastOptions) => 
-    showToast(message, 'warning', options)
+  const warning = useCallback((message: string, options?: ToastOptions) => 
+    showToast(message, 'warning', options), [showToast])
 
-  const info = (message: string, options?: ToastOptions) => 
-    showToast(message, 'info', options)
+  const info = useCallback((message: string, options?: ToastOptions) => 
+    showToast(message, 'info', options), [showToast])
 
   // Action-specific methods for common app operations
-  const archived = (options?: ToastOptions) => 
-    showToast('archived', 'archive', options)
+  const archived = useCallback((options?: ToastOptions) => 
+    showToast('archived', 'archive', options), [showToast])
 
-  const unarchived = (options?: ToastOptions) => 
-    showToast('unarchived', 'unarchive', options)
+  const unarchived = useCallback((options?: ToastOptions) => 
+    showToast('unarchived', 'unarchive', options), [showToast])
 
-  const deleted = (options?: ToastOptions) => 
-    showToast('deleted', 'delete', options)
+  const deleted = useCallback((options?: ToastOptions) => 
+    showToast('deleted', 'delete', options), [showToast])
 
-  const favorited = (options?: ToastOptions) => 
-    showToast('favorited', 'favorite', { duration: 1500, ...options })
+  const favorited = useCallback((options?: ToastOptions) => 
+    showToast('favorited', 'favorite', { duration: 1500, ...options }), [showToast])
 
-  const unfavorited = (options?: ToastOptions) => 
-    showToast('unfavorited', 'favorite', { duration: 1500, ...options })
+  const unfavorited = useCallback((options?: ToastOptions) => 
+    showToast('unfavorited', 'favorite', { duration: 1500, ...options }), [showToast])
 
-  const failed = (options?: ToastOptions) => 
-    showToast('failed', 'error', options)
+  const failed = useCallback((options?: ToastOptions) => 
+    showToast('failed', 'error', options), [showToast])
 
-  const shared = (options?: ToastOptions) => 
-    showToast('shared', 'success', options)
+  const shared = useCallback((options?: ToastOptions) => 
+    showToast('shared', 'success', options), [showToast])
 
-  const copied = (message: string = 'copied!', options?: ToastOptions) => 
-    showToast(message, 'success', { duration: 2000, ...options })
+  const copied = useCallback((message: string = 'copied!', options?: ToastOptions) => 
+    showToast(message, 'success', { duration: 2000, ...options }), [showToast])
 
-  return {
+  return useMemo(() => ({
     // Generic method
     showToast,
     
@@ -83,7 +84,7 @@ export const useToast = () => {
     failed,
     shared,
     copied,
-  }
+  }), [showToast, success, error, warning, info, archived, unarchived, deleted, favorited, unfavorited, failed, shared, copied])
 }
 
 /**
