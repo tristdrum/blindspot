@@ -514,6 +514,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           {/* Message editor */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0 mt-4">
             <div className="relative flex-1">
+              <p className="text-sm text-gray-700 dark:text-gray-400 text-center mt-0 mb-1">don't know what to say? we do.</p>
               <textarea
                 ref={textareaRef}
                 value={fullMessage}
