@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { Send, Clock, CheckCircle, XCircle, Eye } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
@@ -12,6 +12,7 @@ import { useToast } from '../hooks/useToast'
 export const FeedbackForm: React.FC = () => {
   const { userId } = useParams<{ userId: string }>()
   const { user: currentUser } = useAuth()
+  const navigate = useNavigate()
   const toast = useToast()
   const [form, setForm] = useState<FeedbackFormType>({
     content: '',
@@ -28,6 +29,7 @@ export const FeedbackForm: React.FC = () => {
   const [nickname, setNickname] = useState('someone')
   const [buttonWasShown, setButtonWasShown] = useState(false)
   const [currentLoadingMessage, setCurrentLoadingMessage] = useState(0)
+  const [isValidatingUser, setIsValidatingUser] = useState(true)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Fun loading messages for AI review process
@@ -59,12 +61,27 @@ export const FeedbackForm: React.FC = () => {
     setApprovedReviews(new Map())
   }
 
-  // Fetch user nickname on component mount
+  // Check user existence and fetch nickname on component mount
   useEffect(() => {
     if (userId) {
-      getUserNickname(userId).then(setNickname)
+      const validateUserAndGetNickname = async () => {
+        try {
+          const nickname = await getUserNickname(userId)
+          if (nickname === null) {
+            toast.error('account deleted')
+            navigate('/')
+            return
+          }
+          setNickname(nickname)
+        } finally {
+          setIsValidatingUser(false)
+        }
+      }
+      validateUserAndGetNickname()
+    } else {
+      setIsValidatingUser(false)
     }
-  }, [userId])
+  }, [userId, navigate, toast])
 
 
   // 🎯 AUTO-RESIZE TEXTAREA MAGIC - CRITICAL FOR CONSTRAINED GROWTH!
@@ -210,7 +227,7 @@ export const FeedbackForm: React.FC = () => {
 
     document.addEventListener('keydown', handleGlobalKeyDown)
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
-  }, [form.content, loading])
+  }, [form.content, loading, handleSubmit])
 
   const delayOptions = [
     { value: 'immediate', label: 'immediate' },
@@ -218,6 +235,21 @@ export const FeedbackForm: React.FC = () => {
     { value: '1month', label: '~ 1 month' }
   ]
 
+
+  // Show loading state while validating user
+  if (isValidatingUser) {
+    return (
+      <div className="min-h-screen bg-app-gradient transition-colors flex flex-col">
+        <Header user={currentUser} />
+        <main className="flex-1 flex items-center justify-center px-4">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600 dark:text-gray-400">loading...</p>
+          </div>
+        </main>
+      </div>
+    )
+  }
 
   return (
     // 🎯 PERFECT LAYOUT SYSTEM - DO NOT BREAK THIS! 🎯
