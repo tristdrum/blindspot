@@ -22,6 +22,7 @@ import {
   saveShareToDatabase
 } from '../lib/sharing';
 import toast from 'react-hot-toast';
+import { useTouchDevice } from '../hooks/useTouchDevice';
 
 interface SocialShareChecklistProps {
   shareUrl: string;
@@ -84,6 +85,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   const [colleaguesExpanded, setColleaguesExpanded] = useState(false);
   const [peepsExpanded, setPeepsExpanded] = useState(false);
   const [worldExpanded, setWorldExpanded] = useState(false);
+  const isTouchDevice = useTouchDevice();
 
   useEffect(() => {
     setSharedPlatforms(getSharedPlatforms());
@@ -235,7 +237,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       <div className="card-base overflow-hidden">
         <button
           onClick={() => setColleaguesExpanded(!colleaguesExpanded)}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Briefcase className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -257,7 +259,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
                   >
                     <div className="flex items-center space-x-3">
                       <button
@@ -339,7 +341,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       <div className="card-base overflow-hidden">
         <button
           onClick={() => setPeepsExpanded(!peepsExpanded)}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -360,7 +362,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
                   >
                     <div className="flex items-center space-x-3">
                       <button
@@ -442,7 +444,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       <div className="card-base overflow-hidden">
         <button
           onClick={() => setWorldExpanded(!worldExpanded)}
-          className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -463,7 +465,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
                   >
                     <div className="flex items-center space-x-3">
                       <button
