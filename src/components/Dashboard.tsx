@@ -4,6 +4,7 @@ import { Feedback } from '../types/database'
 import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X } from 'lucide-react'
 import { Header } from './Header'
 import { useToast } from '../hooks/useToast'
+import { useAuth } from '../contexts/AuthContext'
 import { SHARE_MESSAGE } from '../lib/sharing'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
@@ -14,6 +15,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
+  const { user } = useAuth()
   const toast = useToast()
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
@@ -134,7 +136,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const handleSearchExpand = useCallback(() => {
     setIsSearchExpanded(true);
     requestAnimationFrame(() => {
-      const input = searchInputRef.current;
+      const input = searchInputRef.current?.querySelector('input');
       if (input) {
         input.focus();
       }
@@ -143,7 +145,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   const handleSearchClear = useCallback(() => {
     setSearchQuery('');
-    const input = searchInputRef.current;
+    const input = searchInputRef.current?.querySelector('input');
     if (input) {
       input.focus();
     }
@@ -182,7 +184,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         if (searchQuery.trim()) {
           // If there's text, clear it
           setSearchQuery('');
-          const input = searchInputRef.current;
+          const input = searchInputRef.current?.querySelector('input');
           if (input) {
             input.focus();
           }
@@ -457,8 +459,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-app-gradient-alt transition-colors">
-        <Header showSignOut={true} />
+      <div className="min-h-screen bg-app-gradient transition-colors">
+        <Header showSignOut={true} user={user} />
 
         <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -468,8 +470,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }
 
   return (
-    <div className="min-h-screen bg-app-gradient-alt transition-colors">
-      <Header showSignOut={true} />
+    <div className="min-h-screen bg-app-gradient transition-colors">
+      <Header showSignOut={true} user={user} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">
@@ -557,6 +559,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               </div>
               <button
                 onClick={() => {
+                  // Expand the textarea
+                  setIsTextareaExpanded(true);
+                  
                   const isCapitalized = isTextCapitalized(fullMessage);
                   if (isCapitalized) {
                     const uncapitalizedMessage = uncapitalizeText(fullMessage);
@@ -595,19 +600,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 </button>
               )}
               {/* Search input */}
-              <div className="relative flex items-baseline">
-                {!isSearchExpanded ? (
+              {(feedback.length > 0 || archivedFeedback.length > 0) && (
+                <div className="relative w-48 flex items-baseline justify-end">
                   <button
                     onClick={handleSearchExpand}
-                    className="btn-icon flex items-center justify-center"
+                    className={`btn-icon flex items-center justify-center transition-all duration-300 ${
+                      isSearchExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                    }`}
                     title="search"
                   >
                     <Search className="h-4 w-4" />
                   </button>
-                ) : (
                   <div 
                     ref={searchInputRef}
-                    className="relative flex items-baseline transition-all duration-300 ease-out"
+                    className={`absolute right-0 top-0 w-full flex items-center transition-all duration-300 ${
+                      isSearchExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
                   >
                     <input
                       type="text"
@@ -615,7 +623,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onBlur={handleSearchCollapse}
                       className="
-                        w-48 px-3 py-1 text-sm
+                        w-full px-3 py-2 text-sm
                         bg-transparent
                         border-none outline-none
                         placeholder-gray-400 dark:placeholder-gray-500
@@ -623,20 +631,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         transition-all duration-300
                       "
                       placeholder="search"
-                      autoFocus
                     />
                     {searchQuery && (
                       <button
                         onClick={handleSearchClear}
-                        className="absolute right-1 top-0 h-full flex items-center justify-center w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                         title="clear search"
                       >
                         <X className="h-3 w-3 text-gray-400 dark:text-gray-500" />
                       </button>
                     )}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
               {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite) || showFavsOnly) && (
                 <button
                   onClick={() => setShowFavsOnly(!showFavsOnly)}
@@ -661,7 +668,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
               <h3 className="text-lg text-gray-900 dark:text-white mb-2">
                 {searchQuery.trim() 
-                  ? 'no matching thoughts found'
+                  ? 'no thoughts'
                   : showFavsOnly 
                     ? 'no faves' 
                     : 'no thoughts yet'
@@ -669,10 +676,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               </h3>
               <p className="text-gray-700 dark:text-gray-400">
                 {searchQuery.trim()
-                  ? 'try a different search term or clear your search'
+                  ? `matching '${searchQuery}'`
                   : showFavsOnly 
                     ? 'click the heart on a thought'
-                    : 'share your blindspot link to start receiving anonymous thoughts'
+                    : 'maybe you\'re just perfect?'
                 }
               </p>
             </div>
@@ -694,7 +701,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       <button
                         onClick={() => handleArchiveFeedback(item.id)}
                         className="btn-icon"
-                        title="archive feedback"
+                        title="archive"
                       >
                         <Archive className="h-4 w-4" />
                       </button>
@@ -790,14 +797,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         <button
                           onClick={() => handleUnarchiveFeedback(item.id)}
                           className="btn-icon"
-                          title="unarchive feedback"
+                          title="unarchive"
                         >
                           <RotateCcw className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteFeedback(item.id)}
                           className="btn-icon text-red-500 hover:text-red-600"
-                          title="delete feedback permanently"
+                          title="delete"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
