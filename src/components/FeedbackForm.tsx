@@ -135,7 +135,7 @@ export const FeedbackForm: React.FC = () => {
 
   // Detect OS for keyboard shortcut
   const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
-  const shortcutKey = isMac ? 'Cmd' : 'Ctrl'
+  const shortcutKey = isMac ? 'cmd' : 'ctrl'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -194,6 +194,23 @@ export const FeedbackForm: React.FC = () => {
       setLoading(false)
     }
   }
+
+  // Global keyboard shortcut for Cmd/Ctrl+Enter
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault()
+        // Only trigger if form has enough content and isn't loading
+        if (form.content.trim().length >= 10 && !loading) {
+          const syntheticEvent = { preventDefault: () => {} } as React.FormEvent
+          handleSubmit(syntheticEvent)
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleGlobalKeyDown)
+    return () => document.removeEventListener('keydown', handleGlobalKeyDown)
+  }, [form.content, loading])
 
   const delayOptions = [
     { value: 'immediate', label: 'immediate' },
@@ -433,7 +450,7 @@ export const FeedbackForm: React.FC = () => {
                   type="submit"
                   disabled={loading}
                   className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
-                  title={`${shortcutKey}+Enter to submit`}
+                  title={`${shortcutKey}+enter to submit`}
                 >
                   {loading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-100"></div>
