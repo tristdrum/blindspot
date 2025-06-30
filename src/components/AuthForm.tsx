@@ -373,6 +373,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                       required
                       value={email}
                       onChange={handleEmailChange}
+                      onKeyDown={(e) => {
+                        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && showSubmitButton) {
+                          e.preventDefault()
+                          handleSubmit(e as unknown as React.FormEvent)
+                        }
+                      }}
                       className="input-base pl-10 pr-4"
                       placeholder={placeholders.email}
                       autoFocus
@@ -398,6 +404,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         required
                         value={nickname}
                         onChange={handleNicknameChange}
+                        onKeyDown={(e) => {
+                          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && showSubmitButton) {
+                            e.preventDefault()
+                            handleSubmit(e as unknown as React.FormEvent)
+                          }
+                        }}
                         className="input-base pl-10 pr-4"
                         placeholder="enter your nickname"
                       />
@@ -422,6 +434,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        onKeyDown={(e) => {
+                          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && showSubmitButton) {
+                            e.preventDefault()
+                            handleSubmit(e as unknown as React.FormEvent)
+                          }
+                        }}
                         className="input-base pl-10 pr-12"
                         placeholder={placeholders.password}
                       />
