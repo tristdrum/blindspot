@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react'
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X } from 'lucide-react'
 import { Header } from './Header'
 import { useToast } from '../hooks/useToast'
 import { SHARE_MESSAGE } from '../lib/sharing'
@@ -26,7 +26,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [feedbackToDelete, setFeedbackToDelete] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   
 
   const shareUrl = `${window.location.origin}/love/${userId}`
@@ -92,6 +95,28 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     return firstLetter === firstLetter.toUpperCase() && firstLetter !== firstLetter.toLowerCase();
   }, []);
 
+  // Fuzzy search function for feedback content and dates
+  const performFuzzySearch = useCallback((feedback: Feedback[], query: string): Feedback[] => {
+    if (!query.trim()) return feedback;
+    
+    const searchTerm = query.toLowerCase().trim();
+    
+    return feedback.filter(item => {
+      // Search in content (primary)
+      const contentMatch = item.content.toLowerCase().includes(searchTerm);
+      
+      // Search in formatted date (secondary)
+      const formattedDate = formatDate(item.deliver_at).toLowerCase();
+      const dateMatch = formattedDate.includes(searchTerm);
+      
+      // Also search in archived date if available
+      const archivedDateMatch = item.archived_at ? 
+        formatDate(item.archived_at).toLowerCase().includes(searchTerm) : false;
+      
+      return contentMatch || dateMatch || archivedDateMatch;
+    });
+  }, []);
+
   // Helper function to refocus textarea and position cursor at end
   const refocusTextarea = useCallback(() => {
     requestAnimationFrame(() => {
@@ -104,6 +129,75 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       }
     });
   }, []);
+
+  // Search input handlers
+  const handleSearchExpand = useCallback(() => {
+    setIsSearchExpanded(true);
+    requestAnimationFrame(() => {
+      const input = searchInputRef.current;
+      if (input) {
+        input.focus();
+      }
+    });
+  }, []);
+
+  const handleSearchClear = useCallback(() => {
+    setSearchQuery('');
+    const input = searchInputRef.current;
+    if (input) {
+      input.focus();
+    }
+  }, []);
+
+  const handleSearchCollapse = useCallback(() => {
+    if (!searchQuery.trim()) {
+      setIsSearchExpanded(false);
+    }
+  }, [searchQuery]);
+
+  // Click outside handler for search
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isSearchExpanded &&
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target as Node) &&
+        !searchQuery.trim()
+      ) {
+        setIsSearchExpanded(false);
+      }
+    };
+
+    if (isSearchExpanded) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isSearchExpanded, searchQuery]);
+
+  // ESC key handler for search
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isSearchExpanded) {
+        event.preventDefault();
+        if (searchQuery.trim()) {
+          // If there's text, clear it
+          setSearchQuery('');
+          const input = searchInputRef.current;
+          if (input) {
+            input.focus();
+          }
+        } else {
+          // If no text, close the search
+          setIsSearchExpanded(false);
+        }
+      }
+    };
+
+    if (isSearchExpanded) {
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isSearchExpanded, searchQuery]);
 
   // Reset message to original
   const resetMessage = useCallback(() => {
@@ -348,9 +442,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     })
   }
 
-  // Filter feedback based on favorites
-  const filteredFeedback = showFavsOnly ? feedback.filter(f => f.is_favorite) : feedback
-  const filteredArchivedFeedback = showFavsOnly ? archivedFeedback.filter(f => f.is_favorite) : archivedFeedback
+  // Filter feedback based on favorites and search
+  const filteredFeedback = useMemo(() => {
+    let filtered = showFavsOnly ? feedback.filter(f => f.is_favorite) : feedback;
+    filtered = performFuzzySearch(filtered, searchQuery);
+    return filtered;
+  }, [feedback, showFavsOnly, searchQuery, performFuzzySearch]);
+
+  const filteredArchivedFeedback = useMemo(() => {
+    let filtered = showFavsOnly ? archivedFeedback.filter(f => f.is_favorite) : archivedFeedback;
+    filtered = performFuzzySearch(filtered, searchQuery);
+    return filtered;
+  }, [archivedFeedback, showFavsOnly, searchQuery, performFuzzySearch]);
 
   if (loading) {
     return (
@@ -393,12 +496,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 textToCopy={shareUrl}
                 label="copy"
                 toastMessage="link copied!"
-                title="Copy link"
+                title="copy link"
               />
               <button
                 onClick={() => window.open(shareUrl, '_blank')}
                 className="btn-icon h-12 px-3"
-                title="Open link"
+                title="open link"
               >
                 <ExternalLink className="h-4 w-4" />
               </button>
@@ -426,7 +529,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               <button
                 onClick={() => setIsTextareaExpanded(!isTextareaExpanded)}
                 className="absolute bottom-0 left-0 right-0 h-8 flex items-center justify-center bg-gradient-to-t from-white dark:from-gray-800 to-transparent cursor-pointer"
-                title={isTextareaExpanded ? "Collapse" : "Expand"}
+                title={isTextareaExpanded ? "collapse" : "expand"}
               >
                 {isTextareaExpanded ? (
                   <ChevronUp className="h-4 w-4 text-gray-500 dark:text-gray-400" />
@@ -441,7 +544,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   textToCopy={fullMessage}
                   label="copy"
                   toastMessage="message copied!"
-                  title="Copy message"
+                  title="copy message"
                 />
                 {isMessageModified && (
                   <button
@@ -480,9 +583,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         {/* Feedback List */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-baseline justify-between">
             <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
-            <div className="flex items-center space-x-3 mr-6">
+            <div className="flex items-baseline space-x-3 mr-6">
               {feedback.filter(f => !f.is_read).length > 1 && (
                 <button
                   onClick={handleMarkAllAsRead}
@@ -491,10 +594,53 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   read all
                 </button>
               )}
+              {/* Search input */}
+              <div className="relative flex items-baseline">
+                {!isSearchExpanded ? (
+                  <button
+                    onClick={handleSearchExpand}
+                    className="btn-icon flex items-center justify-center"
+                    title="search"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <div 
+                    ref={searchInputRef}
+                    className="relative flex items-baseline transition-all duration-300 ease-out"
+                  >
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onBlur={handleSearchCollapse}
+                      className="
+                        w-48 px-3 py-1 text-sm
+                        bg-transparent
+                        border-none outline-none
+                        placeholder-gray-400 dark:placeholder-gray-500
+                        text-gray-900 dark:text-white
+                        transition-all duration-300
+                      "
+                      placeholder="search"
+                      autoFocus
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={handleSearchClear}
+                        className="absolute right-1 top-0 h-full flex items-center justify-center w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                        title="clear search"
+                      >
+                        <X className="h-3 w-3 text-gray-400 dark:text-gray-500" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
               {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite)) && (
                 <button
                   onClick={() => setShowFavsOnly(!showFavsOnly)}
-                  className={`btn-icon ${
+                  className={`btn-icon flex items-center justify-center ${
                     showFavsOnly 
                       ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
                       : ''
@@ -510,12 +656,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             <div className="card-base p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
               <h3 className="text-lg text-gray-900 dark:text-white mb-2">
-                {showFavsOnly ? 'no favorite thoughts yet' : 'no thoughts yet'}
+                {searchQuery.trim() 
+                  ? 'no matching thoughts found'
+                  : showFavsOnly 
+                    ? 'no favorites yet' 
+                    : 'no thoughts yet'
+                }
               </h3>
               <p className="text-gray-700 dark:text-gray-400">
-                {showFavsOnly 
-                  ? 'favorite some feedback to see it here'
-                  : 'share your blindspot link to start receiving anonymous thoughts'
+                {searchQuery.trim()
+                  ? 'try a different search term or clear your search'
+                  : showFavsOnly 
+                    ? 'click the heart on a thought'
+                    : 'share your blindspot link to start receiving anonymous thoughts'
                 }
               </p>
             </div>
@@ -537,7 +690,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       <button
                         onClick={() => handleArchiveFeedback(item.id)}
                         className="btn-icon"
-                        title="Archive feedback"
+                        title="archive feedback"
                       >
                         <Archive className="h-4 w-4" />
                       </button>
@@ -548,7 +701,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                             ? 'text-red-500 hover:text-red-600' 
                             : ''
                         }`}
-                        title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                        title={item.is_favorite ? "remove from favorites" : "add to favorites"}
                       >
                         <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
                       </button>
@@ -626,21 +779,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                               ? 'text-red-500 hover:text-red-600' 
                               : ''
                           }`}
-                          title={item.is_favorite ? "Remove from favorites" : "Add to favorites"}
+                          title={item.is_favorite ? "remove from favorites" : "add to favorites"}
                         >
                           <Heart className={`h-4 w-4 ${item.is_favorite ? 'fill-current' : ''}`} />
                         </button>
                         <button
                           onClick={() => handleUnarchiveFeedback(item.id)}
                           className="btn-icon"
-                          title="Unarchive feedback"
+                          title="unarchive feedback"
                         >
                           <RotateCcw className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteFeedback(item.id)}
                           className="btn-icon text-red-500 hover:text-red-600"
-                          title="Delete feedback permanently"
+                          title="delete feedback permanently"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
