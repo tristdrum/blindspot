@@ -491,17 +491,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   read all
                 </button>
               )}
-              <button
-                onClick={() => setShowFavsOnly(!showFavsOnly)}
-                className={`btn-icon ${
-                  showFavsOnly 
-                    ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
-                    : ''
-                }`}
-                title="favs only"
-              >
-                <Heart className={`h-4 w-4 ${showFavsOnly ? 'fill-current' : ''}`} />
-              </button>
+              {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite)) && (
+                <button
+                  onClick={() => setShowFavsOnly(!showFavsOnly)}
+                  className={`btn-icon ${
+                    showFavsOnly 
+                      ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
+                      : ''
+                  }`}
+                  title="favs only"
+                >
+                  <Heart className={`h-4 w-4 ${showFavsOnly ? 'fill-current' : ''}`} />
+                </button>
+              )}
             </div>
           </div>
           {filteredFeedback.length === 0 ? (
