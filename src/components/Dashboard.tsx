@@ -543,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                 )}
               </button>
             </div>
-            <div className="flex items-start justify-end space-x-2">
+            <div className="flex items-start justify-end space-x-2 pt-6">
               <button
                 onClick={() => {
                   // Expand the textarea
