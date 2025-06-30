@@ -59,16 +59,25 @@
     }
     
     .button {
-      display: inline-block;
-      background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 12px 32px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 100;
+      display: inline-block !important;
+      background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%) !important;
+      color: #ffffff !important;
+      text-decoration: none !important;
+      padding: 12px 32px !important;
+      border-radius: 8px !important;
+      font-size: 16px !important;
+      font-weight: 100 !important;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+      mso-hide: all;
+    }
+    
+    .button:visited {
+      color: #ffffff !important;
+    }
+    
+    .button:active {
+      color: #ffffff !important;
     }
     
     .button:hover {
@@ -77,15 +86,6 @@
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
     
-    .footer {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid #f3f4f6;
-      font-size: 14px;
-      font-weight: 100;
-      color: #9ca3af;
-      text-align: center;
-    }
     
     @media (max-width: 480px) {
       .container {
@@ -105,15 +105,19 @@
 <body>
   <div class="container">
     <div class="card">
-      <img src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets//blindspot.svg" alt="blindspot" class="logo">
+      <img
+        src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets/blindspot.png"
+        alt="blindspot logo"
+        class="logo"
+        width="40"
+        height="40"
+        style="display:block;"
+      />
       
       <h1 class="title">blindspot</h1>
       
-      <a href="{{ .ConfirmationURL }}" class="button">sign in</a>
+      <a href="{{ .ConfirmationURL }}" class="button" style="color: #ffffff !important; text-decoration: none !important; background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%) !important;">sign in</a>
       
-      <div class="footer">
-        ignore if not you
-      </div>
     </div>
   </div>
 </body>

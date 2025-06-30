@@ -84,15 +84,6 @@
       margin-bottom: 8px;
     }
     
-    .footer {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid #f3f4f6;
-      font-size: 14px;
-      font-weight: 100;
-      color: #9ca3af;
-      text-align: center;
-    }
     
     @media (max-width: 480px) {
       .container {
@@ -118,7 +109,14 @@
 <body>
   <div class="container">
     <div class="card">
-      <img src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets//blindspot.svg" alt="blindspot" class="logo">
+      <img
+        src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets/blindspot.png"
+        alt="blindspot logo"
+        class="logo"
+        width="40"
+        height="40"
+        style="display:block;"
+      />
       
       <h1 class="title">blindspot</h1>
       
@@ -127,9 +125,6 @@
         <div class="code">{{ .Token }}</div>
       </div>
       
-      <div class="footer">
-        ignore if not you
-      </div>
     </div>
   </div>
 </body>
