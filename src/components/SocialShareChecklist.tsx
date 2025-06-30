@@ -18,13 +18,15 @@ import {
   generateShareUrl, 
   getSharedPlatforms, 
   saveSharedPlatform,
-  copyToClipboard
+  copyToClipboard,
+  saveShareToDatabase
 } from '../lib/sharing';
 import toast from 'react-hot-toast';
 
 interface SocialShareChecklistProps {
   shareUrl: string;
   fullMessage: string;
+  userId: string;
 }
 
 const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => React.ReactNode)> = {
@@ -76,7 +78,7 @@ const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => R
   ),
 };
 
-export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage }) => {
+export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId }) => {
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
   const [colleaguesExpanded, setColleaguesExpanded] = useState(false);
@@ -182,8 +184,14 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
 
   const markAsShared = (platform: string) => {
     if (!sharedPlatforms.includes(platform)) {
+      // Save to localStorage for UI
       saveSharedPlatform(platform);
       setSharedPlatforms(prev => [...prev, platform]);
+      
+      // Also save to database for analytics (fire and forget)
+      if (userId) {
+        saveShareToDatabase(userId, platform);
+      }
     }
   };
 

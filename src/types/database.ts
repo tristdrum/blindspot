@@ -36,6 +36,29 @@ export interface Database {
           is_favorite?: boolean
         }
       }
+      user_share_history: {
+        Row: {
+          id: string
+          user_id: string
+          platform: string
+          shared_at: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          platform: string
+          shared_at?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          platform?: string
+          shared_at?: string
+          created_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never

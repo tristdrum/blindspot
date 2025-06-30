@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Package, Undo2, X, Heart, ChevronDown, ChevronUp } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp } from 'lucide-react'
 import { Header } from './Header'
 import { useToast } from '../hooks/useToast'
 import { SHARE_MESSAGE } from '../lib/sharing'
@@ -476,7 +476,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Social Share Checklist */}
-        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} />
+        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} userId={userId} />
 
         {/* Feedback List */}
         <div className="space-y-4">

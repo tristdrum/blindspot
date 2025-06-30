@@ -1,3 +1,5 @@
+import { supabase } from './supabase';
+
 export const SHARE_MESSAGE = `i have blindspots — you may see them
 
                                        i don't
@@ -176,5 +178,25 @@ export const clearSharedPlatforms = (): void => {
     localStorage.removeItem('blindspot-shared-platforms');
   } catch (error) {
     console.error('Failed to clear shared platforms:', error);
+  }
+};
+
+// Database share history functions for analytics
+
+export const saveShareToDatabase = async (userId: string, platform: string) => {
+  try {
+    const { error } = await supabase
+      .from('user_share_history')
+      .insert({
+        user_id: userId,
+        platform: platform.toLowerCase(),
+        shared_at: new Date().toISOString()
+      });
+
+    if (error) {
+      console.error('Failed to save share event to database:', error);
+    }
+  } catch (error) {
+    console.error('Error saving share event:', error);
   }
 };
