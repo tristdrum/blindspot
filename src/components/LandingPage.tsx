@@ -118,14 +118,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
             </h1>
             
             <div className="space-y-4">
-              <button
-                onClick={() => navigate(user ? '/truth' : '/auth')}
+              <a
+                href={user ? '/truth' : '/auth'}
                 onMouseEnter={() => setIsHoveringButton(true)}
                 onMouseLeave={() => setIsHoveringButton(false)}
+                role="button"
                 className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-8 py-4 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
               >
                 find your blindspots
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -139,7 +140,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       </div>
 
       {/* Mobile layout */}
-      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-app-gradient-mobile">
+      <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center px-6 bg-app-gradient">
         <div className="w-full max-w-sm mb-12">
           <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-mobile" />
         </div>
@@ -150,14 +151,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
           </h1>
           
           <div className="space-y-4">
-            <button
-              onClick={() => navigate(user ? '/truth' : '/auth')}
+            <a
+              href={user ? '/truth' : '/auth'}
               onMouseEnter={() => setIsHoveringButton(true)}
               onMouseLeave={() => setIsHoveringButton(false)}
+              role="button"
               className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
             >
               find your blindspots
-            </button>
+            </a>
           </div>
         </div>
       </div>

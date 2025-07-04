@@ -136,10 +136,6 @@
   .bg-app-gradient-alt {
     @apply bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-950;
   }
-  
-  .bg-app-gradient-mobile {
-    @apply bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-black;
-  }
 }
 
 @layer base {
