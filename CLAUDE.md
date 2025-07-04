@@ -76,7 +76,11 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 
 ### Git Commit Guidelines
 
-**Never co-author yourself**: Do not add Co-Authored-By lines for Claude in commit messages
+**Clean commit messages**: Never include "Generated with Claude Code" or similar AI attribution messages
+**No co-authoring**: Do not add Co-Authored-By lines for Claude in commit messages
+**Professional format**: Use conventional commit format (feat:, fix:, docs:, style:, refactor:, etc.)
+**Technical focus**: Describe what was changed and why, not how it was generated
+**Concise descriptions**: Keep commit messages focused on the actual code changes and their purpose
 
 ### Development Notes
 
