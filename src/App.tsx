@@ -7,6 +7,7 @@ import { AuthForm } from './components/AuthForm'
 import { Dashboard } from './components/Dashboard'
 import { FeedbackForm } from './components/FeedbackForm'
 import { LandingPage } from './components/LandingPage'
+import { Settings } from './components/Settings'
 import { ThemeProvider } from './components/theme-provider'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { SoliDeoGloria } from './components/SoliDeoGloria'
@@ -74,6 +75,16 @@ function AppContent() {
                   <AuthForm onSuccess={() => {}} />
                 )
               }
+            />
+            <Route 
+              path="/settings" 
+              element={
+                user ? (
+                  <Settings />
+                ) : (
+                  <Navigate to="/auth" replace />
+                )
+              } 
             />
             <Route 
               path="/love/:userId" 

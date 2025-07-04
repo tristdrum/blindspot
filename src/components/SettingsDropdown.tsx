@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { User } from '@supabase/supabase-js';
-import { Settings, LogOut, Mail, MailCheck, Trash2 } from 'lucide-react';
+import { Settings, LogOut, Mail, MailCheck, Trash2, Bell } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 interface SettingsDropdownProps {
@@ -47,7 +47,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
       // Try to sign out normally, but handle the expected failure
       try {
         await signOut();
-      } catch (signOutError) {
+      } catch {
         // SignOut will fail because user no longer exists
         // Force clear the session manually
         console.log('Normal signOut failed after account deletion, clearing session manually');
@@ -115,6 +115,14 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
               )}
             </button>
           )}
+          
+          <Link
+            to="/settings"
+            className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-gray-900 dark:text-gray-100 block"
+          >
+            <Bell className="w-4 h-4" />
+            <span>notification settings</span>
+          </Link>
           
           <button
             onClick={() => setShowDeleteModal(true)}

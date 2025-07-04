@@ -1,34 +1,34 @@
-# Blindspot
+# blindspot
 
-> *"Faithful are the wounds of a friend." — Proverbs 27:6*
+> _"Faithful are the wounds of a friend." — Proverbs 27:6_
 
-Blindspot is a free, mobile-friendly web app for sharing **anonymous, thoughtful observations ("thoughts")** that help people spot blind spots and grow.  
+blindspot is a free, mobile-friendly web app for sharing **anonymous, thoughtful observations ("thoughts")** that help people spot blind spots and grow.  
 Built with **Supabase (PostgreSQL + Auth)**, Vite + React + TypeScript, Tailwind CSS, and a lightweight AI review powered by Together AI / OpenRouter.
 
 ---
 
 ## ✨ Core Idea
 
-1. **One personal link** per user.  
-2. Anyone can share a **thought** (anonymous, 15 s).  
-3. An **Instant Review** step uses a free LLM to keep thoughts constructive & block hate-speech.  
-4. Optional delivery delay (immediate / 1 week / 1 month).  
-5. Recipient sees thoughts once at least *N* unique senders have shared (safety).  
-6. Dark-mode by default (system theme, manual toggle).  
-7. Everything is—and always will be—**free**. *Soli Deo Gloria.*
+1. **One personal link** per user.
+2. Anyone can share a **thought** (anonymous, 15 s).
+3. An **Instant Review** step uses a free LLM to keep thoughts constructive & block hate-speech.
+4. Optional delivery delay (immediate / 1 week / 1 month).
+5. Recipient sees thoughts once at least _N_ unique senders have shared (safety).
+6. Dark-mode by default (system theme, manual toggle).
+7. Everything is—and always will be—**free**. _Soli Deo Gloria._
 
 ---
 
 ## ✅ Implemented So Far
 
-| Area | Status | Notes |
-|------|--------|-------|
-| Auth (email / password) | ✔ | Supabase Auth |
-| Dashboard | ✔ | Stats, copy-link, dark-mode |
-| Public thought form | ✔ | Instant Review, delay, AI approval |
-| RLS-secured `feedback` table | ✔ | UUID PKs, policies set |
-| Responsive UI | ✔ | Tailwind, theme provider |
-| Dark / light / system | ✔ | Toggle component |
+| Area                         | Status | Notes                              |
+| ---------------------------- | ------ | ---------------------------------- |
+| Auth (email / password)      | ✔      | Supabase Auth                      |
+| Dashboard                    | ✔      | Stats, copy-link, dark-mode        |
+| Public thought form          | ✔      | Instant Review, delay, AI approval |
+| RLS-secured `feedback` table | ✔      | UUID PKs, policies set             |
+| Responsive UI                | ✔      | Tailwind, theme provider           |
+| Dark / light / system        | ✔      | Toggle component                   |
 
 ---
 

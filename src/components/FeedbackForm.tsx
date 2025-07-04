@@ -186,7 +186,7 @@ export const FeedbackForm: React.FC = () => {
       if (aiReview.approved) {
         const { error } = await submitFeedback(userId, {
           ...form,
-          content: aiSuggestedContent || form.content,
+          content: form.content,
           useAI: false // AI processing already done
         })
         if (error) throw error
