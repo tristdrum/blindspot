@@ -273,6 +273,22 @@
     color: transparent;
   }
 
+  /* Safari-specific fixes for SVG foreignObject positioning issues */
+  @supports (-webkit-appearance: none) and (not (appearance: none)) {
+    .safari-foreignobject-fix {
+      position: relative;
+      transform: translate(-6px, -2px);
+    }
+  }
+
+  /* Additional Safari-specific fix using media query fallback */
+  @media screen and (-webkit-min-device-pixel-ratio: 0) {
+    _::-webkit-full-page-media, _:future, :root .safari-foreignobject-fix {
+      position: relative;
+      transform: translate(-6px, -2px);
+    }
+  }
+
 }
 
 /* Onest font weight utilities */

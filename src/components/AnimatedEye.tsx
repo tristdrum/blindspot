@@ -96,10 +96,13 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
             <Heart className="w-6 h-6 fill-gray-900 dark:fill-gray-950 text-gray-900 dark:text-gray-950" />
           </foreignObject>
           
-          {/* Light reflection - Heart icon */}
-          <foreignObject x="103" y="42" width="8" height="8">
-            <Heart className="w-2 h-2 fill-white text-white opacity-70" />
-          </foreignObject>
+          {/* Light reflection - Native SVG heart path */}
+          <path
+            d="M109 45c0-1.2-1-2.2-2.2-2.2-0.6 0-1.1 0.2-1.5 0.6-0.4-0.4-0.9-0.6-1.5-0.6-1.2 0-2.2 1-2.2 2.2 0 1.2 2.2 3.6 3.7 3.6s3.7-2.4 3.7-3.6z"
+            fill="white"
+            opacity="0.8"
+            className="transition-all duration-200"
+          />
         </g>
       </svg>
     </div>
