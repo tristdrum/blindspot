@@ -1,9 +1,5 @@
 import { UserWithFeedback } from "./types.ts";
 
-interface FeedbackDigestEmailProps {
-  user: UserWithFeedback;
-}
-
 const generateFeedbackHtml = (user: UserWithFeedback): string => {
   const feedbackCount = user.feedbacks.length;
   const greeting = user.nickname ? `hi ${user.nickname},` : "hi,";

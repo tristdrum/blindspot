@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { AnimatedEye } from './AnimatedEye'
 import { Header } from './Header'
 import { addNewPlaceholder } from '../lib/fun-placeholders'
@@ -11,7 +10,6 @@ interface LandingPageProps {
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
-  const navigate = useNavigate()
   const isTouchDevice = useTouchDevice()
   const [isLookingLeft, setIsLookingLeft] = useState(false)
   const [showText, setShowText] = useState(false)
@@ -115,7 +113,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
             <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
               showText || hasFoundCTA ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
             }`}>
-            <h1 className="text-4xl md:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
+            <h1 className="text-3xl md:text-4xl lg:text-4xl xl:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.
             </h1>
             
