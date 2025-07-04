@@ -17,6 +17,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
   const [isHoveringButton, setIsHoveringButton] = useState(false)
   const [hasFoundCTA, setHasFoundCTA] = useState(false)
+  const [showMobileText, setShowMobileText] = useState(false)
+  const [showMobileGlow, setShowMobileGlow] = useState(false)
 
   const rafId = useRef<number>()
   
@@ -63,11 +65,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
     generateNewPlaceholder()
   }, [])
 
-  // Show text immediately for touch devices
+  // Show text with delay for touch devices
   useEffect(() => {
     if (isTouchDevice) {
+      // Desktop behavior still uses showText and hasFoundCTA
       setShowText(true)
       setHasFoundCTA(true)
+      
+      // Mobile-specific delayed animations
+      const textTimer = setTimeout(() => {
+        setShowMobileText(true)
+      }, 1700) 
+      
+      const glowTimer = setTimeout(() => {
+        setShowMobileGlow(true)
+      }, 4700)
+      
+      return () => {
+        clearTimeout(textTimer)
+        clearTimeout(glowTimer)
+      }
     }
   }, [isTouchDevice])
 
@@ -146,7 +163,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
           <AnimatedEye isLookingLeft={false} isTouchDevice={isTouchDevice} className="w-full h-auto" gradientId="irisGradient-mobile" />
         </div>
         
-        <div className="text-center space-y-6">
+        <div className={`text-center space-y-16 transition-all duration-700 ${
+          showMobileText ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+        }`}>
           <h1 className="text-3xl leading-normal pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
             you cannot fix what you cannot see.
           </h1>
@@ -157,7 +176,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
               onMouseEnter={() => setIsHoveringButton(true)}
               onMouseLeave={() => setIsHoveringButton(false)}
               role="button"
-              className="block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]"
+              className={`block w-full btn-primary dark:bg-gradient-to-r dark:from-gold dark:to-gold-dark dark:text-gray-900 px-6 py-3 relative transform hover:scale-105 transition-all duration-300 hover:[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] hover:[filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:hover:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:hover:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))] ${
+                showMobileGlow ? '[box-shadow:0_0_20px_rgba(37,99,235,0.3),0_0_40px_rgba(147,51,234,0.1)] [filter:drop-shadow(0_0_15px_rgba(99,102,241,0.4))] dark:[box-shadow:0_0_20px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.1)] dark:[filter:drop-shadow(0_0_15px_rgba(245,158,11,0.4))]' : ''
+              }`}
             >
               find your blindspots
             </a>
