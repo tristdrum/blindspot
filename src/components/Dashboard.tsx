@@ -587,7 +587,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Social Share Checklist */}
-        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} userId={userId} />
+        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} userId={userId} hasFeedback={feedback.length > 0} />
 
         {/* Feedback List */}
         <div className="space-y-4">
