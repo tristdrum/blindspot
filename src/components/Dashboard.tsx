@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X, Users } from 'lucide-react'
 import { Header } from './Header'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../contexts/AuthContext'
 import { SHARE_MESSAGE } from '../lib/sharing'
+import { getUserNickname } from '../lib/auth'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
 import { DeleteConfirmationModal } from './DeleteConfirmationModal'
@@ -30,6 +31,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [feedbackToDelete, setFeedbackToDelete] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
+  const [nickname, setNickname] = useState('someone')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   
@@ -262,6 +264,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }, [getTextareaDimensions]);
 
 
+  // Fetch nickname on component mount
+  useEffect(() => {
+    const fetchNickname = async () => {
+      try {
+        const fetchedNickname = await getUserNickname(userId)
+        if (fetchedNickname) {
+          setNickname(fetchedNickname)
+        }
+      } catch (error) {
+        console.error('Error fetching nickname:', error)
+      }
+    }
+    
+    fetchNickname()
+  }, [userId])
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -477,7 +495,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center">
-          <p className="text-gray-700 dark:text-gray-400">share your link to know  what others think</p>
+          <h1 className="text-2xl text-gray-900 dark:text-white">
+            <span className="text-blue-600 dark:text-blue-400">{nickname}{nickname.endsWith('s') ? "'" : "'s"}</span> dashboard
+          </h1>
+          <p className="text-gray-700 dark:text-gray-400 mt-2">share your link to know what others think</p>
         </div>
 
         {/* Share URL */}
@@ -512,75 +533,80 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             </div>
           </div>
           {/* Message editor */}
-          <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0 mt-4">
-            <div className="relative flex-1">
-              <p className="text-sm text-gray-700 dark:text-gray-400 text-center mt-0 mb-1">don't know what to say? we do.</p>
-              <textarea
-                ref={textareaRef}
-                value={fullMessage}
-                onChange={(e) => {
-                  setFullMessage(e.target.value);
-                  if (e.target.value !== originalMessage) {
-                    setIsMessageModified(true);
-                  } else {
-                    setIsMessageModified(false);
-                  }
-                  requestAnimationFrame(resizeTextarea);
-                }}
-                className="textarea-base w-full px-4 py-3 text-sm overflow-hidden transition-all duration-300"
-                placeholder="Edit your share message..."
-              />
-              {/* Expand/Collapse Button */}
-              <button
-                onClick={() => setIsTextareaExpanded(!isTextareaExpanded)}
-                className="absolute bottom-0 left-0 right-0 h-8 flex items-center justify-center bg-gradient-to-t from-white dark:from-gray-800 to-transparent cursor-pointer"
-                title={isTextareaExpanded ? "collapse" : "expand"}
-              >
-                {isTextareaExpanded ? (
-                  <ChevronUp className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                )}
-              </button>
+          <div className="mt-4">
+            <div className="flex items-center space-x-3 mb-4">
+              <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-lg text-gray-900 dark:text-white">invite suggestion</h2>
             </div>
-            <div className="flex items-start justify-end space-x-2 sm:pt-6">
-              <button
-                onClick={() => {
-                  // Expand the textarea
-                  setIsTextareaExpanded(true);
-                  
-                  const isCapitalized = isTextCapitalized(fullMessage);
-                  if (isCapitalized) {
-                    const uncapitalizedMessage = uncapitalizeText(fullMessage);
-                    setFullMessage(uncapitalizedMessage);
-                    toast.success('no caps', { duration: 1500 });
-                  } else {
-                    const capitalizedMessage = capitalizeText(fullMessage);
-                    setFullMessage(capitalizedMessage);
-                    toast.success('Grown Ups', { duration: 1500 });
-                  }
-                  refocusTextarea();
-                }}
-                className="btn-icon h-12 px-3 text-sm font-mono order-1 sm:order-2"
-                title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
-              >
-                aA
-              </button>
-              <div className="flex flex-col space-y-2 items-center order-2 sm:order-1">
-                <CopyButton
-                  textToCopy={fullMessage}
-                  label="copy"
-                  toastMessage="message copied!"
-                  title="copy message"
+            <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0">
+              <div className="relative flex-1">
+                <textarea
+                  ref={textareaRef}
+                  value={fullMessage}
+                  onChange={(e) => {
+                    setFullMessage(e.target.value);
+                    if (e.target.value !== originalMessage) {
+                      setIsMessageModified(true);
+                    } else {
+                      setIsMessageModified(false);
+                    }
+                    requestAnimationFrame(resizeTextarea);
+                  }}
+                  className="textarea-base w-full px-4 py-3 text-sm overflow-hidden transition-all duration-300"
+                  placeholder="Edit your share message..."
                 />
-                {isMessageModified && (
-                  <button
-                    onClick={resetMessage}
-                    className="btn-ghost text-xs"
-                  >
-                    reset
-                  </button>
-                )}
+                {/* Expand/Collapse Button */}
+                <button
+                  onClick={() => setIsTextareaExpanded(!isTextareaExpanded)}
+                  className="absolute bottom-0 left-0 right-0 h-8 flex items-center justify-center bg-gradient-to-t from-white dark:from-gray-800 to-transparent cursor-pointer"
+                  title={isTextareaExpanded ? "collapse" : "expand"}
+                >
+                  {isTextareaExpanded ? (
+                    <ChevronUp className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  )}
+                </button>
+              </div>
+              <div className="flex items-start justify-end space-x-2">
+                <button
+                  onClick={() => {
+                    // Expand the textarea
+                    setIsTextareaExpanded(true);
+                    
+                    const isCapitalized = isTextCapitalized(fullMessage);
+                    if (isCapitalized) {
+                      const uncapitalizedMessage = uncapitalizeText(fullMessage);
+                      setFullMessage(uncapitalizedMessage);
+                      toast.success('no caps', { duration: 1500 });
+                    } else {
+                      const capitalizedMessage = capitalizeText(fullMessage);
+                      setFullMessage(capitalizedMessage);
+                      toast.success('Grown Ups', { duration: 1500 });
+                    }
+                    refocusTextarea();
+                  }}
+                  className="btn-icon h-12 px-3 text-sm font-mono order-1 sm:order-2"
+                  title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
+                >
+                  aA
+                </button>
+                <div className="flex flex-col space-y-2 items-center order-2 sm:order-1">
+                  <CopyButton
+                    textToCopy={fullMessage}
+                    label="copy"
+                    toastMessage="message copied!"
+                    title="copy message"
+                  />
+                  {isMessageModified && (
+                    <button
+                      onClick={resetMessage}
+                      className="btn-ghost text-xs"
+                    >
+                      reset
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
