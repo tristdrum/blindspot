@@ -18,7 +18,7 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
       {/* Logo and name - top left */}
       <Link 
         to="/"
-        className="absolute top-6 left-6 z-50 flex items-center space-x-2 hover:opacity-80 transition-opacity text-gray-900 dark:text-gray-200"
+        className="absolute top-6 left-6 z-50 flex items-center space-x-2 text-gray-900 dark:text-gray-200 link-interactive link-interactive-opacity"
       >
         <Logo className="h-6 w-6" />
         <h1 className="text-lg">blindspot</h1>
@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
         {user && !showSignOut && (
           <Link
             to="/truth"
-            className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
+            className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 link-interactive link-interactive-primary"
           >
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden sm:inline">dashboard</span>

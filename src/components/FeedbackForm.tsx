@@ -297,7 +297,7 @@ export const FeedbackForm: React.FC = () => {
                         setUsedAiRewrite(false)
                         setAiSuggestedContent('')
                       }}
-                      className="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:underline"
+                      className="text-xs text-gray-600 dark:text-gray-400 text-link-subtle"
                     >
                       undo
                     </button>
@@ -416,11 +416,7 @@ export const FeedbackForm: React.FC = () => {
                               // Keep approved status but hide suggestion box by clearing suggestedContent
                               setAiReview({ ...aiReview, approved: true, suggestedContent: '' })
                             }}
-                            className={`text-xs hover:underline ${
-                              aiReview.category === 'elaborate'
-                                ? 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
-                                : 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
-                            }`}
+                            className="text-xs text-blue-600 dark:text-blue-400 text-link-blue"
                           >
                             use rewrite
                           </button>
@@ -447,7 +443,7 @@ export const FeedbackForm: React.FC = () => {
                       className={`relative flex flex-col p-4 border rounded-lg cursor-pointer transition-all ${
                         form.delay === option.value
                           ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-500'
-                          : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
+                          : 'border-gray-200 dark:border-gray-600 border-interactive'
                       }`}
                       title={
                         option.value === 'immediate' 
@@ -481,7 +477,7 @@ export const FeedbackForm: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2"
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed btn-gradient-hover flex items-center justify-center space-x-2"
                   title={`${shortcutKey}+enter to submit`}
                 >
                   {loading ? (

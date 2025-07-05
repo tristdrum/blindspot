@@ -162,7 +162,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   };
 
   const trigger = (
-    <button className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors">
+    <button className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 link-interactive link-interactive-secondary">
       <Settings className="w-5 h-5" />
       <span className="hidden sm:inline">settings</span>
     </button>
@@ -182,7 +182,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
           {!isEmailVerified && (
             <button
               onClick={handleResendVerification}
-              className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-gray-900 dark:text-gray-100"
+              className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-gray-900 dark:text-gray-100"
             >
               {verificationSent ? (
                 <>
@@ -249,7 +249,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
           <div className="pt-2">
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-red-600 dark:text-red-400"
+            className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-red-600 dark:text-red-400"
           >
             <Trash2 className="w-4 h-4" />
             <span>delete account</span>
@@ -257,7 +257,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
           
           <button
             onClick={handleSignOut}
-            className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-gray-900 dark:text-gray-100"
+            className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-gray-900 dark:text-gray-100"
           >
             <LogOut className="w-4 h-4" />
             <span>sign out</span>

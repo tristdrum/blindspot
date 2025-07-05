@@ -638,7 +638,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                     {searchQuery && (
                       <button
                         onClick={handleSearchClear}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full icon-button-subtle"
                         title="clear search"
                       >
                         <X className="h-3 w-3 text-gray-400 dark:text-gray-500" />
@@ -652,7 +652,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                   onClick={() => setShowFavsOnly(!showFavsOnly)}
                   className={`btn-icon flex items-center justify-center ${
                     showFavsOnly 
-                      ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20' 
+                      ? 'text-red-500 bg-red-50 dark:bg-red-900/20 text-link-red' 
                       : ''
                   }`}
                   title="faves only"
@@ -712,7 +712,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         onClick={() => handleToggleFavorite(item.id)}
                         className={`btn-icon ${
                           item.is_favorite 
-                            ? 'text-red-500 hover:text-red-600' 
+                            ? 'text-red-500 text-link-red' 
                             : ''
                         }`}
                         title={item.is_favorite ? "remove from faves" : "add to faves"}
@@ -790,7 +790,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                           onClick={() => handleToggleFavorite(item.id)}
                           className={`btn-icon ${
                             item.is_favorite 
-                              ? 'text-red-500 hover:text-red-600' 
+                              ? 'text-red-500 text-link-red' 
                               : ''
                           }`}
                           title={item.is_favorite ? "remove from faves" : "add to faves"}
@@ -806,7 +806,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                         </button>
                         <button
                           onClick={() => handleDeleteFeedback(item.id)}
-                          className="btn-icon text-red-500 hover:text-red-600"
+                          className="btn-icon text-red-500 text-link-red"
                           title="delete"
                         >
                           <Trash2 className="h-4 w-4" />

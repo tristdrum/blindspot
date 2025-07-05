@@ -6,43 +6,72 @@
   /* Button Component Variants */
   .btn-primary {
     @apply px-6 py-3 bg-gradient-to-r from-primary-600 to-accent-600 text-white rounded-lg 
-           transition-all duration-200 hover:from-primary-700 hover:to-accent-700 
-           hover:shadow-button-hover focus:outline-none focus:ring-2 focus:ring-primary-500 
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 
            focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  @media (hover: hover) {
+    .btn-primary {
+      @apply hover:from-primary-700 hover:to-accent-700 hover:shadow-button-hover;
+    }
   }
   
   .btn-secondary {
     @apply px-6 py-3 bg-primary-600 text-white rounded-lg 
-           transition-all duration-200 hover:bg-primary-700 
-           hover:shadow-button-hover focus:outline-none focus:ring-2 focus:ring-primary-500 
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 
            focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  @media (hover: hover) {
+    .btn-secondary {
+      @apply hover:bg-primary-700 hover:shadow-button-hover;
+    }
   }
   
   .btn-gold {
     @apply px-8 py-4 bg-gradient-to-r from-gold to-gold-dark text-gray-900 rounded-lg 
-           transition-all duration-200 hover:shadow-gold-glow hover:scale-105 
-           focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2;
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2;
+  }
+  
+  @media (hover: hover) {
+    .btn-gold {
+      @apply hover:shadow-gold-glow hover:scale-105;
+    }
   }
   
   .btn-ghost {
     @apply px-6 py-3 text-primary-600 dark:text-primary-400 rounded-lg 
-           transition-all duration-200 hover:text-primary-700 dark:hover:text-primary-300 
-           hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500 
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 
            focus:ring-offset-2;
+  }
+  
+  @media (hover: hover) {
+    .btn-ghost {
+      @apply hover:text-primary-700 dark:hover:text-primary-300 hover:underline;
+    }
   }
   
   .btn-danger {
     @apply px-6 py-3 bg-red-600 text-white rounded-lg 
-           transition-all duration-200 hover:bg-red-500 
-           hover:shadow-button-hover focus:outline-none focus:ring-2 focus:ring-red-500 
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 
            focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  @media (hover: hover) {
+    .btn-danger {
+      @apply hover:bg-red-500 hover:shadow-button-hover;
+    }
   }
   
   .btn-icon {
     @apply p-2 text-gray-600 dark:text-gray-400 rounded-lg 
-           transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-700 
-           hover:text-gray-700 dark:hover:text-gray-300 
-           focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+  
+  @media (hover: hover) {
+    .btn-icon {
+      @apply hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-300;
+    }
   }
   
   /* Card Component Variants */
@@ -53,7 +82,13 @@
   }
   
   .card-hover {
-    @apply card-base hover:shadow-card-hover hover:-translate-y-0.5;
+    @apply card-base;
+  }
+  
+  @media (hover: hover) {
+    .card-hover {
+      @apply hover:shadow-card-hover hover:-translate-y-0.5;
+    }
   }
   
   .card-interactive {
@@ -106,6 +141,98 @@
   
   .text-muted {
     @apply text-sm text-gray-500 dark:text-gray-500;
+  }
+
+  /* Touch-friendly interactive elements */
+  .link-interactive {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .link-interactive-primary {
+      @apply hover:text-gray-800 dark:hover:text-gray-200;
+    }
+    
+    .link-interactive-secondary {
+      @apply hover:text-gray-900 dark:hover:text-gray-100;
+    }
+    
+    .link-interactive-opacity {
+      @apply hover:opacity-80;
+    }
+  }
+  
+  /* Touch-friendly dropdown items */
+  .dropdown-item {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .dropdown-item {
+      @apply hover:bg-gray-50 dark:hover:bg-gray-700;
+    }
+  }
+  
+  /* Touch-friendly text link variants */
+  .text-link-subtle {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .text-link-subtle {
+      @apply hover:text-gray-800 dark:hover:text-gray-300 hover:underline;
+    }
+  }
+  
+  .text-link-blue {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .text-link-blue {
+      @apply hover:text-blue-700 dark:hover:text-blue-300 hover:underline;
+    }
+  }
+  
+  .text-link-red {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .text-link-red {
+      @apply hover:text-red-600;
+    }
+  }
+  
+  /* Touch-friendly button variants */
+  .btn-gradient-hover {
+    @apply transition-all;
+  }
+  
+  @media (hover: hover) {
+    .btn-gradient-hover {
+      @apply hover:from-blue-700 hover:to-purple-700;
+    }
+  }
+  
+  .border-interactive {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .border-interactive {
+      @apply hover:border-gray-300 dark:hover:border-gray-500;
+    }
+  }
+  
+  .icon-button-subtle {
+    @apply transition-colors;
+  }
+  
+  @media (hover: hover) {
+    .icon-button-subtle {
+      @apply hover:bg-gray-200 dark:hover:bg-gray-600;
+    }
   }
   
   /* Loading Message Animations */
