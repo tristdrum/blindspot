@@ -11,6 +11,7 @@ import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
 import { DeleteConfirmationModal } from './DeleteConfirmationModal'
 import { HelpTooltip } from './HelpTooltip'
+import { useNotificationPreferences } from '../contexts/NotificationPreferencesContext'
 
 interface DashboardProps {
   userId: string
@@ -19,6 +20,7 @@ interface DashboardProps {
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const { user } = useAuth()
   const toast = useToast()
+  const { emailNotificationsEnabled } = useNotificationPreferences()
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
   const [showArchived, setShowArchived] = useState(false)
@@ -507,7 +509,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h2 className="text-lg text-gray-900 dark:text-white">your unique link</h2>
             <HelpTooltip 
-              content="this link lets people send you anonymous feedback, appearing on your dashboard and emailed to you"
+              content={`this link lets people send you anonymous feedback, appearing on your dashboard${emailNotificationsEnabled ? ' and emailed to you' : ''}`}
               side="right"
             />
           </div>

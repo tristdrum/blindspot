@@ -10,6 +10,7 @@ import { LandingPage } from './components/LandingPage'
 import { PasswordResetForm } from './components/PasswordResetForm'
 import { ThemeProvider } from './components/theme-provider'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { NotificationPreferencesProvider } from './contexts/NotificationPreferencesContext'
 import { SoliDeoGloria } from './components/SoliDeoGloria'
 
 function AppContent() {
@@ -60,7 +61,9 @@ function AppContent() {
               path="/truth" 
               element={
                 user ? (
-                  <Dashboard userId={user.id} />
+                  <NotificationPreferencesProvider userId={user.id}>
+                    <Dashboard userId={user.id} />
+                  </NotificationPreferencesProvider>
                 ) : (
                   <Navigate to="/auth" replace />
                 )

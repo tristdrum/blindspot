@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { User } from '@supabase/supabase-js';
 import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff, Key } from 'lucide-react';
 import Dropdown from './Dropdown';
@@ -6,10 +6,7 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { 
-  getUserPreferences, 
-  updateUserPreferences
-} from '../lib/email-notifications';
+import { useNotificationPreferences } from '../contexts/NotificationPreferencesContext';
 
 interface SettingsDropdownProps {
   user: User | null;
@@ -18,30 +15,14 @@ interface SettingsDropdownProps {
 export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [notificationTime, setNotificationTime] = useState('07:00');
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
+  const { 
+    emailNotificationsEnabled: notificationsEnabled, 
+    notificationTime, 
+    updatePreferences 
+  } = useNotificationPreferences();
 
-  const loadPreferences = useCallback(async () => {
-    if (!user) return;
-
-    try {
-      const prefs = await getUserPreferences(user.id);
-      if (prefs) {
-        setNotificationsEnabled(prefs.email_notifications_enabled);
-        setNotificationTime(prefs.notification_time.substring(0, 5)); // Remove seconds
-      }
-    } catch (error) {
-      console.error('Error loading preferences:', error);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (user) {
-      loadPreferences();
-    }
-  }, [user, loadPreferences]);
 
   const handleToggleNotifications = async () => {
     if (!user) return;
@@ -49,10 +30,9 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
     setSaving(true);
     try {
       const newEnabled = !notificationsEnabled;
-      await updateUserPreferences(user.id, {
+      await updatePreferences({
         email_notifications_enabled: newEnabled,
       });
-      setNotificationsEnabled(newEnabled);
       toast.success(
         newEnabled 
           ? 'notifications enabled' 
@@ -72,10 +52,9 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
     setSaving(true);
     try {
       const time24h = `${newTime}:00`; // Add seconds
-      await updateUserPreferences(user.id, {
+      await updatePreferences({
         notification_time: time24h,
       });
-      setNotificationTime(newTime);
       toast.success('time updated');
     } catch (error) {
       console.error('Error updating notification time:', error);
