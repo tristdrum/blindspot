@@ -284,9 +284,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    onClick={isShared ? undefined : () => handleShare(platform.name)}
-                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
-                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
+                    onClick={() => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg cursor-pointer ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={`click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
                       {isShared && (
@@ -373,9 +373,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    onClick={isShared ? undefined : () => handleShare(platform.name)}
-                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
-                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
+                    onClick={() => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg cursor-pointer ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={`click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
                       {isShared && (
@@ -462,9 +462,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    onClick={isShared ? undefined : () => handleShare(platform.name)}
-                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
-                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
+                    onClick={() => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg cursor-pointer ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={`click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
                       {isShared && (
