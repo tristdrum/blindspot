@@ -229,7 +229,8 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
             </div>
             
             {notificationsEnabled && (
-              <div className="mt-3 flex justify-end">
+              <div className="mt-3 flex justify-end items-center">
+                <span className="text-xs text-gray-600 dark:text-gray-400">thoughts mailed at </span>
                 <select
                   value={notificationTime}
                   onChange={(e) => handleTimeChange(e.target.value)}
@@ -246,6 +247,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
             )}
           </div>
           
+          <div className="pt-2">
           <button
             onClick={() => setShowDeleteModal(true)}
             className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-red-600 dark:text-red-400"
@@ -261,6 +263,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
             <LogOut className="w-4 h-4" />
             <span>sign out</span>
           </button>
+          </div>
         </div>
       </Dropdown>
 
