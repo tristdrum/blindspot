@@ -192,7 +192,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
     <>
       <Dropdown trigger={trigger}>
         <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-          <p className="text-caption text-gray-500 dark:text-gray-400">signed in as</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">signed in as</p>
           <p className="text-sm text-gray-900 dark:text-gray-100 truncate">{user?.email || 'No email available'}</p>
         </div>
         
