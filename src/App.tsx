@@ -68,7 +68,7 @@ function AppContent() {
             <Route 
               path="/auth" 
               element={
-                user ? (
+                user && !window.location.search.includes('type=recovery') ? (
                   <Navigate to="/truth" replace />
                 ) : (
                   <AuthForm onSuccess={() => {}} />

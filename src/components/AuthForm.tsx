@@ -215,11 +215,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   // Check for password reset URL on mount
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search)
-    const accessToken = urlParams.get('access_token')
-    const refreshToken = urlParams.get('refresh_token')
     const type = urlParams.get('type')
     
-    if (type === 'recovery' && accessToken && refreshToken) {
+    // Check for password recovery flow
+    if (type === 'recovery') {
       setIsPasswordReset(true)
       // Clean up URL parameters
       window.history.replaceState({}, document.title, window.location.pathname)
