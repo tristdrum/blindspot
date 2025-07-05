@@ -459,9 +459,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   <h2 className="text-xl text-gray-900 dark:text-white mb-2">
                     check your email
                   </h2>
-                  <p className="text-gray-900 dark:text-white">
-                    {resetEmail}
-                  </p>
                 </div>
               </div>
               
@@ -489,6 +486,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </button>
                 )}
               </div>
+              
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-6">
+                {resetEmail}
+              </p>
             </div>
           ) : magicLinkSent ? (
             // Magic Link Sent Page
@@ -501,9 +502,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   <h2 className="text-xl text-gray-900 dark:text-white mb-2">
                     check your email
                   </h2>
-                  <p className="text-gray-900 dark:text-white">
-                    {sentEmail}
-                  </p>
                 </div>
               </div>
               
@@ -534,6 +532,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   </button>
                 )}
               </div>
+              
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-6">
+                {sentEmail}
+              </p>
             </div>
           ) : (
             // Regular Form
