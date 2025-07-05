@@ -82,19 +82,8 @@ export const resendVerificationEmail = async () => {
 
 
 export const sendPasswordResetEmail = async (email: string) => {
-  const currentOrigin = window.location.origin
-  console.log('Password reset origin:', currentOrigin)
-  
-  // Force local development URL for testing
-  const redirectUrl = currentOrigin.includes('localhost') || currentOrigin.includes('192.168') 
-    ? 'http://192.168.68.147:5173/auth'
-    : `${currentOrigin}/auth`
-  
-  console.log('Using redirect URL:', redirectUrl)
-  
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: redirectUrl,
-    emailRedirectTo: redirectUrl  // Try both parameter names
+    redirectTo: `${window.location.origin}/reset-password`
   })
   return { data, error }
 }

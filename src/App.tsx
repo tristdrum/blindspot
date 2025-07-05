@@ -7,6 +7,7 @@ import { AuthForm } from './components/AuthForm'
 import { Dashboard } from './components/Dashboard'
 import { FeedbackForm } from './components/FeedbackForm'
 import { LandingPage } from './components/LandingPage'
+import { PasswordResetForm } from './components/PasswordResetForm'
 import { ThemeProvider } from './components/theme-provider'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { SoliDeoGloria } from './components/SoliDeoGloria'
@@ -68,12 +69,16 @@ function AppContent() {
             <Route 
               path="/auth" 
               element={
-                user && !window.location.search.includes('type=recovery') ? (
+                user ? (
                   <Navigate to="/truth" replace />
                 ) : (
                   <AuthForm onSuccess={() => {}} />
                 )
               }
+            />
+            <Route 
+              path="/reset-password" 
+              element={<PasswordResetForm />}
             />
             <Route 
               path="/love/:userId" 
