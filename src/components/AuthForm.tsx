@@ -4,6 +4,7 @@ import { signIn, signUp, signUpWithMagicLink, checkEmailExists, sendPasswordRese
 import { Header } from './Header'
 import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS, addNewPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
+import { EmailWaitingPage } from './EmailWaitingPage'
 
 interface AuthFormProps {
   onSuccess: () => void
@@ -36,6 +37,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const [magicLinkSent, setMagicLinkSent] = useState(false)
   const [sentEmail, setSentEmail] = useState('')
   
+  // Password reset sent state
+  const [passwordResetSent, setPasswordResetSent] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
   
   // Nickname caps message state
   const [showCapsMessage, setShowCapsMessage] = useState(false)
@@ -258,6 +262,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       const { error } = await sendPasswordResetEmail(email)
       if (error) throw error
       
+      // Show the waiting page
+      setResetEmail(email)
+      setPasswordResetSent(true)
       toast.success('password reset email sent')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'failed to send reset email')
@@ -314,16 +321,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     setSentEmail('')
   }
 
-  // Check if email is Gmail (including googlemail.com)
-  const isGmail = (email: string): boolean => {
-    const lowerEmail = email.toLowerCase()
-    return lowerEmail.includes('@gmail.com') || lowerEmail.includes('@googlemail.com')
+  const handleGoBackFromReset = () => {
+    setPasswordResetSent(false)
+    setResetEmail('')
   }
 
-  // open gmail web app
-  const handleOpenGmail = () => {
-    window.open('https://mail.google.com/', '_blank')
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-app-gradient transition-colors">
@@ -334,51 +336,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       >
         {/* Content */}
           {magicLinkSent ? (
-            // Magic Link Sent Page
-            <div className="text-center space-y-6">
-              <div className="space-y-4">
-                <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
-                  <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h2 className="text-xl text-gray-900 dark:text-white mb-2">
-                    check your email
-                  </h2>
-                </div>
-              </div>
-              
-              <div className="space-y-4">
-                {/* Back to change email */}
-                <button
-                  onClick={handleGoBackToEmail}
-                  className="btn-ghost text-sm"
-                >
-                  back
-                </button>
-                
-                {isGmail(sentEmail) ? (
-                  /* Gmail detected - show major button */
-                  <button
-                    onClick={handleOpenGmail}
-                    className="btn-primary"
-                  >
-                    open gmail
-                  </button>
-                ) : (
-                  /* Non-Gmail - show Google Workspace option */
-                  <button
-                    onClick={handleOpenGmail}
-                    className="btn-ghost text-sm"
-                  >
-                    open google workspace
-                  </button>
-                )}
-              </div>
-              
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-6">
-                {sentEmail}
-              </p>
-            </div>
+            <EmailWaitingPage 
+              email={sentEmail}
+              onBack={handleGoBackToEmail}
+            />
+          ) : passwordResetSent ? (
+            <EmailWaitingPage 
+              email={resetEmail}
+              onBack={handleGoBackFromReset}
+              title="password reset email sent"
+              subtitle=""
+            />
           ) : (
             // Regular Form
             <div>
