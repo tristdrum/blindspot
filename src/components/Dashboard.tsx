@@ -456,13 +456,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    const date = new Date(dateString)
+    const formatted = date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
       minute: '2-digit'
     })
+    // Convert to lowercase to remove capitals from month and AM/PM
+    return formatted.toLowerCase()
   }
 
   // Filter feedback based on favorites and search
