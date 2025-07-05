@@ -661,7 +661,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
               {/* Search input */}
               {(feedback.length > 0 || archivedFeedback.length > 0) && (
-                <div className="relative flex items-center justify-end">
+                <div className="relative flex items-baseline justify-end">
                   <div 
                     ref={searchInputRef}
                     className={`flex items-center overflow-hidden ${
