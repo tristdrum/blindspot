@@ -10,6 +10,7 @@ import { getUserNickname } from '../lib/auth'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
 import { DeleteConfirmationModal } from './DeleteConfirmationModal'
+import { HelpTooltip } from './HelpTooltip'
 
 interface DashboardProps {
   userId: string
@@ -312,7 +313,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     }
     
     loadData()
-  }, [userId])
+  }, [userId, toast])
 
 
   const handleMarkAsRead = async (feedbackId: string) => {
@@ -498,7 +499,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           <h1 className="text-2xl text-gray-900 dark:text-white">
             <span className="text-blue-600 dark:text-blue-400">{nickname}{nickname.endsWith('s') ? "'" : "'s"}</span> dashboard
           </h1>
-          <p className="text-gray-700 dark:text-gray-400 mt-2">share your link to know what others think</p>
         </div>
 
         {/* Share URL */}
@@ -506,6 +506,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <h2 className="text-lg text-gray-900 dark:text-white">your unique link</h2>
+            <HelpTooltip 
+              content="this link lets people send you anonymous feedback, appearing on your dashboard and emailed to you"
+              side="right"
+            />
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-3 sm:space-y-0">
             <input
@@ -536,7 +540,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           <div className="mt-4">
             <div className="flex items-center space-x-3 mb-4">
               <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              <h2 className="text-lg text-gray-900 dark:text-white">invite suggestion</h2>
+              <h2 className="text-lg text-gray-900 dark:text-white">share message</h2>
+              <HelpTooltip 
+                content="this message is prefilled when you share your link, inviting people to kindly help identify your blindspots anonymously"
+                side="right"
+              />
             </div>
             <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-2 space-y-3 sm:space-y-0">
               <div className="relative flex-1">
