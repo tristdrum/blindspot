@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { User } from '@supabase/supabase-js';
-import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff } from 'lucide-react';
+import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff, Key } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
@@ -271,6 +271,14 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
           >
             <Trash2 className="w-4 h-4" />
             <span>delete account</span>
+          </button>
+          
+          <button
+            onClick={() => navigate('/reset-password')}
+            className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-gray-900 dark:text-gray-100"
+          >
+            <Key className="w-4 h-4" />
+            <span>change password</span>
           </button>
           
           <button
