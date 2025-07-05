@@ -6,7 +6,6 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../lib/supabase';
 import { 
   getUserPreferences, 
   updateUserPreferences
