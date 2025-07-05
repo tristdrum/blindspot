@@ -335,7 +335,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                   onClick={handleGoBackToEmail}
                   className="btn-ghost text-sm"
                 >
-                  go back
+                  back
                 </button>
                 
                 {isGmail(sentEmail) ? (
