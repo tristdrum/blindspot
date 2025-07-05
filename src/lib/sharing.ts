@@ -200,3 +200,30 @@ export const saveShareToDatabase = async (userId: string, platform: string) => {
     console.error('Error saving share event:', error);
   }
 };
+
+export const hasUserEverShared = async (userId: string): Promise<boolean> => {
+  try {
+    // Check localStorage first for immediate feedback
+    const localShares = getSharedPlatforms();
+    if (localShares.length > 0) {
+      return true;
+    }
+
+    // Check database for historical data
+    const { data, error } = await supabase
+      .from('user_share_history')
+      .select('id')
+      .eq('user_id', userId)
+      .limit(1);
+
+    if (error) {
+      console.error('Error checking user share history:', error);
+      return false;
+    }
+
+    return data && data.length > 0;
+  } catch (error) {
+    console.error('Error checking if user has ever shared:', error);
+    return false;
+  }
+};
