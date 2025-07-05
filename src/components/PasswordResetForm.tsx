@@ -5,6 +5,7 @@ import { Header } from './Header'
 import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 export const PasswordResetForm: React.FC = () => {
   const [newPassword, setNewPassword] = useState('')
@@ -12,6 +13,7 @@ export const PasswordResetForm: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [placeholders, setPlaceholders] = useState(DEFAULT_PLACEHOLDERS)
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   // Load random fun placeholder on component mount
   useEffect(() => {
@@ -48,7 +50,7 @@ export const PasswordResetForm: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-app-gradient transition-colors">
-      <Header />
+      <Header user={user} />
       <div className="w-full max-w-md mx-4">
         <div className="text-center space-y-6">
           <div className="space-y-4">
