@@ -19,7 +19,8 @@ import {
   getSharedPlatforms, 
   saveSharedPlatform,
   copyToClipboard,
-  saveShareToDatabase
+  saveShareToDatabase,
+  hasUserEverShared
 } from '../lib/sharing';
 import toast from 'react-hot-toast';
 import { useTouchDevice } from '../hooks/useTouchDevice';
@@ -28,6 +29,7 @@ interface SocialShareChecklistProps {
   shareUrl: string;
   fullMessage: string;
   userId: string;
+  hasFeedback: boolean;
 }
 
 const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => React.ReactNode)> = {
@@ -79,17 +81,38 @@ const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => R
   ),
 };
 
-export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId }) => {
+export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId, hasFeedback }) => {
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
   const [colleaguesExpanded, setColleaguesExpanded] = useState(false);
   const [peepsExpanded, setPeepsExpanded] = useState(false);
   const [worldExpanded, setWorldExpanded] = useState(false);
+  const [hasEverShared, setHasEverShared] = useState<boolean | null>(null);
   const isTouchDevice = useTouchDevice();
 
   useEffect(() => {
     setSharedPlatforms(getSharedPlatforms());
   }, []);
+
+  useEffect(() => {
+    const checkIfUserHasShared = async () => {
+      if (userId) {
+        const everShared = await hasUserEverShared(userId);
+        setHasEverShared(everShared);
+      }
+    };
+
+    checkIfUserHasShared();
+  }, [userId]);
+
+  // Set all sections to expanded by default if user has never shared and has no feedback
+  useEffect(() => {
+    if (hasEverShared === false && !hasFeedback) {
+      setColleaguesExpanded(true);
+      setPeepsExpanded(true);
+      setWorldExpanded(true);
+    }
+  }, [hasEverShared, hasFeedback]);
 
 
   // Helper function to extract message from fullMessage (removing the URL)
@@ -231,13 +254,13 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
   );
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
 
       {/* Share with your colleagues */}
-      <div className="card-base overflow-hidden">
+      <div className="card-base">
         <button
           onClick={() => setColleaguesExpanded(!colleaguesExpanded)}
-          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+          className={`w-full px-4 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Briefcase className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -250,8 +273,10 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           )}
         </button>
 
-        {colleaguesExpanded && (
-          <div className="px-6 pb-6">
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          colleaguesExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="px-4 pb-6">
 
             <div className="space-y-2">
               {colleaguesPlatforms.map((platform) => {
@@ -259,19 +284,23 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                 return (
                   <div
                     key={platform.name}
-                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+                    onClick={isShared ? undefined : () => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
-                      <button
-                        onClick={() => togglePlatform(platform.name)}
-                        className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
-                          isShared
-                            ? 'bg-blue-600 border-blue-600 text-white'
-                            : 'border-gray-300 dark:border-gray-600'
-                        }`}
-                      >
-                        {isShared && <Check className="h-3 w-3" />}
-                      </button>
+                      {isShared && (
+                        <div 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            togglePlatform(platform.name);
+                          }}
+                          className="h-5 w-5 rounded border-2 bg-blue-600 border-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                          title="click to uncheck"
+                        >
+                          <Check className="h-3 w-3" />
+                        </div>
+                      )}
                       <span
                         className="text-gray-700 dark:text-gray-300"
                         style={{ color: isShared ? platform.color : undefined }}
@@ -296,29 +325,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                           }
                         })()}
                       </span>
-                      <span className={`${isShared ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                      <span className="text-gray-700 dark:text-gray-300">
                         {platform.name}
                       </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <button
-                        onClick={() => handleShare(platform.name)}
-                        disabled={copyingPlatform === platform.name}
-                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
-                        title="share with message"
-                      >
-                        {copyingPlatform === platform.name ? (
-                          'copied!'
-                        ) : (
-                          'share'
-                        )}
-                      </button>
-                      <button
-                        onClick={() => handleShare(platform.name, true)}
-                        className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 p-1"
-                        title="share link only"
-                      >
-                      </button>
                     </div>
                   </div>
                 );
@@ -334,14 +343,14 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
               </button>
             )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Share with your peeps */}
-      <div className="card-base overflow-hidden">
+      <div className="card-base">
         <button
           onClick={() => setPeepsExpanded(!peepsExpanded)}
-          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+          className={`w-full px-4 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -354,27 +363,33 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           )}
         </button>
 
-        {peepsExpanded && (
-          <div className="px-6 pb-6">
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          peepsExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="px-4 pb-6">
             <div className="space-y-2">
               {peepsPlatforms.map((platform) => {
                 const isShared = sharedPlatforms.includes(platform.name);
                 return (
                   <div
                     key={platform.name}
-                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+                    onClick={isShared ? undefined : () => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
-                      <button
-                        onClick={() => togglePlatform(platform.name)}
-                        className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
-                          isShared
-                            ? 'bg-blue-600 border-blue-600 text-white'
-                            : 'border-gray-300 dark:border-gray-600'
-                        }`}
-                      >
-                        {isShared && <Check className="h-3 w-3" />}
-                      </button>
+                      {isShared && (
+                        <div 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            togglePlatform(platform.name);
+                          }}
+                          className="h-5 w-5 rounded border-2 bg-blue-600 border-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                          title="click to uncheck"
+                        >
+                          <Check className="h-3 w-3" />
+                        </div>
+                      )}
                       <span
                         className="text-gray-700 dark:text-gray-300"
                         style={{ color: isShared ? platform.color : undefined }}
@@ -399,29 +414,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                           }
                         })()}
                       </span>
-                      <span className={`${isShared ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                      <span className="text-gray-700 dark:text-gray-300">
                         {platform.name}
                       </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <button
-                        onClick={() => handleShare(platform.name)}
-                        disabled={copyingPlatform === platform.name}
-                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
-                        title="share with message"
-                      >
-                        {copyingPlatform === platform.name ? (
-                          'copied!'
-                        ) : (
-                          'share'
-                        )}
-                      </button>
-                      <button
-                        onClick={() => handleShare(platform.name, true)}
-                        className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 p-1"
-                        title="share link only"
-                      >
-                      </button>
                     </div>
                   </div>
                 );
@@ -437,14 +432,14 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
               </button>
             )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Share with the world */}
-      <div className="card-base overflow-hidden">
+      <div className="card-base">
         <button
           onClick={() => setWorldExpanded(!worldExpanded)}
-          className={`w-full px-6 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+          className={`w-full px-4 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
         >
           <div className="flex items-center space-x-3">
             <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -457,27 +452,33 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
           )}
         </button>
 
-        {worldExpanded && (
-          <div className="px-6 pb-6">
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          worldExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="px-4 pb-6">
             <div className="space-y-2">
               {worldPlatforms.map((platform) => {
                 const isShared = sharedPlatforms.includes(platform.name);
                 return (
                   <div
                     key={platform.name}
-                    className={`flex items-center justify-between p-3 rounded-lg ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+                    onClick={isShared ? undefined : () => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg ${isShared ? '' : 'cursor-pointer'} ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={isShared ? undefined : `click to share the above message to ${platform.name}`}
                   >
                     <div className="flex items-center space-x-3">
-                      <button
-                        onClick={() => togglePlatform(platform.name)}
-                        className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
-                          isShared
-                            ? 'bg-blue-600 border-blue-600 text-white'
-                            : 'border-gray-300 dark:border-gray-600'
-                        }`}
-                      >
-                        {isShared && <Check className="h-3 w-3" />}
-                      </button>
+                      {isShared && (
+                        <div 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            togglePlatform(platform.name);
+                          }}
+                          className="h-5 w-5 rounded border-2 bg-blue-600 border-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                          title="click to uncheck"
+                        >
+                          <Check className="h-3 w-3" />
+                        </div>
+                      )}
                       <span
                         className="text-gray-700 dark:text-gray-300"
                         style={{ color: isShared ? platform.color : undefined }}
@@ -502,29 +503,9 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
                           }
                         })()}
                       </span>
-                      <span className={`${isShared ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                      <span className="text-gray-700 dark:text-gray-300">
                         {platform.name}
                       </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <button
-                        onClick={() => handleShare(platform.name)}
-                        disabled={copyingPlatform === platform.name}
-                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed relative"
-                        title="share with message"
-                      >
-                        {copyingPlatform === platform.name ? (
-                          'copied!'
-                        ) : (
-                          'share'
-                        )}
-                      </button>
-                      <button
-                        onClick={() => handleShare(platform.name, true)}
-                        className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 p-1"
-                        title="share link only"
-                      >
-                      </button>
                     </div>
                   </div>
                 );
@@ -540,7 +521,7 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
               </button>
             )}
           </div>
-        )}
+        </div>
       </div>
 
     </div>
