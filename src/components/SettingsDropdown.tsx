@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User } from '@supabase/supabase-js';
-import { Settings, LogOut, Mail, MailCheck, Trash2, Bell } from 'lucide-react';
+import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
+import { 
+  getUserPreferences, 
+  updateUserPreferences,
+  formatNotificationTime
+} from '../lib/email-notifications';
 
 interface SettingsDropdownProps {
   user: User | null;
@@ -14,7 +19,85 @@ interface SettingsDropdownProps {
 export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [notificationTime, setNotificationTime] = useState('07:00');
+  const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      loadPreferences();
+    }
+  }, [user]);
+
+  const loadPreferences = async () => {
+    if (!user) return;
+
+    try {
+      const prefs = await getUserPreferences(user.id);
+      if (prefs) {
+        setNotificationsEnabled(prefs.email_notifications_enabled);
+        setNotificationTime(prefs.notification_time.substring(0, 5)); // Remove seconds
+      }
+    } catch (error) {
+      console.error('Error loading preferences:', error);
+    }
+  };
+
+  const handleToggleNotifications = async () => {
+    if (!user) return;
+
+    setSaving(true);
+    try {
+      const newEnabled = !notificationsEnabled;
+      await updateUserPreferences(user.id, {
+        email_notifications_enabled: newEnabled,
+      });
+      setNotificationsEnabled(newEnabled);
+      toast.success(
+        newEnabled 
+          ? 'notifications enabled' 
+          : 'notifications disabled'
+      );
+    } catch (error) {
+      console.error('Error updating notifications:', error);
+      toast.error('failed to update notifications');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTimeChange = async (newTime: string) => {
+    if (!user) return;
+
+    setSaving(true);
+    try {
+      const time24h = `${newTime}:00`; // Add seconds
+      await updateUserPreferences(user.id, {
+        notification_time: time24h,
+      });
+      setNotificationTime(newTime);
+      toast.success('time updated');
+    } catch (error) {
+      console.error('Error updating notification time:', error);
+      toast.error('failed to update time');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const generateTimeOptions = () => {
+    const options = [];
+    for (let hour = 0; hour < 24; hour++) {
+      const time = `${hour.toString().padStart(2, '0')}:00`;
+      // Format as '7 am' / '7 pm' style
+      const hour12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+      const ampm = hour < 12 ? 'am' : 'pm';
+      const displayTime = `${hour12} ${ampm}`;
+      options.push({ value: time, label: displayTime });
+    }
+    return options;
+  };
 
   const handleSignOut = async () => {
     const { error } = await signOut();
@@ -116,13 +199,52 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
             </button>
           )}
           
-          <Link
-            to="/settings"
-            className="w-full px-4 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center space-x-3 text-gray-900 dark:text-gray-100 block"
-          >
-            <Bell className="w-4 h-4" />
-            <span>notification settings</span>
-          </Link>
+          {/* Notification toggle */}
+          <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {notificationsEnabled ? (
+                  <Bell className="w-4 h-4 text-gray-900 dark:text-gray-100" />
+                ) : (
+                  <BellOff className="w-4 h-4 text-gray-900 dark:text-gray-100" />
+                )}
+                <span className="text-gray-900 dark:text-gray-100">notifications</span>
+              </div>
+              <button
+                onClick={handleToggleNotifications}
+                disabled={saving}
+                className={`
+                  relative inline-flex h-5 w-9 items-center rounded-full transition-colors
+                  ${notificationsEnabled ? 'bg-primary-600' : 'bg-gray-300 dark:bg-gray-600'}
+                  ${saving ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                `}
+              >
+                <span
+                  className={`
+                    inline-block h-3 w-3 transform rounded-full bg-white transition-transform
+                    ${notificationsEnabled ? 'translate-x-5' : 'translate-x-1'}
+                  `}
+                />
+              </button>
+            </div>
+            
+            {notificationsEnabled && (
+              <div className="mt-3 flex justify-end">
+                <select
+                  value={notificationTime}
+                  onChange={(e) => handleTimeChange(e.target.value)}
+                  disabled={saving}
+                  className="text-xs bg-transparent border-none text-gray-600 dark:text-gray-400 focus:outline-none cursor-pointer"
+                >
+                  {generateTimeOptions().map(option => (
+                    <option key={option.value} value={option.value} className="bg-white dark:bg-gray-800">
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
           
           <button
             onClick={() => setShowDeleteModal(true)}
