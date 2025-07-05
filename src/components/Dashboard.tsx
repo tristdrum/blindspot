@@ -674,7 +674,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onBlur={handleSearchCollapse}
                       className="
-                        w-48 px-3 py-2 text-sm
+                        w-48 px-3 py-2 text-base sm:text-sm
                         bg-transparent
                         border-none outline-none
                         placeholder-gray-400 dark:placeholder-gray-500
