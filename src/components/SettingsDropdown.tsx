@@ -6,6 +6,7 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
+import { supabase } from '../lib/supabase';
 import { 
   getUserPreferences, 
   updateUserPreferences
@@ -101,9 +102,27 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   const handleSignOut = async () => {
     const { error } = await signOut();
     if (error) {
-      toast.error('failed to sign out');
+      // Don't show error toast - user might already be signed out
+      // Manually clear all auth storage to force clean state
+      
+      // Clear all localStorage items related to Supabase
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.includes('supabase') || key.includes('sb-'))) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(key => localStorage.removeItem(key));
+      
+      // Clear sessionStorage
+      sessionStorage.clear();
+      
+      // Force page reload to re-initialize auth state
+      window.location.href = '/';
     } else {
-      navigate('/truth');
+      // Normal sign out successful, use navigate
+      navigate('/');
     }
   };
 
