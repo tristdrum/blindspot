@@ -23,6 +23,7 @@ export const FeedbackForm: React.FC = () => {
   const [aiReview, setAiReview] = useState<AIReviewResult | null>(null)
   const [aiSuggestedContent, setAiSuggestedContent] = useState('')
   const [userOriginalContent, setUserOriginalContent] = useState('')
+  const [userOriginalReview, setUserOriginalReview] = useState<AIReviewResult | null>(null)
   const [usedAiRewrite, setUsedAiRewrite] = useState(false)
   const [reviewedContent, setReviewedContent] = useState('')
   const [approvedReviews, setApprovedReviews] = useState<Map<string, AIReviewResult>>(new Map())
@@ -196,6 +197,7 @@ export const FeedbackForm: React.FC = () => {
         setAiReview(null)
         setAiSuggestedContent('')
         setUserOriginalContent('')
+        setUserOriginalReview(null)
         setUsedAiRewrite(false)
         setReviewedContent('')
         clearCache()
@@ -291,9 +293,15 @@ export const FeedbackForm: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        // Set content back to original - onChange will handle cache restoration
+                        // Set content back to original
                         setForm({ ...form, content: userOriginalContent })
+                        // Restore the original review state with suggestion
+                        if (userOriginalReview) {
+                          setAiReview(userOriginalReview)
+                          setReviewedContent(userOriginalContent)
+                        }
                         setUserOriginalContent('')
+                        setUserOriginalReview(null)
                         setUsedAiRewrite(false)
                         setAiSuggestedContent('')
                       }}
@@ -408,6 +416,8 @@ export const FeedbackForm: React.FC = () => {
                             onClick={() => {
                               // Store original content when clicking use enhanced version
                               setUserOriginalContent(form.content)
+                              // Store the complete original review state including suggestion
+                              setUserOriginalReview(aiReview)
                               // Cache the original content's approval before switching
                               cacheApproval(form.content, aiReview)
                               setForm({ ...form, content: aiReview.suggestedContent! })
