@@ -37,6 +37,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [nickname, setNickname] = useState('someone')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
   
 
   const shareUrl = `${window.location.origin}/love/${userId}`
@@ -139,13 +140,30 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   // Search input handlers
   const handleSearchExpand = useCallback(() => {
+    // Use "fake input" technique for iOS Safari
+    // Create a temporary input to unlock keyboard permission
+    const fakeInput = document.createElement('input');
+    fakeInput.setAttribute('type', 'text');
+    fakeInput.style.position = 'fixed';
+    fakeInput.style.top = '-100px';
+    fakeInput.style.left = '-100px';
+    fakeInput.style.opacity = '0';
+    fakeInput.style.pointerEvents = 'none';
+    
+    document.body.appendChild(fakeInput);
+    fakeInput.focus();
+    
+    // Immediately expand and focus the real input
     setIsSearchExpanded(true);
-    requestAnimationFrame(() => {
-      const input = searchInputRef.current?.querySelector('input');
-      if (input) {
-        input.focus();
-      }
-    });
+    
+    // Transfer focus to the real input
+    const realInput = searchInputRef.current?.querySelector('input');
+    if (realInput) {
+      realInput.focus();
+    }
+    
+    // Clean up the fake input
+    document.body.removeChild(fakeInput);
   }, []);
 
   const handleSearchClear = useCallback(() => {
@@ -632,7 +650,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="space-y-4">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
-            <div className="flex items-center space-x-3 mr-6">
+            <div className="flex items-baseline space-x-3 mr-6">
               {feedback.filter(f => !f.is_read).length > 1 && (
                 <button
                   onClick={handleMarkAllAsRead}
@@ -643,20 +661,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
               {/* Search input */}
               {(feedback.length > 0 || archivedFeedback.length > 0) && (
-                <div className={`relative flex items-baseline justify-end ${isSearchExpanded ? 'w-48' : ''}`}>
-                  <button
-                    onClick={handleSearchExpand}
-                    className={`btn-icon flex items-center justify-center transition-all duration-300 ${
-                      isSearchExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'
-                    }`}
-                    title="search"
-                  >
-                    <Search className="h-4 w-4" />
-                  </button>
+                <div className="relative flex items-center justify-end">
                   <div 
                     ref={searchInputRef}
-                    className={`absolute right-0 top-0 w-full flex items-center transition-all duration-300 ${
-                      isSearchExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    className={`flex items-center overflow-hidden ${
+                      isSearchExpanded ? 'w-48' : 'w-0'
                     }`}
                   >
                     <input
@@ -665,25 +674,36 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onBlur={handleSearchCollapse}
                       className="
-                        w-full px-3 py-2 text-sm
+                        w-48 px-3 py-2 text-sm
                         bg-transparent
                         border-none outline-none
                         placeholder-gray-400 dark:placeholder-gray-500
                         text-gray-900 dark:text-white
-                        transition-all duration-300
                       "
                       placeholder="search"
+                      inputMode="search"
+                      autoComplete="off"
                     />
                     {searchQuery && (
                       <button
                         onClick={handleSearchClear}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full icon-button-subtle"
+                        className="absolute right-10 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center rounded-full icon-button-subtle"
                         title="clear search"
                       >
                         <X className="h-3 w-3 text-gray-400 dark:text-gray-500" />
                       </button>
                     )}
                   </div>
+                  <button
+                    ref={searchButtonRef}
+                    onClick={handleSearchExpand}
+                    className={`btn-icon flex items-center justify-center ml-2 ${
+                      isSearchExpanded ? 'opacity-0 pointer-events-none absolute' : 'opacity-100 relative'
+                    }`}
+                    title="search"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
                 </div>
               )}
               {(feedback.some(f => f.is_favorite) || archivedFeedback.some(f => f.is_favorite) || showFavsOnly) && (
