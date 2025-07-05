@@ -90,6 +90,10 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 
 Never use any font weight (I've set-up the custom font in the css file and I want everything to be consistent).
 
+### Claude Guidance
+
+- never use capital letters
+
 ## Design System
 
 ### Design Tokens (defined in `tailwind.config.js`)
