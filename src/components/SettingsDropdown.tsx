@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { User } from '@supabase/supabase-js';
 import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff } from 'lucide-react';
 import Dropdown from './Dropdown';
@@ -8,8 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { 
   getUserPreferences, 
-  updateUserPreferences,
-  formatNotificationTime
+  updateUserPreferences
 } from '../lib/email-notifications';
 
 interface SettingsDropdownProps {
@@ -24,13 +23,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (user) {
-      loadPreferences();
-    }
-  }, [user]);
-
-  const loadPreferences = async () => {
+  const loadPreferences = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -42,7 +35,13 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
     } catch (error) {
       console.error('Error loading preferences:', error);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      loadPreferences();
+    }
+  }, [user, loadPreferences]);
 
   const handleToggleNotifications = async () => {
     if (!user) return;
