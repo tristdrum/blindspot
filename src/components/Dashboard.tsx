@@ -629,7 +629,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="space-y-4">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl text-gray-900 dark:text-white">people think...</h2>
-            <div className="flex items-baseline space-x-3 mr-6">
+            <div className="flex items-center space-x-3 mr-6">
               {feedback.filter(f => !f.is_read).length > 1 && (
                 <button
                   onClick={handleMarkAllAsRead}
@@ -640,7 +640,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
               {/* Search input */}
               {(feedback.length > 0 || archivedFeedback.length > 0) && (
-                <div className="relative w-48 flex items-baseline justify-end">
+                <div className={`relative flex items-baseline justify-end ${isSearchExpanded ? 'w-48' : ''}`}>
                   <button
                     onClick={handleSearchExpand}
                     className={`btn-icon flex items-center justify-center transition-all duration-300 ${
