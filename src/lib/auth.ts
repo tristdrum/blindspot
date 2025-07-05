@@ -5,7 +5,8 @@ export const signUp = async (email: string, password: string, metadata?: { nickn
     email,
     password,
     options: {
-      data: metadata || {}
+      data: metadata || {},
+      emailRedirectTo: `${window.location.origin}/auth`
     }
   })
   return { data, error }
@@ -15,7 +16,8 @@ export const signUpWithMagicLink = async (email: string, metadata?: { nickname?:
   const { data, error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      data: metadata || {}
+      data: metadata || {},
+      emailRedirectTo: `${window.location.origin}/auth`
     }
   })
   return { data, error }
@@ -78,6 +80,31 @@ export const resendVerificationEmail = async () => {
   return { error }
 }
 
+
+export const sendPasswordResetEmail = async (email: string) => {
+  const currentOrigin = window.location.origin
+  console.log('Password reset origin:', currentOrigin)
+  
+  // Force local development URL for testing
+  const redirectUrl = currentOrigin.includes('localhost') || currentOrigin.includes('192.168') 
+    ? 'http://192.168.68.147:5173/auth'
+    : `${currentOrigin}/auth`
+  
+  console.log('Using redirect URL:', redirectUrl)
+  
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: redirectUrl,
+    emailRedirectTo: redirectUrl  // Try both parameter names
+  })
+  return { data, error }
+}
+
+export const updatePassword = async (newPassword: string) => {
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword
+  })
+  return { data, error }
+}
 
 export const deleteAccount = async () => {
   const { data, error } = await supabase.rpc('delete_user')
