@@ -107,25 +107,41 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <img
-        src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets/blindspot.png"
-        alt="blindspot logo"
-        class="logo"
-        width="40"
-        height="40"
-        style="display:block;"
-      />
-      
-      <h1 class="title">blindspot</h1>
-      
-      <div class="code-container">
-        <div class="code-label">verification code</div>
-        <div class="code">{{ .Token }}</div>
-      </div>
-      
-    </div>
-  </div>
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0;padding:0;background:linear-gradient(135deg, #1f2937 0%, #111827 50%, #000000 100%);min-height:100vh;">
+    <tr>
+      <td align="center" valign="top" style="padding:60px 40px;">
+        <table width="500" cellpadding="0" cellspacing="0" border="0" style="max-width:500px;width:100%;">
+          <tr>
+            <td align="center" style="background:#f8f9fa;border-radius:16px;padding:48px;box-shadow:0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+              <img
+                src="https://qhporcxkujdqindxevyn.supabase.co/storage/v1/object/public/public-web-assets/blindspot.png"
+                alt="blindspot logo"
+                width="40"
+                height="40"
+                style="display:block;margin:0 auto 20px;"
+              />
+              
+              <h1 style="font-size:24px;font-weight:100;color:#111827;margin:0 0 16px 0;letter-spacing:-0.025em;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">blindspot</h1>
+              
+              <p style="font-size:13px;color:#6b7280;margin:0 0 32px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">if you listen to constructive criticism, you will be at home among the wise</p>
+              
+              <div style="background:#f9fafb;border:2px solid #e5e7eb;border-radius:12px;padding:20px;margin:24px 0;">
+                <div style="font-size:12px;font-weight:100;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">verification code</div>
+                <div style="font-family:'SF Mono', Monaco, 'Roboto Mono', monospace;font-size:32px;font-weight:100;color:#1f2937;letter-spacing:8px;margin:0;">{{ .Token }}</div>
+              </div>
+              
+              <!-- Invisible spacer for layout uniqueness -->
+              <div style="font-size:0;line-height:0;height:1px;visibility:hidden;"></div>
+              
+            </td>
+          </tr>
+        </table>
+        <!-- Unique identifier to prevent Gmail rendering issues -->
+        <div style="display:none;font-size:0px;line-height:0px;height:0px;visibility:hidden;mso-hide:all;">
+          reauth-{{ .TokenHash }}{{ .Email }}-unique
+        </div>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
