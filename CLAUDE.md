@@ -26,7 +26,7 @@ npm run lint     # Run ESLint
 
 - **Frontend**: React 18.3 + TypeScript + Vite
 - **Database**: Supabase (PostgreSQL with Row Level Security)
-- **AI Integration**: Together AI for content moderation
+- **AI Integration**: OpenAI (gpt-4o-mini) for content moderation with Together AI fallback
 - **Styling**: Tailwind CSS with dark mode support
 
 ### Key Components
@@ -39,7 +39,7 @@ npm run lint     # Run ESLint
 2. **Feedback System** (`src/lib/feedback.ts`)
 
    - Anonymous submission through public links
-   - AI content review before saving (`src/lib/ai-review.ts`)
+   - AI content review before saving (`src/lib/ai-review.ts`) - uses OpenAI gpt-4o-mini with Together AI fallback
    - Dashboard with analytics (`src/components/Dashboard.tsx`)
 
 3. **Database Schema** (`supabase/migrations/`)
@@ -54,8 +54,9 @@ Required environment variables:
 ```
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-VITE_TOGETHER_API_KEY=your_together_api_key
 ```
+
+AI API keys are securely stored in Supabase Edge Function secrets. See `EDGE_FUNCTION_SETUP.md` for configuration instructions.
 
 ### Development Patterns
 
@@ -68,7 +69,7 @@ VITE_TOGETHER_API_KEY=your_together_api_key
 
 **Adding new database operations**: Update `src/lib/feedback.ts` and ensure types match database schema
 
-**Modifying AI review**: Edit `src/lib/ai-review.ts` - handles content moderation with Together AI
+**Modifying AI review**: The AI review is handled by a Supabase Edge Function (`supabase/functions/review-feedback/`) that uses OpenAI (primary) and Together AI (fallback). Frontend calls this through `src/lib/ai-review.ts`
 
 **Updating UI components**: Components in `src/components/` use Tailwind classes with dark mode support
 
