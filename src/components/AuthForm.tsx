@@ -5,6 +5,8 @@ import { Header } from './Header'
 import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS, addNewPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 import { EmailWaitingPage } from './EmailWaitingPage'
+import { HelpTooltip } from './HelpTooltip'
+import { Link } from 'react-router-dom'
 
 interface AuthFormProps {
   onSuccess: () => void
@@ -329,7 +331,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-app-gradient transition-colors">
-      <Header />
+      <Header showAbout={true} />
       <div 
         className="w-full mx-4"
         style={{ maxWidth: `${dynamicWidth}px` }}
@@ -479,6 +481,24 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
             </div>
           )}
       </div>
+      
+      {/* Help tooltip - positioned at bottom of viewport, only for new users */}
+      {userExists !== true && (
+        <div className="fixed bottom-0 left-0 right-0 pb-6 flex justify-center">
+          <HelpTooltip 
+            trigger="text"
+            triggerText="what is blindspot and why do you need my email?"
+            side="top"
+          >
+            <div className="space-y-2 text-sm">
+              <p>blindspot helps you gather anonymous feedback from friends, family, colleagues, and beyond</p>
+              <p>we use your email to securely save your feedback and ensure you never lose access</p>
+              <p>you can delete your account anytime</p>
+              <p>for more details, visit our <Link to="/about" className="underline hover:text-blue-500">about page</Link>.</p>
+            </div>
+          </HelpTooltip>
+        </div>
+      )}
     </div>
   )
 }

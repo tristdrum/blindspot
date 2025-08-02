@@ -5,17 +5,28 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "./ui/tooltip"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 interface HelpTooltipProps {
-  content: string
+  children?: React.ReactNode
+  content?: string
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
+  trigger?: "icon" | "text"
+  triggerText?: string
 }
 
-export function HelpTooltip({ content, side = "top", align = "center" }: HelpTooltipProps) {
+export function HelpTooltip({ 
+  children,
+  content, 
+  side = "top", 
+  align = "center",
+  trigger = "icon",
+  triggerText
+}: HelpTooltipProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
+  const hoverTimeoutRef = useRef<NodeJS.Timeout>()
 
   // Add click outside listener
   useEffect(() => {
@@ -31,38 +42,77 @@ export function HelpTooltip({ content, side = "top", align = "center" }: HelpToo
     return () => {
       document.removeEventListener('click', handleClickOutside)
       document.removeEventListener('touchend', handleClickOutside)
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current)
+      }
     }
   }, [isOpen])
+
+  const handleMouseEnter = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current)
+    }
+    setIsHovered(true)
+  }
+
+  const handleMouseLeave = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current)
+    }
+    hoverTimeoutRef.current = setTimeout(() => {
+      setIsHovered(false)
+    }, 150)
+  }
+
+  const triggerContent = trigger === "icon" ? (
+    <HelpCircle className="h-4 w-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" />
+  ) : (
+    <span className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+      {triggerText}
+    </span>
+  )
+
+  const triggerClassName = trigger === "icon" 
+    ? "cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+    : "cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+
+  const tooltipContent = children || (content && <p>{content}</p>)
 
   return (
     <TooltipProvider>
       <Tooltip open={isOpen || isHovered}>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            className="cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-            aria-label={content}
-            onClick={(e) => {
-              e.stopPropagation()
-              setIsOpen(!isOpen)
-            }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            <HelpCircle className="h-4 w-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent 
-          side={side} 
-          align={align} 
-          className="max-w-[300px]"
-          sideOffset={8}
-          onClick={(e) => e.stopPropagation()}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+        <div 
+          className="inline-flex items-center"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
         >
-          <p>{content}</p>
-        </TooltipContent>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              className={triggerClassName}
+              aria-label={trigger === "icon" ? content : triggerText}
+              onClick={(e) => {
+                e.stopPropagation()
+                setIsOpen(!isOpen)
+              }}
+            >
+              {triggerContent}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent 
+            side={side} 
+            align={align} 
+            className="max-w-[320px]"
+            sideOffset={8}
+            onClick={(e) => e.stopPropagation()}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          >
+            <div className="p-1">
+              {tooltipContent}
+            </div>
+          </TooltipContent>
+        </div>
       </Tooltip>
     </TooltipProvider>
   )
