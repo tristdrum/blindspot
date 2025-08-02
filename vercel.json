@@ -7,8 +7,7 @@
   ],
   "functions": {
     "api/og.tsx": {
-      "maxDuration": 10,
-      "runtime": "nodejs20.x"
+      "maxDuration": 10
     }
   },
   "headers": [
