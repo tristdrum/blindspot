@@ -81,7 +81,7 @@
   
   /* Card Component Variants */
   .card-base {
-    @apply bg-white dark:bg-gray-800 rounded-xl shadow-card 
+    @apply bg-white dark:bg-gray-800 rounded-xl shadow-card overflow-hidden
            border border-gray-200 dark:border-gray-700 
            transition-all duration-200;
   }
