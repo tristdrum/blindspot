@@ -19,8 +19,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const [hasFoundCTA, setHasFoundCTA] = useState(false)
   const [showMobileText, setShowMobileText] = useState(false)
   const [showMobileGlow, setShowMobileGlow] = useState(false)
+  const [hasTouchedScreen, setHasTouchedScreen] = useState(false)
 
   const rafId = useRef<number>()
+  const mobileTextTimerRef = useRef<NodeJS.Timeout>()
+  const mobileGlowTimerRef = useRef<NodeJS.Timeout>()
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (rafId.current) {
@@ -72,18 +75,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
       setShowText(true)
       setHasFoundCTA(true)
       
-      // Mobile-specific delayed animations
-      const textTimer = setTimeout(() => {
-        setShowMobileText(true)
-      }, 1700) 
+      // Mobile-specific delayed animations - 10 seconds unless touched
+      if (!hasTouchedScreen) {
+        mobileTextTimerRef.current = setTimeout(() => {
+          setShowMobileText(true)
+        }, 10000) // 10 seconds
+        
+        mobileGlowTimerRef.current = setTimeout(() => {
+          setShowMobileGlow(true)
+        }, 13000) // 13 seconds
+      }
       
-      const glowTimer = setTimeout(() => {
-        setShowMobileGlow(true)
-      }, 4700)
+      // Touch handler for immediate reveal
+      const handleTouch = () => {
+        if (!hasTouchedScreen) {
+          setHasTouchedScreen(true)
+          
+          // Clear existing timers
+          if (mobileTextTimerRef.current) clearTimeout(mobileTextTimerRef.current)
+          if (mobileGlowTimerRef.current) clearTimeout(mobileGlowTimerRef.current)
+          
+          // Show text immediately
+          setShowMobileText(true)
+          
+          // Show glow after 3 seconds
+          mobileGlowTimerRef.current = setTimeout(() => {
+            setShowMobileGlow(true)
+          }, 3000)
+        }
+      }
+      
+      window.addEventListener('touchstart', handleTouch)
       
       return () => {
-        clearTimeout(textTimer)
-        clearTimeout(glowTimer)
+        window.removeEventListener('touchstart', handleTouch)
+        if (mobileTextTimerRef.current) clearTimeout(mobileTextTimerRef.current)
+        if (mobileGlowTimerRef.current) clearTimeout(mobileGlowTimerRef.current)
       }
     }
   }, [isTouchDevice])
