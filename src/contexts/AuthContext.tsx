@@ -1,10 +1,13 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { markAboutComplete } from '../lib/auth'
 
 interface AuthContextType {
   user: User | null
   loading: boolean
+  isFirstTime: boolean
+  completeAbout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -20,11 +23,13 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [isFirstTime, setIsFirstTime] = useState(false)
 
   useEffect(() => {
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
+      setIsFirstTime(session?.user?.user_metadata?.is_first_time ?? false)
       setLoading(false)
     })
 
@@ -32,6 +37,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUser(session?.user ?? null)
+        setIsFirstTime(session?.user?.user_metadata?.is_first_time ?? false)
         setLoading(false)
       }
     )
@@ -39,9 +45,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return () => subscription.unsubscribe()
   }, [])
 
+  const completeAbout = async () => {
+    try {
+      await markAboutComplete()
+      setIsFirstTime(false)
+    } catch (error) {
+      console.error('Failed to mark about as complete:', error)
+    }
+  }
+
   const value: AuthContextType = {
     user,
     loading,
+    isFirstTime,
+    completeAbout,
   }
 
   return (

@@ -8,13 +8,14 @@ import { Dashboard } from './components/Dashboard'
 import { FeedbackForm } from './components/FeedbackForm'
 import { LandingPage } from './components/LandingPage'
 import { PasswordResetForm } from './components/PasswordResetForm'
+import { About } from './components/About'
 import { ThemeProvider } from './components/theme-provider'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { NotificationPreferencesProvider } from './contexts/NotificationPreferencesContext'
 import { SoliDeoGloria } from './components/SoliDeoGloria'
 
 function AppContent() {
-  const { user, loading } = useAuth()
+  const { user, loading, isFirstTime, completeAbout } = useAuth()
 
   useEffect(() => {
     // Initialize Vercel Analytics
@@ -61,9 +62,13 @@ function AppContent() {
               path="/truth" 
               element={
                 user ? (
-                  <NotificationPreferencesProvider userId={user.id}>
-                    <Dashboard userId={user.id} />
-                  </NotificationPreferencesProvider>
+                  isFirstTime ? (
+                    <Navigate to="/about" replace />
+                  ) : (
+                    <NotificationPreferencesProvider userId={user.id}>
+                      <Dashboard userId={user.id} />
+                    </NotificationPreferencesProvider>
+                  )
                 ) : (
                   <Navigate to="/auth" replace />
                 )
@@ -82,6 +87,15 @@ function AppContent() {
             <Route 
               path="/reset-password" 
               element={<PasswordResetForm />}
+            />
+            <Route 
+              path="/about" 
+              element={
+                <About 
+                  isFirstTime={user ? isFirstTime : false}
+                  onComplete={completeAbout}
+                />
+              } 
             />
             <Route 
               path="/love/:userId" 

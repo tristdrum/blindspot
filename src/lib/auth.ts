@@ -5,7 +5,7 @@ export const signUp = async (email: string, password: string, metadata?: { nickn
     email,
     password,
     options: {
-      data: metadata || {},
+      data: { ...metadata, is_first_time: true },
       emailRedirectTo: `${window.location.origin}/auth`
     }
   })
@@ -16,7 +16,7 @@ export const signUpWithMagicLink = async (email: string, metadata?: { nickname?:
   const { data, error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      data: metadata || {},
+      data: { ...metadata, is_first_time: true },
       emailRedirectTo: `${window.location.origin}/auth`
     }
   })
@@ -91,6 +91,13 @@ export const sendPasswordResetEmail = async (email: string) => {
 export const updatePassword = async (newPassword: string) => {
   const { data, error } = await supabase.auth.updateUser({
     password: newPassword
+  })
+  return { data, error }
+}
+
+export const markAboutComplete = async () => {
+  const { data, error } = await supabase.auth.updateUser({
+    data: { is_first_time: false }
   })
   return { data, error }
 }
