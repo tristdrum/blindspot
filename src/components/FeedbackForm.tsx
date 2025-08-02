@@ -69,7 +69,7 @@ export const FeedbackForm: React.FC = () => {
         try {
           const nickname = await getUserNickname(userId)
           if (nickname === null) {
-            toast.error('account deleted')
+            toast.error('user not found')
             navigate('/')
             return
           }
