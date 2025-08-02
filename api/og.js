@@ -1,7 +1,12 @@
 import { ImageResponse } from '@vercel/og'
 
 export default async function handler(request) {
-  const { searchParams } = new URL(request.url)
+  // Construct full URL from request
+  const url = request.url.startsWith('http') 
+    ? request.url 
+    : `https://${request.headers.get('host')}${request.url}`
+  
+  const { searchParams } = new URL(url)
   const nickname = searchParams.get('nickname') || 'someone'
 
   const html = {
