@@ -1,5 +1,10 @@
 # blindspot – Detailed TODO
 
+
+FIX THE OG ENDPOINT - /api/og.tsx
+e.g https://www.blindspot.ltd/api/og?nickname=test 
+always times out.
+
 ## 0. Launch deadline
 
 - [ ] **App live to public by 29 June** (non-negotiable).
