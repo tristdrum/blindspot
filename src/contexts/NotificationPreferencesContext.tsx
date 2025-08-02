@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { getUserPreferences, updateUserPreferences, UserPreferences } from '../lib/email-notifications'
+import { getUserPreferences, updateUserPreferences, UserPreferences, setUserTimezone } from '../lib/email-notifications'
 
 interface NotificationPreferencesContextType {
   emailNotificationsEnabled: boolean
@@ -70,6 +70,34 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
   useEffect(() => {
     if (userId) {
       refreshPreferences()
+    }
+  }, [userId, refreshPreferences])
+
+  // Auto-detect and set browser timezone if current is UTC
+  useEffect(() => {
+    const autoSetTimezone = async () => {
+      if (!userId) return
+      
+      try {
+        const preferences = await getUserPreferences(userId)
+        
+        // Only auto-set if timezone is UTC (default from trigger)
+        if (preferences?.timezone === 'UTC') {
+          const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+          if (browserTimezone && browserTimezone !== 'UTC') {
+            await setUserTimezone(userId, browserTimezone)
+            // Refresh preferences to reflect the new timezone
+            await refreshPreferences()
+          }
+        }
+      } catch (error) {
+        console.error('Error auto-setting timezone:', error)
+        // Don't set error state for this background operation
+      }
+    }
+
+    if (userId) {
+      autoSetTimezone()
     }
   }, [userId, refreshPreferences])
 
