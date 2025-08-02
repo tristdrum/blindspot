@@ -89,13 +89,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
       });
       // Capitalize standalone "i" pronoun
       text = text.replace(/\bi\b/g, 'I');
+      // Capitalize "ai" to "AI"
+      text = text.replace(/\bai\b/gi, 'AI');
       return text;
     });
   }, [withUrlsPreserved]);
 
   // Uncapitalize text (make lowercase but preserve URLs)
   const uncapitalizeText = useCallback((text: string): string => {
-    return withUrlsPreserved(text, (text) => text.toLowerCase());
+    return withUrlsPreserved(text, (text) => {
+      // Convert to lowercase (handles "AI" → "ai" and "I" → "i")
+      return text.toLowerCase();
+    });
   }, [withUrlsPreserved]);
 
   // Detect if text is currently capitalized
