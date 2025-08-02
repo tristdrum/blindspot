@@ -569,7 +569,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             <div className="flex items-center justify-end space-x-2">
               <button
                 onClick={() => window.open(shareUrl, '_blank')}
-                className="btn-icon h-12 px-3 order-1 sm:order-2"
+                className="btn-icon-no-hover h-12 px-3 order-1 sm:order-2"
                 title="open link"
               >
                 <ExternalLink className="h-4 w-4" />
@@ -642,7 +642,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                     }
                     refocusTextarea();
                   }}
-                  className="btn-icon h-12 px-3 text-sm font-mono order-1 sm:order-2"
+                  className="btn-icon-no-hover h-12 px-3 text-sm font-mono order-1 sm:order-2"
                   title={isTextCapitalized(fullMessage) ? 'make lowercase' : 'Properly Capitalise'}
                 >
                   aA
@@ -668,6 +668,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           </div>
         </div>
 
+        {/* Share heading */}
+        <h2 className="text-xl text-gray-900 dark:text-white">share with your...</h2>
+        
         {/* Social Share Checklist */}
         <SocialShareChecklist 
           shareUrl={shareUrl} 
