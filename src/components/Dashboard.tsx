@@ -668,17 +668,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
           </div>
         </div>
 
-        {/* Share heading */}
-        <h2 className="text-xl text-gray-900 dark:text-white">share with your...</h2>
-        
-        {/* Social Share Checklist */}
-        <SocialShareChecklist 
-          shareUrl={shareUrl} 
-          fullMessage={fullMessage} 
-          userId={userId} 
-          hasFeedback={feedback.length > 0}
-          onShare={handleShareOccurred}
-        />
+        {/* Share section */}
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-xl text-gray-900 dark:text-white">ask for feedback from...</h2>
+          </div>
+          
+          {/* Social Share Checklist */}
+          <SocialShareChecklist 
+            shareUrl={shareUrl} 
+            fullMessage={fullMessage} 
+            userId={userId} 
+            hasFeedback={feedback.length > 0}
+            onShare={handleShareOccurred}
+          />
+        </div>
 
         {/* Encouragement Message */}
         {showEncouragement && (
