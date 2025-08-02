@@ -1,9 +1,5 @@
 import { ImageResponse } from '@vercel/og'
 
-export const config = {
-  runtime: 'edge',
-}
-
 export default async function handler(request: Request) {
   const { searchParams } = new URL(request.url)
   const nickname = searchParams.get('nickname') || 'someone'
