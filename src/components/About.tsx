@@ -25,7 +25,7 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
   }
 
   return (
-    <div className="min-h-screen bg-app-gradient-alt">
+    <div className="min-h-screen bg-app-gradient transition-colors">
       <Header user={user} />
       
       <div className="max-w-4xl mx-auto px-6 py-16">

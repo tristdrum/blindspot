@@ -107,7 +107,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   }, [handleMouseMove, handleMouseLeave, isTouchDevice])
 
   return (
-    <div className="min-h-screen bg-app-gradient-alt relative overflow-x-hidden">
+    <div className="min-h-screen bg-app-gradient transition-colors relative overflow-x-hidden">
       {/* Spotlight effect */}
       {!isTouchDevice && isCursorOnScreen && !isHoveringButton && (
         <div 
