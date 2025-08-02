@@ -1,0 +1,12 @@
+# robots.txt for blindspot.ltd
+# allow all web crawlers access to public content
+
+User-agent: *
+Allow: /
+
+# block access to private routes
+Disallow: /dashboard
+Disallow: /api/
+
+# sitemap location
+Sitemap: https://blindspot.ltd/sitemap.xml
