@@ -30,6 +30,7 @@ interface SocialShareChecklistProps {
   fullMessage: string;
   userId: string;
   hasFeedback: boolean;
+  onShare?: () => void;
 }
 
 const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => React.ReactNode)> = {
@@ -81,7 +82,7 @@ const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => R
   ),
 };
 
-export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId, hasFeedback }) => {
+export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId, hasFeedback, onShare }) => {
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
   const [colleaguesExpanded, setColleaguesExpanded] = useState(false);
@@ -217,6 +218,11 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
       if (userId) {
         saveShareToDatabase(userId, platform);
       }
+    }
+    
+    // Trigger the onShare callback every time, not just for new platforms
+    if (onShare) {
+      onShare();
     }
   };
 

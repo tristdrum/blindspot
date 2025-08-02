@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
-import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X, Users } from 'lucide-react'
+import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X, Users, Star } from 'lucide-react'
 import { Header } from './Header'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../contexts/AuthContext'
@@ -20,7 +20,7 @@ interface DashboardProps {
 export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const { user } = useAuth()
   const toast = useToast()
-  const { emailNotificationsEnabled } = useNotificationPreferences()
+  const { emailNotificationsEnabled, updatePreferences } = useNotificationPreferences()
   const [feedback, setFeedback] = useState<Feedback[]>([])
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
   const [showArchived, setShowArchived] = useState(false)
@@ -35,6 +35,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
   const [nickname, setNickname] = useState('someone')
+  const [showEncouragement, setShowEncouragement] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchButtonRef = useRef<HTMLButtonElement>(null)
@@ -458,6 +459,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     setFeedbackToDelete(null)
   }
 
+  const handleShareOccurred = () => {
+    setShowEncouragement(true)
+  }
+
+  const dismissEncouragement = () => {
+    setShowEncouragement(false)
+  }
+
+  const handleEnableNotifications = async () => {
+    try {
+      await updatePreferences({ email_notifications_enabled: true })
+      toast.success('email notifications enabled!')
+    } catch (error) {
+      console.error('failed to enable notifications:', error)
+      toast.error('failed to enable notifications')
+    }
+  }
+
   const handleToggleFavorite = async (feedbackId: string) => {
     // Optimistic update
     const updateFeedbackState = (prev: Feedback[]) => 
@@ -571,7 +590,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               <h2 className="text-lg text-gray-900 dark:text-white">share message</h2>
               <HelpTooltip 
-                content="this message is prefilled when you share your link, inviting people to kindly help identify your blindspots anonymously"
+                content="this message is prefilled (or copied to your clipboard) when you click on the social media share buttons below"
                 side="right"
               />
             </div>
@@ -650,7 +669,61 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         </div>
 
         {/* Social Share Checklist */}
-        <SocialShareChecklist shareUrl={shareUrl} fullMessage={fullMessage} userId={userId} hasFeedback={feedback.length > 0} />
+        <SocialShareChecklist 
+          shareUrl={shareUrl} 
+          fullMessage={fullMessage} 
+          userId={userId} 
+          hasFeedback={feedback.length > 0}
+          onShare={handleShareOccurred}
+        />
+
+        {/* Encouragement Message */}
+        {showEncouragement && (
+          <div className="relative">
+            <div className="card-base p-6 bg-gradient-to-r from-blue-50/50 to-purple-50/50 dark:from-blue-900/20 dark:to-purple-900/20 animate-pulse-subtle">
+              <button
+                onClick={dismissEncouragement}
+                className="absolute top-4 right-4 btn-icon p-1"
+                title="dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                    <Star className="h-6 w-6 text-white" />
+                  </div>
+                </div>
+                
+                <div className="flex-1">
+                  <h3 className="text-lg text-gray-900 dark:text-white mb-2">
+                    well done for being brave ✨
+                  </h3>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    asking for feedback takes courage, and you just did it. nice work!
+                    {emailNotificationsEnabled && (
+                      <span className="block mt-2">
+                        you'll receive an email when someone shares a thought with you.
+                      </span>
+                    )}
+                    {!emailNotificationsEnabled && (
+                      <span className="block mt-2">
+                        want email notifications when feedback arrives? 
+                        <button 
+                          onClick={handleEnableNotifications}
+                          className="text-blue-600 dark:text-blue-400 hover:underline ml-1"
+                        >
+                          enable them
+                        </button>
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Feedback List */}
         <div className="space-y-4">
