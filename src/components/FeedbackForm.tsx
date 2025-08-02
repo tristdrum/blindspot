@@ -182,7 +182,8 @@ export const FeedbackForm: React.FC = () => {
         const { error } = await submitFeedback(userId, {
           ...form,
           content: form.content,
-          useAI: false // AI processing already done
+          useAI: false, // AI processing already done
+          isAiRewritten: usedAiRewrite
         })
         if (error) throw error
         

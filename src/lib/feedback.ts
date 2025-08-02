@@ -15,7 +15,7 @@ export const submitFeedback = async (userId: string, feedback: FeedbackForm) => 
     .insert({
       user_id: userId,
       content: feedback.content,
-      is_ai_rewritten: false,
+      is_ai_rewritten: feedback.isAiRewritten || false,
       deliver_at: delayMap[feedback.delay],
     })
 
