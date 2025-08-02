@@ -158,7 +158,7 @@ export const FeedbackForm: React.FC = () => {
     }
 
     if (form.content.trim().length < 10) {
-      toast.error('please write more detailed thoughts (at least 10 characters)')
+      toast.error('please write more detailed feedback (at least 10 characters)')
       return
     }
 
@@ -281,7 +281,7 @@ export const FeedbackForm: React.FC = () => {
               <div className="mb-4">
                 <div className="flex justify-between items-center">
                   <label className="block text-sm text-gray-700 dark:text-gray-300">
-                    your anonymous thought
+                    your anonymous feedback
                   </label>
                   {userOriginalContent && (
                     <button
@@ -496,7 +496,7 @@ export const FeedbackForm: React.FC = () => {
                       ) : aiReview.approved ? (
                         <>
                           <Send className="h-4 w-4" />
-                          <span>share thought</span>
+                          <span>share feedback</span>
                         </>
                       ) : (
                         <>

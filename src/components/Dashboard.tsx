@@ -711,7 +711,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
                     asking for feedback takes courage, and you just did it. nice work!
                     {emailNotificationsEnabled && (
                       <span className="block mt-2">
-                        you'll receive an email when someone shares a thought with you.
+                        you'll receive an email when someone shares feedback with you.
                       </span>
                     )}
                     {!emailNotificationsEnabled && (
@@ -816,17 +816,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
               <h3 className="text-lg text-gray-900 dark:text-white mb-2">
                 {searchQuery.trim() 
-                  ? 'no thoughts'
+                  ? 'no feedback'
                   : showFavsOnly 
                     ? 'no faves' 
-                    : 'no thoughts yet'
+                    : 'no feedback yet'
                 }
               </h3>
               <p className="text-gray-700 dark:text-gray-400">
                 {searchQuery.trim()
                   ? `matching '${searchQuery}'`
                   : showFavsOnly 
-                    ? 'click the heart on a thought'
+                    ? 'click the heart on a feedback card'
                     : 'maybe you\'re just perfect?'
                 }
               </p>

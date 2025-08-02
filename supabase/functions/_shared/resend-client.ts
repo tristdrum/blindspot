@@ -13,7 +13,7 @@ export const sendEmail = async (
   html: string,
   replyTo?: string
 ) => {
-  const from = "blindspot <thoughts@updates.blindspot.ltd>";
+  const from = "blindspot <feedback@updates.blindspot.ltd>";
 
   try {
     const response = await fetch("https://api.resend.com/emails", {

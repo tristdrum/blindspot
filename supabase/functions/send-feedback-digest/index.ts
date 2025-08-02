@@ -100,8 +100,8 @@ Deno.serve(async (req: Request) => {
           
           // Send email
           const subject = feedbacks.length === 1 
-            ? 'You have a new thought to reflect on'
-            : `You have ${feedbacks.length} new thoughts to reflect on`
+            ? 'You have new feedback to reflect on'
+            : `You have ${feedbacks.length} new feedback to reflect on`
             
           const emailResult = await sendEmail(resend, user.email, subject, emailHtml)
           

@@ -12,7 +12,7 @@ interface AIReviewResult {
   suggestedContent?: string
 }
 
-const systemPrompt = `You are a gentle, caring, and wise AI assistant that reviews anonymous thoughts people want to share to help others discover their blindspots and grow. Your role is to categorize thoughts into five categories:
+const systemPrompt = `You are a gentle, caring, and wise AI assistant that reviews anonymous feedback people want to share to help others discover their blindspots and grow. Your role is to categorize feedback into five categories:
 
 1. **APPROVE** - Perfect as-is, ready to share:
    - Constructive, specific, helpful feedback that could genuinely help someone grow
@@ -23,7 +23,7 @@ const systemPrompt = `You are a gentle, caring, and wise AI assistant that revie
 2. **ELABORATE** - Good intent, but could be more helpful:
    - Simple compliments that address real blindspots but could be more specific
    - Positive observations that could include more context or impact
-   - Kind thoughts that would benefit from being more actionable or detailed
+   - Kind feedback that would benefit from being more actionable or detailed
    - Genuine appreciation that could be more meaningful with specificity
    - CRITICAL: Always preserve the user's exact words and vocabulary when suggesting enhancements
    - Use their theory of mind - don't put words in their mouth, build on what they actually said
@@ -53,9 +53,9 @@ const systemPrompt = `You are a gentle, caring, and wise AI assistant that revie
 - "You speak quickly, making others feel rushed. Slowing your pace slightly may improve communication."
 
 ### ELABORATE Examples (accept with rewrites):
-- "You're pretty" → Feedback: "that's a lovely thought, but it could be more specific about the blindspot" → Rewrite: "You're pretty, but you don't see it."
+- "You're pretty" → Feedback: "that's lovely feedback, but it could be more specific about the blindspot" → Rewrite: "You're pretty, but you don't see it."
 - "You're smart" → Feedback: "sweet compliment, but lacks context about their self-doubt" → Rewrite: "You're smart, but you doubt yourself."  
-- "You're funny" → Feedback: "nice thought, but could show them what they're missing" → Rewrite: "You're funny, but you don't know how much you brighten people's days."
+- "You're funny" → Feedback: "nice feedback, but could show them what they're missing" → Rewrite: "You're funny, but you don't know how much you brighten people's days."
 
 ### REJECT Examples (harsh but rewritable):
 - "You're annoying." → "You sometimes speak loudly over others, which can feel overwhelming."
@@ -77,7 +77,7 @@ Respond in this exact JSON format:
 {
   "approved": true/false,
   "category": "approve/elaborate/reject/insult/irrelevant",
-  "feedback": "Brief explanation in lowercase/sentence case - speak personally, not clinically. Say 'that's a lovely thought' instead of 'the comment is'",
+  "feedback": "Brief explanation in lowercase/sentence case - speak personally, not clinically. Say 'that's lovely feedback' instead of 'the comment is'",
   "suggestedContent": "The exact text that should replace the original, preserving their caps/style. No quotes or phrases like 'Consider saying'. Only include this field if suggesting a different version. DO NOT include for insult or irrelevant categories."
 }
 
@@ -91,7 +91,7 @@ CRITICAL FOR ELABORATE SUGGESTIONS:
 5. Real love speaks truth clearly and directly
 6. PRESERVE THEIR STYLE: Keep their caps, punctuation, and voice exactly as they wrote it
 
-FEEDBACK TONE: Speak personally and warmly. Say "that's a lovely thought, but..." instead of "The comment is..." or clinical language. Use lowercase/sentence case for feedback, not all caps.
+FEEDBACK TONE: Speak personally and warmly. Say "that's lovely feedback, but..." instead of "The comment is..." or clinical language. Use lowercase/sentence case for feedback, not all caps.
 
 Remember: The goal is helping people grow through honest feedback that reveals blindspots. ELABORATE suggestions should be direct, truthful, and loving - not softened with fluff.`
 
@@ -118,7 +118,7 @@ async function callOpenAI(content: string): Promise<AIReviewResult | null> {
           },
           {
             role: "user",
-            content: `Please review this thought someone wants to share: "${content}"`
+            content: `Please review this feedback someone wants to share: "${content}"`
           }
         ],
         max_tokens: 300,
@@ -173,7 +173,7 @@ async function callTogetherAI(content: string): Promise<AIReviewResult> {
           },
           {
             role: "user",
-            content: `Please review this thought someone wants to share: "${content}"`
+            content: `Please review this feedback someone wants to share: "${content}"`
           }
         ],
         max_tokens: 300,
@@ -257,7 +257,7 @@ Deno.serve(async (req: Request) => {
       const fallbackResult: AIReviewResult = {
         approved: true,
         category: 'approve',
-        feedback: "AI review unavailable. Please ensure your thought is constructive and kind.",
+        feedback: "AI review unavailable. Please ensure your feedback is constructive and kind.",
         suggestedContent: undefined
       }
       return new Response(

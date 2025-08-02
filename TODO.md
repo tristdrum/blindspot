@@ -22,9 +22,9 @@
 
 ## 2. Safety & Delivery Logic
 
-- [ ] **Minimum unique senders** (eg. 3) before any thoughts are delivered.
-- [ ] Show sender the live **count of existing thoughts** for that recipient.
-- [ ] Global real-time counter: "X thoughts shared worldwide".
+- [ ] **Minimum unique senders** (eg. 3) before any feedback is delivered.
+- [ ] Show sender the live **count of existing feedback** for that recipient.
+- [ ] Global real-time counter: "X feedback shared worldwide".
 
 ---
 
@@ -48,7 +48,7 @@
 
 ## 5. Notifications
 
-- [ ] Email user when new thought becomes visible.
+- [ ] Email user when new feedback becomes visible.
 - [ ] Daily or weekly digest toggle (future).
 
 ---
@@ -87,23 +87,15 @@
 - [x] change url schema to not be /feedback/ but /love/
 
 - [ ] After you share your link a new thing should show (SUBTLE) on the dashbaord encouraging them for being BRAVE.
-- [ ] AND also saying that you'll receive an email when a new thought is shared.
-
-- [ ] make design more subtle (less hard borders. think a bit of apples new liquid glass vibes (do web R&D on it before you omplement (NB if you are an AI AGENT, search the web bc it's a breand new way to deisgn )))
+- [ ] AND also saying that you'll receive an email when new feedback is shared.
 
 - [ ] add an install open on mobile (install PWA to home screen) KISS. discrete.
 
 - [ ] get a theme/design for the app. for light & dark mode. unified.
 
-- [ ] no capital letters anywhere in the app. search and remvoe them all extensively. (not even in share sheets/messages/brand name/etc))
-
-emails. send once a day. each thought get's marked if it's been read or not (and if it's been read, it's not sent again) Supabase edge function will be triggered by cron. we use resend (max 3000 emails per day) remember we only send sometimes a week or month affter people submit the thought (their preference, need to make sure we respect that)
+emails. send once a day. each feedback get's marked if it's been read or not (and if it's been read, it's not sent again) Supabase edge function will be triggered by cron. we use resend (max 3000 emails per day) remember we only send sometimes a week or month affter people submit the feedback (their preference, need to make sure we respect that)
 
 - [ ] add sign in with apple & google.
-
-- [ ] add ability to delete a thought
-
-- [ ] add ability to delete your account
 
 ---
 
@@ -113,7 +105,7 @@ emails. send once a day. each thought get's marked if it's been read or not (and
 - [ ] Gather feedback, patch critical UX bugs.
 - [ ] Announce publicly on socials (use checklist).
 
-- [ ] fallback to 4.1 nano from OpenAI if the first AI review call doesn/t return in 1 second.
+
 
 - [ ] use this font:
       Embed code in the <head> of your html
@@ -145,7 +137,6 @@ font-style: normal;
 
 - [ ] don't call the together ai from the frontend. call it from the backend. (currently we're exposing the api key to all users - which is fine bc they don't have my credit card details). when I fix this i should cancel that api key and make a new one (before adding my credit card details lol)
 
-- [ ] password reset flow.
 - [ ] change email flow.
 
 - [ ] export user data
@@ -174,3 +165,13 @@ adjust feedback unique link to not be the user_id (feels risky...maybe make a ne
 eye on mobile use gyroscope to mimic movement?
 
 - [ ] add SEO
+
+
+
+
+
+
+
+
+
+trist to review feedback giving experience on safari (does the button show, is the auto scroll optimal)

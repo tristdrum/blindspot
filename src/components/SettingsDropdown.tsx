@@ -226,7 +226,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
             
             {notificationsEnabled && (
               <div className="mt-1 flex justify-end items-center">
-                <span className="text-xs text-gray-600 dark:text-gray-400">thoughts mailed at </span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">feedback mailed at </span>
                 <select
                   value={notificationTime}
                   onChange={(e) => handleTimeChange(e.target.value)}

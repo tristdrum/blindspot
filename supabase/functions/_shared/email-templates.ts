@@ -5,8 +5,8 @@ const generateFeedbackHtml = (user: UserWithFeedback): string => {
   const greeting = user.nickname ? `hi ${user.nickname},` : "hi,";
   const subtitle =
     feedbackCount === 1
-      ? "Someone shared a thought with you:"
-      : `${feedbackCount} people shared thoughts with you:`;
+      ? "Someone shared feedback with you:"
+      : `${feedbackCount} people shared feedback with you:`;
 
   const feedbackItems = user.feedbacks
     .map(

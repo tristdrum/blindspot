@@ -31,7 +31,7 @@ export const getInstantReview = async (content: string): Promise<AIReviewResult>
     return {
       approved: true,
       category: 'approve',
-      feedback: "AI review unavailable. Please ensure your thought is constructive and kind.",
+      feedback: "AI review unavailable. Please ensure your feedback is constructive and kind.",
       suggestedContent: undefined
     }
   }

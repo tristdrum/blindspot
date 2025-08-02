@@ -68,7 +68,7 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
               
               <p>
                 this is my gift to the world—creating a safe space where people can share and 
-                receive the kind of honest thoughts that catalyze real growth.
+                receive the kind of honest feedback that catalyze real growth.
               </p>
               
               <div className="text-center mt-8">
@@ -99,7 +99,7 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
               <div>
                 <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">your dashboard</h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  manage your unique feedback link, view submitted thoughts, and 
+                  manage your unique feedback link, view submitted feedback, and 
                   share your link with others. everything is organized in one simple interface.
                 </p>
               </div>
@@ -107,7 +107,7 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
               <div>
                 <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">anonymous feedback</h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  people can submit thoughts completely anonymously. no accounts needed, 
+                  people can submit feedback completely anonymously. no accounts needed, 
                   no tracking—just honest feedback delivered safely.
                 </p>
               </div>
@@ -116,7 +116,7 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
                 <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">sharing your link</h3>
                 <p className="text-gray-700 dark:text-gray-300">
                   share your personal link wherever you want feedback—social media, 
-                  email, or direct messages. make it easy for people to share their thoughts.
+                  email, or direct messages. make it easy for people to share their feedback.
                 </p>
               </div>
               
