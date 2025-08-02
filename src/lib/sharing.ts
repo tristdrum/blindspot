@@ -20,6 +20,10 @@ and i'm sharing this link publicly so i can never know who gives feedback
 completely safe 
 completely free
 
+no sign up required
+
+"truth in love is kindness"
+
 thanks in advance
 <username>`;
 
