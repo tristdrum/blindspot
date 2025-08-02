@@ -2,9 +2,11 @@ import { ImageResponse } from '@vercel/og'
 
 export default async function handler(request) {
   // Construct full URL from request
+  const host = request.headers.host || request.headers['x-forwarded-host'] || 'localhost'
+  const protocol = request.headers['x-forwarded-proto'] || 'https'
   const url = request.url.startsWith('http') 
     ? request.url 
-    : `https://${request.headers.get('host')}${request.url}`
+    : `${protocol}://${host}${request.url}`
   
   const { searchParams } = new URL(url)
   const nickname = searchParams.get('nickname') || 'someone'
