@@ -42,12 +42,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   const shareUrl = `${window.location.origin}/love/${userId}`
 
-  // Initialize fullMessage with shareUrl
+  // Initialize fullMessage with shareUrl and nickname
   useEffect(() => {
-    const initialMessage = `${SHARE_MESSAGE}\n\n${shareUrl}`;
+    const messageWithNickname = SHARE_MESSAGE.replace('<username>', nickname || 'blindspot user');
+    const initialMessage = `${messageWithNickname}\n\n${shareUrl}`;
     setFullMessage(initialMessage);
     setOriginalMessage(initialMessage);
-  }, [shareUrl])
+  }, [shareUrl, nickname])
 
   // Helper function to extract and restore URLs
   const withUrlsPreserved = useCallback((text: string, processor: (text: string) => string): string => {
@@ -528,9 +529,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
         <div className="card-base p-6">
           <div className="flex items-center space-x-3 mb-4">
             <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-lg text-gray-900 dark:text-white">your unique link</h2>
+            <h2 className="text-lg text-gray-900 dark:text-white">your feedback link</h2>
             <HelpTooltip 
-              content={`this link lets people send you anonymous feedback, appearing on your dashboard${emailNotificationsEnabled ? ' and emailed to you' : ''}`}
+              content={`this unique link lets people send you anonymous feedback, appearing on your dashboard${emailNotificationsEnabled ? ' and emailed to you' : ''}`}
               side="right"
             />
           </div>

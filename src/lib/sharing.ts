@@ -1,17 +1,27 @@
 import { supabase } from './supabase';
 
-export const SHARE_MESSAGE = `i have blindspots — you may see them
+export const SHARE_MESSAGE = `hey everyone,
 
-                                       i don't
+i have a favour to ask...
 
-please help me grow by gently pointing them out to me
+please, if you're willing, would you share some 'tough to hear' feedback with me via this anonymous link below.
 
-it'll take you 15 seconds
-it'll make me a better human
+i want to grow
+i want to be the best human i can be
 
-completely anonymous
-completely safe
-completely free`;
+but i can't do this alone
+i need your eyes to see myself clearly
+
+it can be a few words or an essay
+
+an ai will anonymise your words if you so wish
+and i'm sharing this link publicly so i can never know who gives feedback
+
+completely safe 
+completely free
+
+thanks in advance
+<username>`;
 
 export interface SharePlatform {
   name: string;
