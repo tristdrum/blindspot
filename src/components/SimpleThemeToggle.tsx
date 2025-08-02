@@ -4,14 +4,22 @@ import { useTheme } from "./use-theme"
 export function SimpleThemeToggle() {
   const { theme, setTheme, getSystemTheme } = useTheme()
 
+  const getCurrentDisplay = () => {
+    return theme === "system" ? getSystemTheme() : theme
+  }
+
   const toggleTheme = () => {
-    if (theme === "system") {
-      // If currently on system, switch to opposite of system preference
-      const systemTheme = getSystemTheme()
-      setTheme(systemTheme === "dark" ? "light" : "dark")
+    const currentDisplay = getCurrentDisplay()
+    const systemTheme = getSystemTheme()
+    
+    if (currentDisplay === "dark") {
+      // Currently showing dark → switch to light
+      // Use "system" if system provides light
+      setTheme(systemTheme === "light" ? "system" : "light")
     } else {
-      // If currently on light or dark, switch back to system
-      setTheme("system")
+      // Currently showing light → switch to dark
+      // Use "system" if system provides dark
+      setTheme(systemTheme === "dark" ? "system" : "dark")
     }
   }
 
@@ -36,12 +44,9 @@ export function SimpleThemeToggle() {
   }
 
   const getTooltip = () => {
-    if (theme === "system") {
-      const systemTheme = getSystemTheme()
-      return `switch to ${systemTheme === "dark" ? "light" : "dark"} mode`
-    } else {
-      return "switch to system preference"
-    }
+    const currentDisplay = getCurrentDisplay()
+    // Always show the opposite of what's currently displayed
+    return currentDisplay === "dark" ? "switch to light mode" : "switch to dark mode"
   }
 
   return (

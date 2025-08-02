@@ -28,9 +28,15 @@ export function ThemeProvider({
   storageKey = "blindspot-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  )
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = localStorage.getItem(storageKey) as Theme
+    if (stored) return stored
+    
+    // If no stored preference and system prefers dark, use system
+    // Otherwise use the provided defaultTheme
+    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+    return systemPrefersDark ? "system" : defaultTheme
+  })
  
   useEffect(() => {
     const root = window.document.documentElement
