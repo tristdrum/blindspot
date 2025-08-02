@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, Info } from 'lucide-react'
 import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
 import SettingsDropdown from './SettingsDropdown'
@@ -9,9 +9,10 @@ import { User } from '@supabase/supabase-js'
 interface HeaderProps {
   showSignOut?: boolean
   user?: User | null
+  showAbout?: boolean
 }
 
-export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null }) => {
+export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null, showAbout = false }) => {
 
   return (
     <>
@@ -27,6 +28,15 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
       {/* Controls - top right */}
       <div className="absolute top-6 right-6 z-50 flex items-center space-x-4">
         <SimpleThemeToggle />
+        {showAbout && (
+          <Link
+            to="/about"
+            className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 link-interactive link-interactive-primary"
+          >
+            <Info className="h-4 w-4" />
+            <span className="hidden sm:inline">about</span>
+          </Link>
+        )}
         {user && !showSignOut && (
           <Link
             to="/truth"

@@ -118,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         />
       )}
       
-      <Header user={user} />
+      <Header user={user} showAbout={true} />
 
       {/* Container */}
       <div className="hidden md:flex h-screen bg-app-gradient">
