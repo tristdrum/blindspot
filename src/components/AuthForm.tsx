@@ -484,7 +484,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       
       {/* Help tooltip - positioned at bottom of viewport, only for new users */}
       {userExists !== true && (
-        <div className="fixed bottom-0 left-0 right-0 pb-6 flex justify-center">
+        <div className="fixed bottom-0 left-0 right-0 pb-12 flex justify-center">
           <HelpTooltip 
             trigger="text"
             triggerText="what is blindspot and why do you need my email?"
