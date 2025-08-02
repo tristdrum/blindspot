@@ -114,19 +114,13 @@ export const FeedbackForm: React.FC = () => {
     }
   }, [aiReview])
 
-  // Smooth scroll when submit button first appears
+  // Track when submit button first appears (no scrolling)
   useEffect(() => {
     const shouldShowButton = form.content.trim().length >= 10
     
     if (shouldShowButton && !buttonWasShown) {
       setButtonWasShown(true)
-      // Small delay to ensure DOM has updated
-      setTimeout(() => {
-        window.scrollTo({
-          top: document.documentElement.scrollHeight,
-          behavior: 'smooth'
-        })
-      }, 100)
+      // No scrolling - just track button visibility
     } else if (!shouldShowButton && buttonWasShown) {
       // Reset when content goes below threshold
       setButtonWasShown(false)
