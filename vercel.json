@@ -6,7 +6,7 @@
     }
   ],
   "functions": {
-    "api/og.tsx": {
+    "api/og.js": {
       "maxDuration": 10
     }
   },
