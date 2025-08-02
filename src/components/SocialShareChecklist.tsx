@@ -261,7 +261,95 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      {/* Share with your peeps */}
+      <div className="card-base">
+        <button
+          onClick={() => setPeepsExpanded(!peepsExpanded)}
+          className={`w-full px-4 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
+        >
+          <div className="flex items-center space-x-3">
+            <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-lg text-gray-900 dark:text-white">peeps</h3>
+          </div>
+          {peepsExpanded ? (
+            <ChevronUp className="h-5 w-5 text-gray-400" />
+          ) : (
+            <ChevronDown className="h-5 w-5 text-gray-400" />
+          )}
+        </button>
 
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          peepsExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="px-4 pb-6">
+            <div className="space-y-2">
+              {peepsPlatforms.map((platform) => {
+                const isShared = sharedPlatforms.includes(platform.name);
+                return (
+                  <div
+                    key={platform.name}
+                    onClick={() => handleShare(platform.name)}
+                    className={`flex items-center p-3 rounded-lg cursor-pointer ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
+                    title={`click to share the above message to ${platform.name}`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      {isShared && (
+                        <div 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            togglePlatform(platform.name);
+                          }}
+                          className="h-5 w-5 rounded border-2 bg-blue-600 border-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                          title="click to uncheck"
+                        >
+                          <Check className="h-3 w-3" />
+                        </div>
+                      )}
+                      <span
+                        className="text-gray-700 dark:text-gray-300"
+                        style={{ color: isShared ? platform.color : undefined }}
+                      >
+                        {(() => {
+                          const iconKey = platform.name.toLowerCase();
+                          if (iconKey === 'slack') {
+                            const slackIcon = platformIcons.slack;
+                            const slackDarkIcon = platformIcons['slack-dark'];
+                            return (
+                              <>
+                                {typeof slackIcon === 'function' ? slackIcon(isShared) : slackIcon}
+                                {typeof slackDarkIcon === 'function' ? slackDarkIcon(isShared) : slackDarkIcon}
+                              </>
+                            );
+                          } else if (iconKey === 'teams') {
+                            const teamsIcon = platformIcons.teams;
+                            return typeof teamsIcon === 'function' ? teamsIcon(isShared) : teamsIcon;
+                          } else {
+                            const icon = platformIcons[iconKey];
+                            return typeof icon === 'function' ? icon(isShared) : icon;
+                          }
+                        })()}
+                      </span>
+                      <span className="text-gray-700 dark:text-gray-300">
+                        {platform.name}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {/* Section reset */}
+            {peepsPlatforms.some(p => sharedPlatforms.includes(p.name)) && (
+              <button
+                onClick={() => resetSection(peepsPlatforms)}
+                className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                reset
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      
       {/* Share with your colleagues */}
       <div className="card-base">
         <button
@@ -343,95 +431,6 @@ export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shar
             {colleaguesPlatforms.some(p => sharedPlatforms.includes(p.name)) && (
               <button
                 onClick={() => resetSection(colleaguesPlatforms)}
-                className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              >
-                reset
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Share with your peeps */}
-      <div className="card-base">
-        <button
-          onClick={() => setPeepsExpanded(!peepsExpanded)}
-          className={`w-full px-4 py-4 flex items-center justify-between ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors`}
-        >
-          <div className="flex items-center space-x-3">
-            <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <h3 className="text-lg text-gray-900 dark:text-white">peeps</h3>
-          </div>
-          {peepsExpanded ? (
-            <ChevronUp className="h-5 w-5 text-gray-400" />
-          ) : (
-            <ChevronDown className="h-5 w-5 text-gray-400" />
-          )}
-        </button>
-
-        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          peepsExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-        }`}>
-          <div className="px-4 pb-6">
-            <div className="space-y-2">
-              {peepsPlatforms.map((platform) => {
-                const isShared = sharedPlatforms.includes(platform.name);
-                return (
-                  <div
-                    key={platform.name}
-                    onClick={() => handleShare(platform.name)}
-                    className={`flex items-center p-3 rounded-lg cursor-pointer ${!isTouchDevice ? 'hover:bg-gray-50 dark:hover:bg-gray-700' : ''} transition-colors ${copyingPlatform === platform.name ? 'opacity-50 pointer-events-none' : ''}`}
-                    title={`click to share the above message to ${platform.name}`}
-                  >
-                    <div className="flex items-center space-x-3">
-                      {isShared && (
-                        <div 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            togglePlatform(platform.name);
-                          }}
-                          className="h-5 w-5 rounded border-2 bg-blue-600 border-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
-                          title="click to uncheck"
-                        >
-                          <Check className="h-3 w-3" />
-                        </div>
-                      )}
-                      <span
-                        className="text-gray-700 dark:text-gray-300"
-                        style={{ color: isShared ? platform.color : undefined }}
-                      >
-                        {(() => {
-                          const iconKey = platform.name.toLowerCase();
-                          if (iconKey === 'slack') {
-                            const slackIcon = platformIcons.slack;
-                            const slackDarkIcon = platformIcons['slack-dark'];
-                            return (
-                              <>
-                                {typeof slackIcon === 'function' ? slackIcon(isShared) : slackIcon}
-                                {typeof slackDarkIcon === 'function' ? slackDarkIcon(isShared) : slackDarkIcon}
-                              </>
-                            );
-                          } else if (iconKey === 'teams') {
-                            const teamsIcon = platformIcons.teams;
-                            return typeof teamsIcon === 'function' ? teamsIcon(isShared) : teamsIcon;
-                          } else {
-                            const icon = platformIcons[iconKey];
-                            return typeof icon === 'function' ? icon(isShared) : icon;
-                          }
-                        })()}
-                      </span>
-                      <span className="text-gray-700 dark:text-gray-300">
-                        {platform.name}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {/* Section reset */}
-            {peepsPlatforms.some(p => sharedPlatforms.includes(p.name)) && (
-              <button
-                onClick={() => resetSection(peepsPlatforms)}
                 className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
                 reset
