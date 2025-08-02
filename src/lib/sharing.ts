@@ -4,7 +4,7 @@ export const SHARE_MESSAGE = `hey everyone,
 
 i have a favour to ask...
 
-please, if you're willing, would you share some 'tough to hear' feedback with me via this anonymous link below.
+please, if you're willing, would you anonymously share some 'tough to hear' feedback with me via the link below?
 
 i want to grow
 i want to be the best human i can be
@@ -22,7 +22,7 @@ completely free
 
 no sign up required
 
-"truth in love is kindness"
+"truth shared in love yields maturity"
 
 thanks in advance
 <username>`;
