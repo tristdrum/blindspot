@@ -242,7 +242,7 @@ export const FeedbackForm: React.FC = () => {
   if (isValidatingUser) {
     return (
       <div className="min-h-screen bg-app-gradient transition-colors flex flex-col">
-        <Header user={currentUser} />
+        <Header user={currentUser} showAbout={true} />
         <main className="flex-1 flex items-center justify-center px-4">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -261,7 +261,7 @@ export const FeedbackForm: React.FC = () => {
     // 3. Once ceiling hit, form continues growing only DOWN, pushing footer away
     // 4. Natural page scrolling reveals pushed-down footer
     <div className="min-h-screen bg-app-gradient transition-colors flex flex-col">
-      <Header user={currentUser} />
+      <Header user={currentUser} showAbout={true} />
 
       {/* 🎯 MAIN CONTENT AREA - THE MAGIC HAPPENS HERE 🎯
           flex-1 = Takes all available space between header and footer

@@ -508,7 +508,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-app-gradient transition-colors">
-        <Header showSignOut={true} user={user} />
+        <Header showSignOut={true} user={user} showAbout={true} />
 
         <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -519,7 +519,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   return (
     <div className="min-h-screen bg-app-gradient transition-colors">
-      <Header showSignOut={true} user={user} />
+      <Header showSignOut={true} user={user} showAbout={true} />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">

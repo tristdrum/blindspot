@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User } from '@supabase/supabase-js';
-import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff, Key, Info } from 'lucide-react';
+import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff, Key } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { DeleteAccountModal } from './DeleteAccountModal';
 import { signOut, deleteAccount, resendVerificationEmail } from '../lib/auth';
@@ -244,14 +244,6 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
           </div>
           
           <div className="pt-2">
-          <button
-            onClick={() => navigate('/about')}
-            className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-gray-900 dark:text-gray-100"
-          >
-            <Info className="w-4 h-4" />
-            <span>about blindspot</span>
-          </button>
-          
           <button
             onClick={() => setShowDeleteModal(true)}
             className="w-full px-4 py-2 text-left dropdown-item flex items-center space-x-3 text-red-600 dark:text-red-400"
