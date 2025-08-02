@@ -81,7 +81,7 @@ export const AnimatedEye: React.FC<AnimatedEyeProps> = ({ isLookingLeft, isTouch
         
         {/* Iris */}
         <g
-          className="transition-transform duration-200 ease-out"
+          className={`transition-transform ${isTouchDevice ? 'duration-[1400ms] ease-in-out' : 'duration-200 ease-out'}`}
           transform={`translate(${pupilPosition.x}, ${pupilPosition.y})`}
         >
           <circle
