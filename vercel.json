@@ -5,21 +5,7 @@
       "destination": "/index.html"
     }
   ],
-  "functions": {
-    "api/og.js": {
-      "maxDuration": 10
-    }
-  },
   "headers": [
-    {
-      "source": "/api/og",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate"
-        }
-      ]
-    },
     {
       "source": "/robots.txt",
       "headers": [

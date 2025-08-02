@@ -75,34 +75,7 @@ export const FeedbackForm: React.FC = () => {
           }
           setNickname(nickname)
           
-          // update meta tags for this specific feedback page
-          const baseUrl = window.location.origin
-          const ogImageUrl = `${baseUrl}/api/og?nickname=${encodeURIComponent(nickname)}`
-          
-          // update existing meta tags or create new ones
-          const updateMetaTag = (property: string, content: string, isProperty = true) => {
-            const attrName = isProperty ? 'property' : 'name'
-            let metaTag = document.querySelector(`meta[${attrName}="${property}"]`) as HTMLMetaElement
-            if (!metaTag) {
-              metaTag = document.createElement('meta')
-              metaTag.setAttribute(attrName, property)
-              document.head.appendChild(metaTag)
-            }
-            metaTag.content = content
-          }
-          
-          // update open graph tags
-          updateMetaTag('og:title', `share anonymous feedback with ${nickname}`)
-          updateMetaTag('og:description', `give ${nickname} honest, constructive feedback to help them grow. your identity remains completely anonymous.`)
-          updateMetaTag('og:image', ogImageUrl)
-          updateMetaTag('og:url', window.location.href)
-          
-          // update twitter card tags
-          updateMetaTag('twitter:title', `share anonymous feedback with ${nickname}`, false)
-          updateMetaTag('twitter:description', `give ${nickname} honest, constructive feedback to help them grow. your identity remains completely anonymous.`, false)
-          updateMetaTag('twitter:image', ogImageUrl, false)
-          
-          // update page title
+          // update page title for this specific feedback page
           document.title = `share feedback with ${nickname} - blindspot`
         } finally {
           setIsValidatingUser(false)
