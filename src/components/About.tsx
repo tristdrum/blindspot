@@ -96,40 +96,36 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
             </h2>
             
             <div className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">your dashboard</h3>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    manage your unique feedback link, view submitted thoughts, and 
-                    share your link with others. everything is organized in one simple interface.
-                  </p>
-                </div>
-                
-                <div>
-                  <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">sharing your link</h3>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    share your personal link wherever you want feedback—social media, 
-                    email, or direct messages. make it easy for people to share their thoughts.
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">your dashboard</h3>
+                <p className="text-gray-700 dark:text-gray-300">
+                  manage your unique feedback link, view submitted thoughts, and 
+                  share your link with others. everything is organized in one simple interface.
+                </p>
               </div>
               
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">anonymous feedback</h3>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    people can submit thoughts completely anonymously. no accounts needed, 
-                    no tracking—just honest feedback delivered safely.
-                  </p>
-                </div>
-                
-                <div>
-                  <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">ai moderation</h3>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    all feedback is reviewed by ai to filter out spam and harmful content, 
-                    ensuring you receive thoughtful, constructive input.
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">anonymous feedback</h3>
+                <p className="text-gray-700 dark:text-gray-300">
+                  people can submit thoughts completely anonymously. no accounts needed, 
+                  no tracking—just honest feedback delivered safely.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">sharing your link</h3>
+                <p className="text-gray-700 dark:text-gray-300">
+                  share your personal link wherever you want feedback—social media, 
+                  email, or direct messages. make it easy for people to share their thoughts.
+                </p>
+              </div>
+              
+              <div>
+                <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">ai moderation</h3>
+                <p className="text-gray-700 dark:text-gray-300">
+                  all feedback is reviewed by ai to filter out spam and harmful content, 
+                  ensuring you receive thoughtful, constructive input.
+                </p>
               </div>
             </div>
           </div>
