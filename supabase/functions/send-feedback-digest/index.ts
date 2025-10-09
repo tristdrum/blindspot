@@ -24,94 +24,139 @@ Deno.serve(async (req: Request) => {
     // Initialize Resend client
     const resend = createResendClient()
     
-    // Get request body
-    const { hour } = await req.json()
-    const currentHour = hour ?? new Date().getHours()
-    
-    console.log(`Processing email digests for hour: ${currentHour}`)
-    
-    // Get users who need email notifications
-    const { data: usersToNotify, error: usersError } = await supabase
-      .rpc('get_users_for_email_digest', { p_hour: currentHour })
-    
-    if (usersError) {
-      throw new Error(`Failed to get users for notifications: ${usersError.message}`)
+    // Attempt to read optional JSON payload (hour only used for logging now)
+    let requestedHour: number | undefined
+    try {
+      const body = await req.json()
+      requestedHour = body?.hour
+    } catch (parseError) {
+      console.log('No JSON payload detected; continuing without hour filter')
     }
     
-    if (!usersToNotify || usersToNotify.length === 0) {
-      console.log('No users need notifications at this hour')
+    console.log(`Processing email digests (requested hour: ${requestedHour ?? 'none'})`)
+    
+    // Gather all pending feedback entries
+    const { data: pendingFeedbacks, error: pendingFeedbackError } = await supabase
+      .from('feedback')
+      .select('*')
+      .eq('email_sent', 'pending')
+    
+    if (pendingFeedbackError) {
+      throw new Error(`Failed to fetch pending feedback: ${pendingFeedbackError.message}`)
+    }
+    
+    if (!pendingFeedbacks || pendingFeedbacks.length === 0) {
+      console.log('No pending feedback found; nothing to send')
       return new Response(JSON.stringify({ message: 'No notifications to send' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
     
-    console.log(`Found ${usersToNotify.length} users to notify`)
+    const feedbackByUser = new Map<string, Feedback[]>()
+    for (const feedback of pendingFeedbacks as Feedback[]) {
+      if (!feedback.user_id) continue
+      const existing = feedbackByUser.get(feedback.user_id) ?? []
+      existing.push(feedback)
+      feedbackByUser.set(feedback.user_id, existing)
+    }
+    
+    const userIds = Array.from(feedbackByUser.keys())
+    console.log(`Found ${pendingFeedbacks.length} pending feedback items across ${userIds.length} users`)
+    
+    if (userIds.length === 0) {
+      console.log('Pending feedback exists but no valid user IDs were found')
+      return new Response(JSON.stringify({ message: 'No notifications to send' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    
+    const { data: preferencesData, error: preferencesError } = await supabase
+      .from('user_preferences')
+      .select('user_id, timezone')
+      .in('user_id', userIds)
+    
+    if (preferencesError) {
+      console.error('Failed to fetch user preferences; defaulting to UTC for missing users', preferencesError)
+    }
+    
+    const timezoneByUser = new Map<string, string>()
+    if (preferencesData) {
+      for (const pref of preferencesData) {
+        if (pref?.user_id) {
+          timezoneByUser.set(pref.user_id, pref.timezone ?? 'UTC')
+        }
+      }
+    }
     
     // Process each user
     const results = await Promise.all(
-      usersToNotify.map(async (user: { user_id: string; email: string; timezone: string; feedback_count: number }) => {
+      userIds.map(async (userId: string) => {
         try {
-          // Get user's feedback
-          const { data: feedbacks, error: feedbackError } = await supabase
-            .from('feedback')
-            .select('*')
-            .eq('user_id', user.user_id)
-            .eq('email_sent', 'pending')
-            .is('deleted_at', null)
-            .is('archived_at', null)
-            .eq('is_read', false)
-            .lte('deliver_at', new Date().toISOString())
-            .order('deliver_at', { ascending: true })
+          const userFeedbacks = feedbackByUser.get(userId) ?? []
           
-          if (feedbackError) {
-            throw new Error(`Failed to get feedback: ${feedbackError.message}`)
+          if (!userFeedbacks.length) {
+            console.log(`No pending feedback entries found when processing user ${userId}`)
+            return { user_id: userId, status: 'skipped', reason: 'No pending feedback' }
           }
           
-          if (!feedbacks || feedbacks.length === 0) {
-            return { user_id: user.user_id, status: 'skipped', reason: 'No pending feedback' }
+          const sortedFeedbacks = [...userFeedbacks].sort((a, b) => {
+            const aTime = a.deliver_at ? new Date(a.deliver_at).getTime() : 0
+            const bTime = b.deliver_at ? new Date(b.deliver_at).getTime() : 0
+            return aTime - bTime
+          })
+          
+          // Get user nickname and email from auth metadata
+          const { data: authUser, error: authError } = await supabase.auth.admin.getUserById(userId)
+          
+          if (authError || !authUser?.user) {
+            const message = authError?.message || 'Unknown auth error'
+            console.error(`Failed to get user metadata for ${userId}: ${message}`)
+            return { user_id: userId, status: 'error', error: `Auth lookup failed: ${message}` }
           }
           
-          // Get user nickname from auth metadata
-          const { data: authUser, error: authError } = await supabase.auth.admin.getUserById(user.user_id)
+          const authUserRecord = authUser.user
+          const nickname = authUserRecord?.user_metadata?.nickname || 
+                          authUserRecord?.raw_user_meta_data?.nickname
+          const userEmail = authUserRecord?.email
           
-          if (authError) {
-            console.error(`Failed to get user metadata: ${authError.message}`)
+          if (!userEmail) {
+            console.error(`User ${userId} is missing an email address; skipping`)
+            return { user_id: userId, status: 'error', error: 'Missing user email' }
           }
           
-          // Get nickname from user metadata
-          const user_obj = authUser?.user || authUser
-          const nickname = user_obj?.user_metadata?.nickname || 
-                          user_obj?.raw_user_meta_data?.nickname ||
-                          authUser?.user_metadata?.nickname || 
-                          authUser?.raw_user_meta_data?.nickname
+          const timezone = timezoneByUser.get(userId) || 
+                          authUserRecord?.user_metadata?.timezone || 
+                          authUserRecord?.raw_user_meta_data?.timezone || 
+                          'UTC'
           
           // Prepare user data for email
           const userWithFeedback: UserWithFeedback = {
-            user_id: user.user_id,
-            email: user.email,
-            timezone: user.timezone,
-            feedback_count: feedbacks.length,
+            user_id: userId,
+            email: userEmail,
+            timezone,
+            feedback_count: sortedFeedbacks.length,
             nickname,
-            feedbacks: feedbacks as Feedback[],
+            feedbacks: sortedFeedbacks as Feedback[],
           }
           
           // Render email
           const emailHtml = renderFeedbackDigestEmail(userWithFeedback)
           
           // Send email
-          const subject = feedbacks.length === 1 
+          const subject = sortedFeedbacks.length === 1 
             ? 'You have new feedback to reflect on'
-            : `You have ${feedbacks.length} new feedback to reflect on`
+            : `You have ${sortedFeedbacks.length} new feedback to reflect on`
             
-          const emailResult = await sendEmail(resend, user.email, subject, emailHtml)
+          console.log(`Sending digest to ${userEmail} for ${sortedFeedbacks.length} feedback item(s)`)
+          const emailResult = await sendEmail(resend, userEmail, subject, emailHtml)
           
           if (emailResult.success) {
             // Mark feedback as sent
-            const feedbackIds = feedbacks.map(f => f.id)
+            const feedbackIds = sortedFeedbacks.map(f => f.id)
             
             try {
               const { error: updateError } = await supabase.rpc('mark_feedback_emails_sent', {
-                p_user_id: user.user_id,
+                p_user_id: userId,
                 p_feedback_ids: feedbackIds,
                 p_status: 'sent'
               })
@@ -129,21 +174,21 @@ Deno.serve(async (req: Request) => {
             
             // Log success
             const log: EmailNotificationLog = {
-              user_id: user.user_id,
+              user_id: userId,
               feedback_ids: feedbackIds,
               status: 'success',
             }
             
             await supabase.from('email_notification_log').insert(log)
             
-            return { user_id: user.user_id, status: 'success', feedbackCount: feedbacks.length }
+            return { user_id: userId, status: 'success', feedbackCount: sortedFeedbacks.length }
           } else {
             // Mark feedback as failed
-            const feedbackIds = feedbacks.map(f => f.id)
+            const feedbackIds = sortedFeedbacks.map(f => f.id)
             
             try {
               const { error: updateError } = await supabase.rpc('mark_feedback_emails_sent', {
-                p_user_id: user.user_id,
+                p_user_id: userId,
                 p_feedback_ids: feedbackIds,
                 p_status: 'failed'
               })
@@ -159,7 +204,7 @@ Deno.serve(async (req: Request) => {
             
             // Log failure
             const log: EmailNotificationLog = {
-              user_id: user.user_id,
+              user_id: userId,
               feedback_ids: feedbackIds,
               status: 'failed',
               error_message: emailResult.error,
@@ -167,11 +212,11 @@ Deno.serve(async (req: Request) => {
             
             await supabase.from('email_notification_log').insert(log)
             
-            return { user_id: user.user_id, status: 'failed', error: emailResult.error }
+            return { user_id: userId, status: 'failed', error: emailResult.error }
           }
         } catch (error) {
-          console.error(`Error processing user ${user.user_id}:`, error)
-          return { user_id: user.user_id, status: 'error', error: error.message }
+          console.error(`Error processing user ${userId}:`, error)
+          return { user_id: userId, status: 'error', error: error.message }
         }
       })
     )
