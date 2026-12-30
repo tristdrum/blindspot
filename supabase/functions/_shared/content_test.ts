@@ -63,3 +63,10 @@ Deno.test("provider errors cannot silently fall back to unencrypted storage", as
     }),
   );
 });
+
+Deno.test("the post-migration reader rejects raw text", async () => {
+  await assert.rejects(
+    readFeedbackContent(row, fixture()),
+    /Expected protected content/,
+  );
+});

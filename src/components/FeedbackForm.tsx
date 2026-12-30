@@ -177,7 +177,7 @@ function RecipientForm({ userId }: { userId: string }) {
         if (error) {
           // Only a definitive rejection invalidates the proof. A lost response
           // can follow a committed insert, so retry with the original ID.
-          if (error.context?.status === 400 && textareaRef.current?.value === form.content) {
+          if (error.status === 400 && textareaRef.current?.value === form.content) {
             setAiReview(null)
             setUsedAiRewrite(false)
             setUserOriginalContent('')

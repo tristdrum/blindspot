@@ -142,7 +142,7 @@ export async function submission(
     : (delay === "1week" ? 7 : 30) + (jitter * 4 - 2);
   return {
     id,
-    user_id: draft.userId,
+    user_id: draft.userId.toLowerCase(),
     content: draft.content,
     is_ai_rewritten: isAiRewritten,
     deliver_at: new Date(now + days * 86400000).toISOString(),

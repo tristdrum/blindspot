@@ -264,3 +264,35 @@ test('a fresh sign-in page defers the SDK until typing starts', async ({ page })
   await input.fill('s')
   await expect.poll(() => requests.length).toBe(1)
 })
+
+test('a signed-in writer sends no session, referrer or visitor identity with anonymous feedback', async ({ page, activity }) => {
+  const lists = await mock(page, listPath, { feedback: [] })
+  await signIn(page)
+  await expect.poll(() => lists.length).toBe(2)
+  expectSignedLists(lists, 1, 1)
+  const lookups = await mock(page, '/rest/v1/rpc/get_user_nickname', 'alex')
+  const reviews = await mock(page, '/functions/v1/review-feedback', {
+    approved: true, category: 'approve', feedback: 'ready', approval: 'fixture-proof',
+  })
+  const sends = await mock(page, '/functions/v1/submit-feedback', { ok: true })
+  const recipient = 'aee01cdd-cdbb-4350-b2bf-3149c14a2730'
+  await page.goto('/love/' + recipient)
+  const box = page.getByRole('textbox')
+  await box.fill('You gave everyone a turn. Keep that up.')
+  const prior = activity.length
+  await page.getByRole('button', { name: 'review' }).click()
+  await page.getByRole('button', { name: 'share feedback' }).click()
+  await expect(box).toHaveValue('')
+  expect(activity).toHaveLength(prior)
+  for (const requests of [lookups, reviews, sends]) {
+    expect(requests).toHaveLength(1)
+    const headers = await requests[0].allHeaders()
+    expect(headers.apikey).toBe('blindspot-test-anon')
+    expect(headers).not.toHaveProperty('authorization')
+    expect(headers).not.toHaveProperty('cookie')
+    expect(headers).not.toHaveProperty('referer')
+    expect(requests[0].postData()).not.toContain(userId)
+    expect(requests[0].postData()).not.toContain(email)
+    expect(requests[0].postData()).not.toContain('mock-access')
+  }
+})

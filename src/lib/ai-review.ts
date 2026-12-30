@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { anonymousPost } from './anonymous'
 
 export interface AIReviewResult {
   approved: boolean
@@ -10,9 +10,7 @@ export interface AIReviewResult {
 }
 
 export async function getInstantReview(content: string, userId: string): Promise<AIReviewResult> {
-  const { data, error } = await supabase.functions.invoke<AIReviewResult>('review-feedback', {
-    body: { content, userId },
-  })
+  const { data, error } = await anonymousPost<AIReviewResult>('functions/v1/review-feedback', { content, userId })
   if (error || !data?.feedback || (data.approved && !data.approval) ||
       (data.suggestedContent && !data.rewriteApproval)) {
     throw new Error('Review unavailable')

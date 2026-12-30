@@ -1,12 +1,15 @@
+import { anonymousPost } from './anonymous'
 import { supabase } from './supabase'
 import type { FeedbackForm } from '../types'
 import type { Feedback } from '../types/database'
 
 export const submitFeedback = async (userId: string, feedback: FeedbackForm, approval: string) => {
   const { content, delay, isAiRewritten = false } = feedback
-  return supabase.functions.invoke('submit-feedback', {
-    body: { userId, content, delay, isAiRewritten, approval },
+  const result = await anonymousPost<{ ok: boolean }>('functions/v1/submit-feedback', {
+    userId, content, delay, isAiRewritten, approval,
   })
+  if (!result.error && result.data?.ok !== true) throw new Error('Submission not confirmed')
+  return result
 }
 
 export async function listFeedback(archived: boolean): Promise<Feedback[]> {
