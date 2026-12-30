@@ -210,3 +210,16 @@ Deno.test("rewrite delivery preserves the original delay windows", async () => {
     }
   }
 });
+
+Deno.test("the approved recipient matches PostgreSQL's canonical UUID representation", async () => {
+  const key = await signingKey("test-fixture");
+  const upper = { ...draft, userId: draft.userId.toUpperCase() };
+  const approval = await approve(key, upper, false);
+  const row = await submission(key, {
+    ...upper,
+    approval,
+    isAiRewritten: false,
+    delay: "immediate",
+  });
+  assert.equal(row?.user_id, draft.userId);
+});

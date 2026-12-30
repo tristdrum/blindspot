@@ -1,3 +1,4 @@
+import { anonymousPost } from './anonymous'
 import { supabase } from './supabase'
 
 export const signUp = async (email: string, password: string, metadata?: { nickname?: string }) => {
@@ -43,17 +44,10 @@ export const getCurrentUser = async () => {
 
 export const getUserNickname = async (userId: string): Promise<string | null> => {
   try {
-    // Use RPC function to get user nickname from auth metadata
-    // Returns NULL if user doesn't exist, nickname or 'someone' if user exists
-    const { data, error } = await supabase.rpc('get_user_nickname', { user_id: userId })
-    if (error) {
-      console.error('Error fetching user nickname:', error)
-      return null // Return null on error to trigger user existence check failure
-    }
-    return data // Will be null if user doesn't exist, string if user exists
-  } catch (error) {
-    console.error('Error fetching user nickname:', error)
-    return null // Return null on error to trigger user existence check failure
+    const { data } = await anonymousPost<string | null>('rest/v1/rpc/get_user_nickname', { user_id: userId })
+    return typeof data === 'string' ? data : null
+  } catch {
+    return null
   }
 }
 

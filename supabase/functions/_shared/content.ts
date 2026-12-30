@@ -81,13 +81,6 @@ export async function sealFeedbackContent(row: Row, codec = cipherstash) {
 
 export async function readFeedbackContent(row: Row, codec = cipherstash) {
   if (!row.content.startsWith(prefix)) {
-    // Explicitly time-limited by the deployment sequence. All writes seal.
-    if (
-      !row.content.startsWith("cs:") &&
-      Deno.env.get("FEEDBACK_BACKFILL_READS") === "true"
-    ) {
-      return row.content;
-    }
     throw new Error("Expected protected content");
   }
   try {

@@ -12,7 +12,7 @@ Keep dependencies pinned and both lockfiles current. Review major changes to Tai
 
 - Use the personal Supabase launcher `~/.local/bin/supabase-personal` for hosted operations on Trist's Mac. Verify project and organisation, then review a migration dry run. Do not reuse credentials from another account.
 - Only the Supabase URL and publishable key go into Vite. Keep provider, signing, mail and scheduler secrets out of source, logs, shell arguments and the client bundle. Never log feedback text.
-- Preserve the order and failure behaviour in [the function runbook](EDGE_FUNCTION_SETUP.md). Route all new submissions through signed review. Test with synthetic data and clean it up.
+- Preserve the order and failure behaviour in [the function runbook](EDGE_FUNCTION_SETUP.md). Use the public client without a sender session for nickname lookup, review and submission. Require signed review and CipherStash encryption on all inserts. Read feedback through the authenticated list function. Keep the digest notification-only. Test with synthetic data and clean it up.
 - Git deploys the frontend. Changes to Supabase functions, secrets or migrations require a separate release. Verify the domain and the deployed functions independently.
 
 ## Analytics

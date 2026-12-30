@@ -107,8 +107,8 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
               <div>
                 <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">anonymous feedback</h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  people can submit feedback completely anonymously. no accounts needed, 
-                  no tracking—just honest feedback delivered safely.
+                  you don’t need an account to give feedback. we don’t attach your name or track visits to the feedback form.
+                  leave out details that might give you away.
                 </p>
               </div>
               
@@ -123,8 +123,8 @@ export const About: React.FC<AboutProps> = ({ isFirstTime = false, onComplete })
               <div>
                 <h3 className="text-xl mb-3 text-gray-900 dark:text-gray-100">ai moderation</h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  all feedback is reviewed by ai to filter out spam and harmful content, 
-                  ensuring you receive thoughtful, constructive input.
+                  an ai provider reviews your draft for spam and harmful content. we encrypt the message before saving it
+                  and decrypt it when the recipient signs in to read it.
                 </p>
               </div>
             </div>
