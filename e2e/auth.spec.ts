@@ -4,10 +4,14 @@ import { mock, supabase, test, userId } from './fixtures'
 const email = 'sam@example.test'
 const checkEmail = '/rest/v1/rpc/check_email_exists'
 
-test('the landing page reveals the sign-up path with a mouse or touch', async ({ page, isMobile, baseURL }) => {
+test('the landing page reveals the sign-up path with a mouse or touch', async ({ page, isMobile, baseURL, activity }) => {
   const lookups = await mock(page, checkEmail, false)
   const links = await mock(page, '/auth/v1/otp', {})
-  await page.goto('/')
+  const sdk: string[] = []
+  page.on('request', request => {
+    if (/\/assets\/supabase-[\w-]+\.js$/.test(request.url())) sdk.push(request.url())
+  })
+  await page.goto('/?via=wa-08')
   const action = page.getByRole('button', { name: 'find your blindspots' })
   await expect(action).toBeInViewport()
   // Playwright's default visibility check treats zero opacity as visible.
@@ -16,6 +20,7 @@ test('the landing page reveals the sign-up path with a mouse or touch', async ({
   if (isMobile) await page.touchscreen.tap(60, 250)
   else await page.mouse.move(60, 250)
   await expect.poll(revealed).toBe(true)
+  expect(sdk).toHaveLength(0)
   await action.click()
   await expect(page).toHaveURL('/auth')
 
@@ -30,6 +35,16 @@ test('the landing page reveals the sign-up path with a mouse or touch', async ({
   expect(links).toHaveLength(1)
   expect(links[0].postDataJSON()).toMatchObject({ email, data: { nickname: 'sam', is_first_time: true } })
   expect(new URL(links[0].url()).searchParams.get('redirect_to')).toBe(`${baseURL}/auth`)
+  await page.getByRole('button', { name: 'back' }).click()
+  await page.getByRole('button', { name: 'send magic link' }).click()
+  await expect(page.getByRole('heading', { name: 'magic link sent' })).toBeVisible()
+  expect(links).toHaveLength(2)
+  const visitor = activity[0].postDataJSON().visitor
+  await expect.poll(() => activity.map(request => request.postDataJSON())).toEqual([
+    { event: 'page', source: 'wa-08', route: 'home', visitor },
+    { event: 'page', source: 'wa-08', route: 'auth', visitor },
+    { event: 'signup_requested', source: 'wa-08', route: 'auth', visitor },
+  ])
 })
 
 async function openSignIn(page: Page) {
@@ -65,7 +80,7 @@ test('theme choice survives direct visits to about and reset password', async ({
   await expect(page.getByText('password must be at least 6 characters')).toBeVisible()
 })
 
-test('sign in, view the personal link, manage feedback and sign out', async ({ page, baseURL }) => {
+test('sign in, view the personal link, manage feedback and sign out', async ({ page, baseURL, activity }) => {
   const user = { id: userId, email, user_metadata: { nickname: 'sam', is_first_time: false } }
   const logins = await mock(page, '/auth/v1/token', {
     access_token: 'mock-access', refresh_token: 'mock-refresh', expires_in: 3600, token_type: 'bearer', user,
@@ -102,6 +117,24 @@ test('sign in, view the personal link, manage feedback and sign out', async ({ p
   expect(logins).toHaveLength(1)
   expect(logins[0].postDataJSON()).toMatchObject({ email })
   await expect(page.locator('input[readonly]')).toHaveValue(`${baseURL}/love/${userId}`)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true })
+  })
+  await page.getByTitle('copy link', { exact: true }).click()
+  await page.getByTitle('copy message', { exact: true }).click()
+  await expect(page.getByText('message copied!')).toBeVisible()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+    document.execCommand = () => false
+  })
+  await page.getByTitle('copy link', { exact: true }).click()
+  await expect(page.getByText('failed to copy')).toBeVisible()
+  const visitor = activity[0].postDataJSON().visitor
+  const actions = activity.map(request => request.postDataJSON()).filter(data => data.event !== 'page')
+  expect(actions).toEqual(['dashboard', 'dashboard', 'link_copied', 'link_copied'].map(event => ({
+    event, source: 'direct', route: 'truth', visitor,
+  })))
+  expect(activity.every(request => !request.headers().authorization)).toBe(true)
   await expect(page.getByText(current.content)).toBeVisible()
   const updates = await mock(page, '/rest/v1/feedback', null, 204)
   const markRead = page.getByRole('button', { name: 'mark as read' })

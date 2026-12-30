@@ -9,7 +9,10 @@ export const userId = 'a728ac20-1355-4951-98e8-27af2081c62c'
 
 // Run the actual production bundle, including deep links, without a server.
 // Treat every unmocked API or external request as a test failure.
-export const test = base.extend({
+export const test = base.extend<{ activity: Request[] }>({
+  activity: [async ({ page }, run) => {
+    await run(await mock(page, '/functions/v1/activity', null, 204))
+  }, { auto: true }],
   page: async ({ page, context, baseURL }, run) => {
     if (!existsSync(join(dist, 'index.html'))) throw new Error('build dist before running browser tests')
     const errors: string[] = []

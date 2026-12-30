@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { recordAction } from '../lib/activity'
 import { Header } from './Header'
 import { getRandomPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
@@ -25,6 +26,7 @@ export const AuthForm: React.FC = () => {
   const nicknameTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   
   const emailRevision = useRef(0)
+  const signupRevision = useRef(0)
 
   // Field visibility state
   const [showNicknameField, setShowNicknameField] = useState(false)
@@ -136,7 +138,7 @@ export const AuthForm: React.FC = () => {
     } catch (error) {
       if (revision !== emailRevision.current) return
       console.error('Error checking user existence:', error)
-      setUserExists(false)
+      setUserExists(null)
       // Default to new user flow on error
       setShowNicknameField(true)
       setShowPasswordField(false)
@@ -202,14 +204,14 @@ export const AuthForm: React.FC = () => {
     if (lowercased.trim().length > 0) {
       nicknameTimeoutRef.current = setTimeout(() => {
         // For new users, show password field and submit button after nickname is complete
-        if (userExists === false) {
+        if (userExists !== true) {
           setShowPasswordField(true)
           setShowSubmitButton(true)
         }
       }, 500)
     } else {
       // Hide password and submit if nickname is empty
-      if (userExists === false) {
+      if (userExists !== true) {
         setShowPasswordField(false)
         setShowSubmitButton(false)
       }
@@ -254,6 +256,8 @@ export const AuthForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
+    const revision = emailRevision.current
     setLoading(true)
 
     try {
@@ -275,14 +279,21 @@ export const AuthForm: React.FC = () => {
         // New user - sign up flow
         if (password.trim()) {
           // Sign up with password
-          const { error } = await signUp(email, password, { nickname })
+          const { data, error } = await signUp(email, password, { nickname })
           if (error) throw error
+          // An empty identities list can be a duplicate signup disguised as success.
+          if (!data.user || data.user.identities?.length === 0) return
         } else {
           // Sign up with magic link
           const { error } = await signUpWithMagicLink(email, { nickname })
           if (error) throw error
           setSentEmail(email)
           setMagicLinkSent(true)
+        }
+        // Exclude failed lookups and resends from the same new-address check.
+        if (userExists === false && signupRevision.current !== revision) {
+          signupRevision.current = revision
+          recordAction('signup_requested')
         }
       }
     } catch (error) {

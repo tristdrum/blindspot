@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { recordAction } from './activity';
 
 export const SHARE_MESSAGE = `hey everyone,
 
@@ -101,47 +102,29 @@ export const generateShareUrl = (platform: string, url: string, message: string 
 };
 
 export const copyToClipboard = async (text: string): Promise<boolean> => {
-  try {
-    // Check if clipboard API is available
-    if (!navigator.clipboard) {
-      // Fallback for older browsers or non-HTTPS contexts
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        return true;
-      } catch (err) {
-        document.body.removeChild(textarea);
-        console.error('Fallback copy failed:', err);
-        return false;
-      }
-    }
-    
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (error) {
-    console.error('Failed to copy to clipboard:', error);
-    // Try fallback method
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
+  if (navigator.clipboard) {
     try {
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+      await navigator.clipboard.writeText(text);
+      recordAction('link_copied');
       return true;
-    } catch (err) {
-      document.body.removeChild(textarea);
-      console.error('All copy methods failed:', err);
-      return false;
+    } catch {
+      // Try the legacy fallback if the browser denied the clipboard write.
     }
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    const copied = document.execCommand('copy');
+    if (copied) recordAction('link_copied');
+    return copied;
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
   }
 };
 

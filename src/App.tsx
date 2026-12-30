@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { inject } from '@vercel/analytics'
-import { injectSpeedInsights } from '@vercel/speed-insights'
+import { recordPage, startInsights } from './lib/activity'
 import { LandingPage } from './components/LandingPage'
 import { ThemeProvider } from './components/theme-provider'
 import { AuthProvider } from './contexts/AuthProvider'
@@ -28,11 +27,12 @@ function Loading() {
 
 function AppContent() {
   const { user, loading, isFirstTime, completeAbout } = useAuth()
+  const location = useLocation()
 
+  useEffect(startInsights, [])
   useEffect(() => {
-    inject()
-    injectSpeedInsights()
-  }, [])
+    recordPage(location.pathname, location.search)
+  }, [location])
 
   if (loading) return <Loading />
 

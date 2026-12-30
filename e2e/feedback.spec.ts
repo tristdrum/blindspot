@@ -118,7 +118,7 @@ test('a missing recipient returns to the landing page', async ({ page }) => {
   await expect(page.getByText('user not found')).toBeVisible()
 })
 
-test('an interrupted share retries with the same approval', async ({ page }) => {
+test('an interrupted share retries with the same approval', async ({ page, activity }) => {
   const reviews = await mock(page, reviewPath, approval)
   const first = await mock(page, feedbackPath, { error: 'unavailable' }, 503)
   const input = await openForm(page)
@@ -133,6 +133,11 @@ test('an interrupted share retries with the same approval', async ({ page }) => 
   await expect(input).toHaveValue('')
   expect(reviews).toHaveLength(1)
   expect(first[0].postDataJSON()).toEqual(next[0].postDataJSON())
+  const visitor = activity[0].postDataJSON().visitor
+  await expect.poll(() => activity.map(request => request.postDataJSON())).toEqual([
+    { event: 'page', source: 'direct', route: 'love', visitor },
+    { event: 'feedback_sent', source: 'direct', route: 'love', visitor },
+  ])
 })
 
 test('an expired rewrite can be reviewed again as a new draft', async ({ page }) => {
