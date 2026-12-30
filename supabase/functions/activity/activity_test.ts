@@ -111,6 +111,27 @@ Deno.test("rejects extra fields, free text, unknown buckets and invalid IDs befo
   assert.equal(writes, 0);
 });
 
+Deno.test("legacy clients cannot record feedback pageviews or submissions", async () => {
+  let writes = 0;
+  for (
+    const [event, route] of [
+      ["page", "love"],
+      ["feedback_sent", "love"],
+      ["feedback_sent", "home"],
+      ["dashboard", "love"],
+    ]
+  ) {
+    const req = request({ ...page, event, route, source: "direct" });
+    const res = await handleActivity(req, key, () => {
+      writes++;
+      return Promise.resolve(Response.json(true));
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body, null);
+  }
+  assert.equal(writes, 0);
+});
+
 Deno.test("sends only bucket dimensions and an event-specific digest to the RPC", async () => {
   const tokens = new Map<string, string>();
   for (
@@ -119,13 +140,10 @@ Deno.test("sends only bucket dimensions and an event-specific digest to the RPC"
       ["page", "auth", "wa-08"],
       ["page", "about", "slack-all"],
       ["page", "reset", "direct"],
-      ["page", "love", "wa-01"],
       ["page", "other", "wa-08"],
       ["signup_requested", "auth", "slack-marketing"],
       ["dashboard", "truth", "slack-all"],
       ["link_copied", "truth", "wa-02"],
-      ["feedback_sent", "love", "wa-03"],
-      ["feedback_sent", "home", "wa-02"],
     ]
   ) {
     const req = request({ ...page, event, route, source });
@@ -138,9 +156,7 @@ Deno.test("sends only bucket dimensions and an event-specific digest to the RPC"
       assert.deepEqual(data, {
         p_token: token,
         p_event: event,
-        p_source: ["love", "other"].includes(route) || event === "feedback_sent"
-          ? "direct"
-          : source,
+        p_source: route === "other" ? "direct" : source,
         p_route: event === "page" ? route : "all",
       });
       return Promise.resolve(Response.json(true));
@@ -148,7 +164,7 @@ Deno.test("sends only bucket dimensions and an event-specific digest to the RPC"
     assert.equal(res.status, 204);
     assert.equal(res.body, null);
   }
-  assert.equal(new Set(tokens.values()).size, 5);
+  assert.equal(new Set(tokens.values()).size, 4);
 });
 
 Deno.test("reports limits and fails closed without exposing database details", async () => {

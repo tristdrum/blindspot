@@ -10,8 +10,7 @@ with bounds as (
     max(events) filter (where event = 'page') as pageviews,
     max(events) filter (where event = 'signup_requested') as signup_requests,
     max(browsers) filter (where event = 'dashboard') as dashboard_browsers,
-    max(browsers) filter (where event = 'link_copied') as link_copiers,
-    max(events) filter (where event = 'feedback_sent') as successful_shares
+    max(browsers) filter (where event = 'link_copied') as link_copiers
   from public.activity_daily
   where route = 'all' and day >= (select today - 8 from bounds)
   group by day, source
@@ -35,7 +34,7 @@ select d.day, d.day=(select today from bounds) as partial_day,
   coalesce(c.confirmations,0) as confirmations,
   coalesce(t.dashboard_browsers,0) as dashboard_browsers,
   coalesce(t.link_copiers,0) as link_copiers,
-  coalesce(t.successful_shares,0) as successful_shares,
+  coalesce(f.submissions,0) as successful_shares,
   coalesce((select jsonb_object_agg(s.source,jsonb_strip_nulls(to_jsonb(s)-'day'-'source'))
     from totals s where s.day=d.day and s.source <> 'all'), '{}'::jsonb) as sources,
   coalesce((select jsonb_object_agg(route, jsonb_build_array(browsers,events))
@@ -43,6 +42,7 @@ select d.day, d.day=(select today from bounds) as partial_day,
     and route <> 'all'), '{}'::jsonb) as routes_browsers_and_views
 from dates d
 left join totals t on t.day=d.day and t.source='all'
+left join activity_private.feedback_daily f on f.day=d.day
 left join accounts a on a.day=d.day
 left join confirmations c on c.day=d.day
 order by d.day desc;

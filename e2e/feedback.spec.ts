@@ -133,11 +133,10 @@ test('an interrupted share retries with the same approval', async ({ page, activ
   await expect(input).toHaveValue('')
   expect(reviews).toHaveLength(1)
   expect(first[0].postDataJSON()).toEqual(next[0].postDataJSON())
-  const visitor = activity[0].postDataJSON().visitor
-  await expect.poll(() => activity.map(request => request.postDataJSON())).toEqual([
-    { event: 'page', source: 'direct', route: 'love', visitor },
-    { event: 'feedback_sent', source: 'direct', route: 'love', visitor },
-  ])
+  expect(activity).toHaveLength(0)
+  expect(await page.evaluate(() => [
+    'vaq' in window, 'siq' in window, 'blindspot-visitor' in localStorage,
+  ])).toEqual([false, false, false])
 })
 
 test('an expired rewrite can be reviewed again as a new draft', async ({ page }) => {

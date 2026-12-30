@@ -1,14 +1,8 @@
 import { database, publicKey } from "../_shared/feedback.ts";
 
 const origins = ["https://blindspot.ltd", "https://www.blindspot.ltd"];
-const events = [
-  "page",
-  "signup_requested",
-  "dashboard",
-  "link_copied",
-  "feedback_sent",
-];
-const routes = ["home", "auth", "about", "truth", "reset", "love", "other"];
+const events = ["page", "signup_requested", "dashboard", "link_copied"];
+const routes = ["home", "auth", "about", "truth", "reset", "other"];
 const source = /^(wa-0[1-8]|slack-all|slack-marketing|direct)$/;
 const uuid =
   /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
@@ -77,11 +71,9 @@ export async function handleActivity(
       "SHA-256",
       new TextEncoder().encode(body.event + ":" + body.visitor.toLowerCase()),
     );
-    const unattributed = body.event === "feedback_sent" ||
-      body.route === "love" || body.route === "other";
     const result = await write("rpc/record_activity", {
       p_event: body.event,
-      p_source: unattributed ? "direct" : body.source,
+      p_source: body.route === "other" ? "direct" : body.source,
       p_route: body.event === "page" ? body.route : "all",
       p_token: btoa(String.fromCharCode(...new Uint8Array(digest))),
     });
