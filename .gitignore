@@ -25,3 +25,10 @@ dist-ssr
 .env
 .claude/settings.local.json
 supabase/.temp/
+
+.env.*
+!.env.example
+.vercel/
+*.tsbuildinfo
+test-results/
+playwright-report/

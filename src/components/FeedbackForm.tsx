@@ -11,6 +11,10 @@ import { useToast } from '../hooks/useToast'
 
 export const FeedbackForm: React.FC = () => {
   const { userId } = useParams<{ userId: string }>()
+  return <RecipientForm key={userId} userId={userId!} />
+}
+
+function RecipientForm({ userId }: { userId: string }) {
   const { user: currentUser } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
@@ -28,7 +32,8 @@ export const FeedbackForm: React.FC = () => {
   const [reviewedContent, setReviewedContent] = useState('')
   const [approvedReviews, setApprovedReviews] = useState<Map<string, AIReviewResult>>(new Map())
   const [nickname, setNickname] = useState('someone')
-  const [buttonWasShown, setButtonWasShown] = useState(false)
+  const busy = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const [currentLoadingMessage, setCurrentLoadingMessage] = useState(0)
   const [isValidatingUser, setIsValidatingUser] = useState(true)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -49,12 +54,12 @@ export const FeedbackForm: React.FC = () => {
 
   // Helper functions for approval cache
   const getCachedApproval = (content: string): AIReviewResult | null => {
-    return approvedReviews.get(content.trim()) || null
+    return approvedReviews.get(content) || null
   }
 
   const cacheApproval = (content: string, review: AIReviewResult) => {
     if (review.approved) {
-      setApprovedReviews(prev => new Map(prev.set(content.trim(), review)))
+      setApprovedReviews(prev => new Map(prev).set(content, review))
     }
   }
 
@@ -64,26 +69,22 @@ export const FeedbackForm: React.FC = () => {
 
   // Check user existence and fetch nickname on component mount
   useEffect(() => {
-    if (userId) {
-      const validateUserAndGetNickname = async () => {
-        try {
-          const nickname = await getUserNickname(userId)
-          if (nickname === null) {
-            toast.error('user not found')
-            navigate('/')
-            return
-          }
-          setNickname(nickname)
-          
-          // update page title for this specific feedback page
-          document.title = `share feedback with ${nickname} - blindspot`
-        } finally {
-          setIsValidatingUser(false)
-        }
+    let active = true
+    const previousTitle = document.title
+    getUserNickname(userId).then(name => {
+      if (!active) return
+      if (name === null) {
+        toast.error('user not found')
+        navigate('/')
+        return
       }
-      validateUserAndGetNickname()
-    } else {
+      setNickname(name)
+      document.title = `share feedback with ${name} - blindspot`
       setIsValidatingUser(false)
+    })
+    return () => {
+      active = false
+      document.title = previousTitle
     }
   }, [userId, navigate, toast])
 
@@ -95,10 +96,10 @@ export const FeedbackForm: React.FC = () => {
     if (textareaRef.current) {
       // Capture current scroll position to prevent viewport jumping
       const currentScrollY = window.scrollY
-      
+
       textareaRef.current.style.height = 'auto'
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px'
-      
+
       // Restore scroll position to prevent jumping when textarea grows
       window.scrollTo(0, currentScrollY)
     }
@@ -117,19 +118,6 @@ export const FeedbackForm: React.FC = () => {
     }
   }, [aiReview])
 
-  // Track when submit button first appears (no scrolling)
-  useEffect(() => {
-    const shouldShowButton = form.content.trim().length >= 10
-    
-    if (shouldShowButton && !buttonWasShown) {
-      setButtonWasShown(true)
-      // No scrolling - just track button visibility
-    } else if (!shouldShowButton && buttonWasShown) {
-      // Reset when content goes below threshold
-      setButtonWasShown(false)
-    }
-  }, [form.content, buttonWasShown])
-
   // Cycle through loading messages when AI is reviewing
   useEffect(() => {
     if (!loading) return
@@ -141,20 +129,13 @@ export const FeedbackForm: React.FC = () => {
     return () => clearInterval(interval)
   }, [loading, loadingMessages.length])
 
-  // Reset loading message when loading stops
-  useEffect(() => {
-    if (!loading) {
-      setCurrentLoadingMessage(0)
-    }
-  }, [loading])
-
   // Detect OS for keyboard shortcut
   const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
   const shortcutKey = isMac ? 'cmd' : 'ctrl'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!userId) {
       toast.error('invalid feedback link')
       return
@@ -165,12 +146,17 @@ export const FeedbackForm: React.FC = () => {
       return
     }
 
+    if (busy.current) return
+    busy.current = true
+    setCurrentLoadingMessage(0)
     setLoading(true)
 
     try {
       // If no AI review yet, get it
       if (!aiReview) {
-        const review = await getInstantReview(form.content)
+        const review = await getInstantReview(form.content, userId)
+        if (textareaRef.current?.value !== form.content) return
+        setUsedAiRewrite(false)
         setAiReview(review)
         setAiSuggestedContent(review.suggestedContent || form.content)
         setReviewedContent(form.content)
@@ -181,16 +167,30 @@ export const FeedbackForm: React.FC = () => {
       }
 
       // If AI review exists and is approved, submit
-      if (aiReview.approved) {
+      if (aiReview.approved && aiReview.approval && reviewedContent === form.content) {
         const { error } = await submitFeedback(userId, {
           ...form,
           content: form.content,
           useAI: false, // AI processing already done
           isAiRewritten: usedAiRewrite
-        })
-        if (error) throw error
-        
+        }, aiReview.approval)
+        if (error) {
+          // Only a definitive rejection invalidates the proof. A lost response
+          // can follow a committed insert, so retry with the original ID.
+          if (error.context?.status === 400 && textareaRef.current?.value === form.content) {
+            setAiReview(null)
+            setUsedAiRewrite(false)
+            setUserOriginalContent('')
+            setUserOriginalReview(null)
+            setAiSuggestedContent('')
+            setReviewedContent('')
+            clearCache()
+          }
+          throw error
+        }
+
         toast.shared()
+        if (textareaRef.current?.value !== form.content) return
         setForm({ content: '', useAI: false, delay: 'immediate' })
         setAiReview(null)
         setAiSuggestedContent('')
@@ -204,10 +204,10 @@ export const FeedbackForm: React.FC = () => {
         toast.error('please improve your feedback based on the AI suggestions')
         setLoading(false)
       }
-    } catch (error) {
-      console.error('Error:', error)
+    } catch {
       toast.error('an error occurred')
     } finally {
+      busy.current = false
       setLoading(false)
     }
   }
@@ -217,17 +217,15 @@ export const FeedbackForm: React.FC = () => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault()
-        // Only trigger if form has enough content and isn't loading
-        if (form.content.trim().length >= 10 && !loading) {
-          const syntheticEvent = { preventDefault: () => {} } as React.FormEvent
-          handleSubmit(syntheticEvent)
+        if (!e.repeat && (textareaRef.current?.value.trim().length ?? 0) >= 10) {
+          formRef.current?.requestSubmit()
         }
       }
     }
 
     document.addEventListener('keydown', handleGlobalKeyDown)
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
-  }, [form.content, loading, handleSubmit])
+  }, [])
 
   const delayOptions = [
     { value: 'immediate', label: 'immediate' },
@@ -275,11 +273,11 @@ export const FeedbackForm: React.FC = () => {
               show truth in love to <span className="text-blue-600 dark:text-blue-400">{nickname}</span>
             </h1>
           </div>
-          
+
           {/* Form */}
           <div className="px-8 pb-4 pt-4 relative">
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
+
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
             {/* Feedback Content */}
             <div>
               <div className="mb-4">
@@ -321,7 +319,7 @@ export const FeedbackForm: React.FC = () => {
                 value={form.content}
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
-                  
+
                   // Check if new content has cached approval first
                   const cachedReview = getCachedApproval(e.target.value)
                   if (cachedReview) {
@@ -333,7 +331,7 @@ export const FeedbackForm: React.FC = () => {
                     setAiSuggestedContent('')
                     return
                   }
-                  
+
                   // Only clear AI review if user modifies the rewritten content
                   if (usedAiRewrite && e.target.value !== aiSuggestedContent) {
                     setAiReview(null)
@@ -344,12 +342,6 @@ export const FeedbackForm: React.FC = () => {
                     setReviewedContent('')
                   }
                   setAiSuggestedContent('')
-                }}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                    e.preventDefault()
-                    handleSubmit(e as unknown as React.FormEvent)
-                  }
                 }}
                 style={{ minHeight: '150px', overflow: 'hidden' }}
                 className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-300"
@@ -422,7 +414,8 @@ export const FeedbackForm: React.FC = () => {
                               setAiSuggestedContent(aiReview.suggestedContent!)
                               setUsedAiRewrite(true)
                               // Keep approved status but hide suggestion box by clearing suggestedContent
-                              setAiReview({ ...aiReview, approved: true, suggestedContent: '' })
+                              setReviewedContent(aiReview.suggestedContent!)
+                              setAiReview({ ...aiReview, approved: true, approval: aiReview.rewriteApproval, suggestedContent: '' })
                             }}
                             className="text-xs text-blue-600 dark:text-blue-400 text-link-blue"
                           >

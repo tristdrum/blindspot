@@ -1,19 +1,27 @@
-import { UserWithFeedback } from "./types.ts";
+import type { DigestEmail } from "./types.ts";
 
-const generateFeedbackHtml = (user: UserWithFeedback): string => {
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export const renderFeedbackDigestEmail = (user: DigestEmail): string => {
   const feedbackCount = user.feedbacks.length;
-  const greeting = user.nickname ? `hi ${user.nickname},` : "hi,";
-  const subtitle =
-    feedbackCount === 1
-      ? "Someone shared feedback with you:"
-      : `${feedbackCount} people shared feedback with you:`;
+  const greeting = user.nickname ? `hi ${escapeHtml(user.nickname)},` : "hi,";
+  const subtitle = feedbackCount === 1
+    ? "Someone shared feedback with you:"
+    : `${feedbackCount} people shared feedback with you:`;
 
   const feedbackItems = user.feedbacks
     .map(
       (feedback, index) => `
     <div style="text-align: left; margin-bottom: 0;">
       <p style="font-size: 16px; color: #374151; margin: 16px 0; line-height: 1.6; font-style: italic; padding-left: 16px; border-left: 2px solid #e5e7eb;">
-        "${feedback.content}"
+        "${escapeHtml(feedback.content)}"
       </p>
       ${
         index < user.feedbacks.length - 1
@@ -21,7 +29,7 @@ const generateFeedbackHtml = (user: UserWithFeedback): string => {
           : ""
       }
     </div>
-  `
+  `,
     )
     .join("");
 
@@ -66,8 +74,4 @@ const generateFeedbackHtml = (user: UserWithFeedback): string => {
     </body>
     </html>
   `;
-};
-
-export const renderFeedbackDigestEmail = (user: UserWithFeedback): string => {
-  return generateFeedbackHtml(user);
 };

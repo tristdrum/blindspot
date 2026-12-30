@@ -1,89 +1,27 @@
 # blindspot
 
-> _"Faithful are the wounds of a friend." — Proverbs 27:6_
+> “Faithful are the wounds of a friend.” — Proverbs 27:6
 
-blindspot is a free, mobile-friendly web app for sharing **anonymous, thoughtful feedback** that help people spot blind spots and grow.  
-Built with **Supabase (PostgreSQL + Auth)**, Vite + React + TypeScript, Tailwind CSS, and a lightweight AI review powered by Together AI / OpenRouter.
+[Blindspot](https://www.blindspot.ltd) lets people ask for honest anonymous feedback. A recipient shares a personal link. The writer reviews their message and can choose immediate delivery, about a week, or about a month. Recipients can search, favourite and archive messages and manage digest preferences.
 
----
+## Development
 
-## ✨ Core Idea
+The app uses React 19, Vite 8, TypeScript, Tailwind, Supabase and Vercel. Use Node 24 and Deno 2.
 
-1. **One personal link** per user.
-2. Anyone can share **feedback** (anonymous, 15 s).
-3. An **Instant Review** step uses a free LLM to keep feedback constructive & block hate-speech.
-4. Optional delivery delay (immediate / 1 week / 1 month).
-5. Recipient sees feedback once at least _N_ unique senders have shared (safety).
-6. Dark-mode by default (system theme, manual toggle).
-7. Everything is—and always will be—**free**. _Soli Deo Gloria._
-
----
-
-## ✅ Implemented So Far
-
-| Area                         | Status | Notes                              |
-| ---------------------------- | ------ | ---------------------------------- |
-| Auth (email / password)      | ✔      | Supabase Auth                      |
-| Dashboard                    | ✔      | Stats, copy-link, dark-mode        |
-| Public feedback form         | ✔      | Instant Review, delay, AI approval |
-| RLS-secured `feedback` table | ✔      | UUID PKs, policies set             |
-| Responsive UI                | ✔      | Tailwind, theme provider           |
-| Dark / light / system        | ✔      | Toggle component                   |
-
----
-
-## 🗺️ Project Structure
-
-```
-src/
-  components/      reusable UI
-  lib/             Supabase + AI helpers
-  types/           shared TS types
-  App.tsx          router & theme
-supabase/
-  migrations/      SQL schema & RLS
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run check
 ```
 
----
+No live account is needed. The check runs ESLint, TypeScript, Deno checks and tests, and offline Playwright scenarios for desktop and mobile Chromium. Browser tests serve the production bundle with mocked services. The build checks the initial script budget and rejects server-only AI configuration. Use `npm run test:edge` or `npm run test:e2e` for a focused run.
 
-## 🔧 Local Setup
+For a real frontend build, set the two public variables in [.env.example](.env.example) and run `npm run build`. Vercel builds from source. The test command rebuilds `dist` with fixtures, so never publish its output.
 
-```bash
-# 1. clone & install
-git clone https://github.com/tristdrum/blindspot.git
-cd blindspot
-npm install
+## How it works
 
-# 2. copy env vars
-cp .env.example .env
-# fill in: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_TOGETHER_API_KEY
+- Anonymous landing visits skip account initialisation. Signed-in sessions, auth callbacks and protected pages load Supabase as needed.
+- [Review and submission](EDGE_FUNCTION_SETUP.md) run in Supabase Edge Functions. OpenAI Decisions classifies messages. Optional rewrites use Responses. Provider failures fall back to Groq and then Together.
+- Postgres enforces recipient visibility and delivery timing. The hourly digest checks local notification time, opt-in status and unread items. The browser never sends mail.
 
-# 3. start dev server
-npm run dev
-```
-
----
-
-## 🚀 Build & Deploy
-
-```bash
-npm run build        # creates dist/
-supabase db push     # run SQL in migrations/
-# host dist/ on Vercel / Netlify / Supabase Storage
-```
-
-Point blindspot.ltd (or any domain) to the deployed frontend.
-Supabase handles the API, DB, and Auth out of the box.
-
----
-
-## 🤝 Contributing
-
-The repo is public—PRs welcome.
-A tiny GitHub logo appears in the footer to hint at the source.
-
----
-
-## 📜 License
-
-Functional Source License, Version 1.1, Apache 2.0 Future License — see LICENSE.
+See [AGENTS.md](AGENTS.md) for project conventions and [LICENSE.md](LICENSE.md) for the Functional Source License.

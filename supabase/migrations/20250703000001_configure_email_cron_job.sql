@@ -9,21 +9,8 @@ CREATE EXTENSION IF NOT EXISTS pg_net;
 GRANT USAGE ON SCHEMA cron TO postgres;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
 
--- Create the cron job to run every hour
--- The job calls our Edge Function with the current hour as a parameter
-SELECT cron.schedule(
-  'send-feedback-email-digests', -- Job name
-  '0 * * * *', -- Run at the start of every hour
-  $$
-  select
-  net.http_post(
-      url:='https://qhporcxkujdqindxevyn.supabase.co/functions/v1/send-feedback-digest',
-      headers:=jsonb_build_object('Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFocG9yY3hrdWpkcWluZHhldnluIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MDk0MTg0MCwiZXhwIjoyMDY2NTE3ODQwfQ.8s6vGwfK_-Js4nb-QKUGZWEYxLgUOpH3oF9LO6zyLMU'), 
-      timeout_milliseconds:=5000
-  ) as request_id;
-  $$
-);
-
+-- A later migration provisions the Vault-backed scheduler. Do not put
+-- credentials into cron.job or the cron history even on new installs.
 -- Create a function to manually trigger email digest for testing
 CREATE OR REPLACE FUNCTION trigger_email_digest_manually(p_hour integer DEFAULT NULL)
 RETURNS bigint

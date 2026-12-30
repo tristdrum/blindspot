@@ -3,15 +3,20 @@ import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiv
 import { Feedback } from '../types/database'
 import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X, Users, Star } from 'lucide-react'
 import { Header } from './Header'
+import SettingsDropdown from './SettingsDropdown'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../contexts/AuthContext'
 import { SHARE_MESSAGE } from '../lib/sharing'
-import { getUserNickname } from '../lib/auth'
 import { SocialShareChecklist } from './SocialShareChecklist'
 import { CopyButton } from './CopyButton'
 import { DeleteConfirmationModal } from './DeleteConfirmationModal'
 import { HelpTooltip } from './HelpTooltip'
 import { useNotificationPreferences } from '../contexts/NotificationPreferencesContext'
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+})
+const formatDate = (date: string) => dateFormatter.format(new Date(date)).toLowerCase()
 
 interface DashboardProps {
   userId: string
@@ -26,15 +31,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [showArchived, setShowArchived] = useState(false)
   const [showFavsOnly, setShowFavsOnly] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [fullMessage, setFullMessage] = useState(`${SHARE_MESSAGE}\n\n`)
-  const [originalMessage, setOriginalMessage] = useState('')
   const [isMessageModified, setIsMessageModified] = useState(false)
   const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [feedbackToDelete, setFeedbackToDelete] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
-  const [nickname, setNickname] = useState('someone')
+  const name = user?.user_metadata?.nickname
+  const nickname = typeof name === 'string' && name ? name : 'someone'
   const [showEncouragement, setShowEncouragement] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -43,13 +47,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   const shareUrl = `${window.location.origin}/love/${userId}`
 
-  // Initialize fullMessage with shareUrl and nickname
-  useEffect(() => {
-    const messageWithNickname = SHARE_MESSAGE.replace('<username>', nickname || 'blindspot user');
-    const initialMessage = `${messageWithNickname}\n\n${shareUrl}`;
-    setFullMessage(initialMessage);
-    setOriginalMessage(initialMessage);
-  }, [shareUrl, nickname])
+  const originalMessage = SHARE_MESSAGE.replace('<username>', nickname) + '\n\n' + shareUrl
+  const [fullMessage, setFullMessage] = useState(originalMessage)
 
   // Helper function to extract and restore URLs
   const withUrlsPreserved = useCallback((text: string, processor: (text: string) => string): string => {
@@ -292,26 +291,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }, [getTextareaDimensions]);
 
 
-  // Fetch nickname on component mount
-  useEffect(() => {
-    const fetchNickname = async () => {
-      try {
-        const fetchedNickname = await getUserNickname(userId)
-        if (fetchedNickname) {
-          setNickname(fetchedNickname)
-        }
-      } catch (error) {
-        console.error('Error fetching nickname:', error)
-      }
-    }
-    
-    fetchNickname()
-  }, [userId])
-
   useEffect(() => {
     const loadData = async () => {
       try {
-        console.log('Loading data for userId:', userId)
         const [feedbackResult, archivedResult] = await Promise.all([
           getFeedback(userId),
           getArchivedFeedback(userId)
@@ -328,9 +310,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
         setFeedback(feedbackResult.data || [])
         setArchivedFeedback(archivedResult.data || [])
-        console.log('Loaded feedback:', feedbackResult.data?.length || 0)
-        console.log('Loaded archived feedback:', archivedResult.data?.length || 0)
-        console.log('Archived data:', archivedResult.data)
       } catch (error) {
         console.error('Error loading data:', error)
         toast.failed()
@@ -498,19 +477,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
 
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    const formatted = date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
-    })
-    // Convert to lowercase to remove capitals from month and AM/PM
-    return formatted.toLowerCase()
-  }
-
   // Filter feedback based on favorites and search
   const filteredFeedback = useMemo(() => {
     let filtered = showFavsOnly ? feedback.filter(f => f.is_favorite) : feedback;
@@ -527,7 +493,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-app-gradient transition-colors">
-        <Header showSignOut={true} user={user} showAbout={true} />
+        <Header settings={<SettingsDropdown user={user} />} showAbout />
 
         <div className="flex items-center justify-center h-screen">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -538,7 +504,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
 
   return (
     <div className="min-h-screen bg-app-gradient transition-colors">
-      <Header showSignOut={true} user={user} showAbout={true} />
+      <Header settings={<SettingsDropdown user={user} />} showAbout />
 
       <main className="max-w-4xl mx-auto px-4 py-8 pt-20">
       <div className="space-y-8">

@@ -1,45 +1,43 @@
-export const createResendClient = () => {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not set");
-  }
-  return { apiKey };
-};
+export type SendEmail = (message: {
+  to: string;
+  subject: string;
+  html: string;
+  feedbackIds: string[];
+}) => Promise<boolean>;
 
-export const sendEmail = async (
-  resendClient: { apiKey: string },
-  to: string,
-  subject: string,
-  html: string,
-  replyTo?: string
-) => {
-  const from = "blindspot <feedback@updates.blindspot.ltd>";
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
+export function createResendClient(apiKey: string, request = fetch): SendEmail {
+  return async ({ to, subject, html, feedbackIds }) => {
+    // A repeated invocation after an interrupted status update should not resend the same digest.
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(feedbackIds.join(",")),
+    );
+    const key = Array.from(
+      new Uint8Array(hash),
+      (byte) => byte.toString(16).padStart(2, "0"),
+    ).join("");
+    const response = await request("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${resendClient.apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
+        "Idempotency-Key": `digest/${key}`,
       },
       body: JSON.stringify({
-        from,
+        from: "blindspot <feedback@updates.blindspot.ltd>",
         to,
         subject,
         html,
-        reply_to: replyTo || "support@updates.blindspot.ltd",
+        reply_to: "support@updates.blindspot.ltd",
       }),
+      signal: AbortSignal.timeout(10_000),
     });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`HTTP ${response.status}: ${errorData}`);
+    // Provider errors can include addresses or message bodies.
+    await response.body?.cancel();
+    // A concurrent send or temporary outage must leave the items pending.
+    if ([408, 409, 429].includes(response.status) || response.status >= 500) {
+      throw new Error("digest delivery deferred");
     }
-
-    const data = await response.json();
-    return { success: true, data };
-  } catch (error) {
-    console.error("Error sending email:", error);
-    return { success: false, error: error.message };
-  }
-};
+    return response.ok;
+  };
+}

@@ -1,25 +1,11 @@
 import { supabase } from './supabase'
-import { FeedbackForm } from '../types'
+import type { FeedbackForm } from '../types'
 
-export const submitFeedback = async (userId: string, feedback: FeedbackForm) => {
-  const randomHours = () => (Math.random() * 96 - 48) * 60 * 60 * 1000
-  
-  const delayMap = {
-    immediate: new Date().toISOString(),
-    '1week': new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + randomHours()).toISOString(),
-    '1month': new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 + randomHours()).toISOString(),
-  }
-
-  const { data, error } = await supabase
-    .from('feedback')
-    .insert({
-      user_id: userId,
-      content: feedback.content,
-      is_ai_rewritten: feedback.isAiRewritten || false,
-      deliver_at: delayMap[feedback.delay],
-    })
-
-  return { data, error }
+export const submitFeedback = async (userId: string, feedback: FeedbackForm, approval: string) => {
+  const { content, delay, isAiRewritten = false } = feedback
+  return supabase.functions.invoke('submit-feedback', {
+    body: { userId, content, delay, isAiRewritten, approval },
+  })
 }
 
 export const getFeedback = async (userId: string) => {
@@ -49,7 +35,7 @@ export const getFeedbackStats = async (userId: string) => {
   
   const { data, error } = await supabase
     .from('feedback')
-    .select('id, is_read, deliver_at')
+    .select('is_read, deliver_at')
     .eq('user_id', userId)
     .is('deleted_at', null)
     .is('archived_at', null)

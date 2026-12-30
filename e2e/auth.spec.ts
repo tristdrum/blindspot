@@ -1,0 +1,141 @@
+import { expect, type Page } from '@playwright/test'
+import { mock, supabase, test, userId } from './fixtures'
+
+const email = 'sam@example.test'
+const checkEmail = '/rest/v1/rpc/check_email_exists'
+
+test('the landing page reveals the sign-up path with a mouse or touch', async ({ page, isMobile, baseURL }) => {
+  const lookups = await mock(page, checkEmail, false)
+  const links = await mock(page, '/auth/v1/otp', {})
+  await page.goto('/')
+  const action = page.getByRole('button', { name: 'find your blindspots' })
+  await expect(action).toBeInViewport()
+  // Playwright's default visibility check treats zero opacity as visible.
+  const revealed = () => action.evaluate(link => link.checkVisibility({ checkOpacity: true }))
+  expect(await revealed()).toBe(false)
+  if (isMobile) await page.touchscreen.tap(60, 250)
+  else await page.mouse.move(60, 250)
+  await expect.poll(revealed).toBe(true)
+  await action.click()
+  await expect(page).toHaveURL('/auth')
+
+  await page.locator('input[type=email]').fill(email)
+  const nickname = page.getByPlaceholder('enter your nickname')
+  await nickname.fill('Sam')
+  await expect(nickname).toHaveValue('sam')
+  expect(lookups[0].postDataJSON()).toEqual({ user_email: email })
+  await page.getByRole('button', { name: 'send magic link' }).click()
+  await expect(page.getByRole('heading', { name: 'magic link sent' })).toBeVisible()
+  await expect(page.getByText(email)).toBeVisible()
+  expect(links).toHaveLength(1)
+  expect(links[0].postDataJSON()).toMatchObject({ email, data: { nickname: 'sam', is_first_time: true } })
+  expect(new URL(links[0].url()).searchParams.get('redirect_to')).toBe(`${baseURL}/auth`)
+})
+
+async function openSignIn(page: Page) {
+  await mock(page, checkEmail, true)
+  await page.goto('/truth')
+  await expect(page).toHaveURL('/auth')
+  await page.locator('input[type=email]').fill(email)
+  await expect(page.getByRole('button', { name: 'forgot password?' })).toBeVisible()
+}
+
+test('password recovery sends the correct return address', async ({ page, baseURL }) => {
+  const resets = await mock(page, '/auth/v1/recover', {})
+  await openSignIn(page)
+  await page.getByRole('button', { name: 'forgot password?' }).click()
+  await expect(page.getByRole('heading', { name: 'password reset email sent' })).toBeVisible()
+  expect(resets).toHaveLength(1)
+  expect(resets[0].postDataJSON()).toMatchObject({ email })
+  expect(new URL(resets[0].url()).searchParams.get('redirect_to')).toBe(`${baseURL}/reset-password`)
+  await page.getByRole('button', { name: 'back' }).click()
+  await expect(page.locator('input[type=email]')).toHaveValue(email)
+})
+
+test('theme choice survives direct visits to about and reset password', async ({ page }) => {
+  await page.goto('/about')
+  await expect(page.getByRole('heading', { name: 'about blindspot' })).toBeVisible()
+  await page.getByTitle('switch to light mode').click()
+  await expect(page.locator('html')).toHaveClass(/\blight\b/)
+  await page.goto('/reset-password')
+  await expect(page.getByRole('heading', { name: 'reset password' })).toBeVisible()
+  await expect(page.locator('html')).toHaveClass(/\blight\b/)
+  await page.locator('input[type=password]').fill('short')
+  await page.getByRole('button', { name: 'update password' }).click()
+  await expect(page.getByText('password must be at least 6 characters')).toBeVisible()
+})
+
+test('sign in, view the personal link, manage feedback and sign out', async ({ page, baseURL }) => {
+  const user = { id: userId, email, user_metadata: { nickname: 'sam', is_first_time: false } }
+  const logins = await mock(page, '/auth/v1/token', {
+    access_token: 'mock-access', refresh_token: 'mock-refresh', expires_in: 3600, token_type: 'bearer', user,
+  })
+  const logouts = await mock(page, '/auth/v1/logout', {})
+  await mock(page, '/rest/v1/rpc/get_user_nickname', 'sam')
+  await mock(page, '/rest/v1/user_preferences', {
+    timezone: 'Africa/Johannesburg', email_notifications_enabled: true, notification_time: '07:00:00',
+  })
+  await mock(page, '/rest/v1/user_share_history', [])
+  const current = {
+    id: 'ce259933-8466-48fe-a272-a602f967dc52',
+    user_id: userId, content: 'thanks for listening', is_read: false, deliver_at: '2025-01-01T12:00:00Z',
+  }
+  const archived = {
+    ...current, id: '205fe838-abd7-4158-98ac-1106c774fe64',
+    content: 'keep asking questions', is_read: true, archived_at: '2025-02-01T12:00:00Z',
+  }
+  await page.route(`${supabase}/rest/v1/feedback*`, route => {
+    const query = new URL(route.request().url()).searchParams
+    const row = query.get('archived_at') === 'not.is.null' ? archived : current
+    return route.fulfill({ json: query.get('user_id') === `eq.${userId}` ? [row] : [] })
+  })
+
+  await openSignIn(page)
+  await page.locator('input[type=password]').fill('offline-test-only')
+  await page.getByRole('button', { name: 'sign in' }).click()
+  await expect(page).toHaveURL('/truth')
+  const dashboard = page.getByRole('heading', { name: "sam's dashboard" })
+  await expect(dashboard).toBeVisible()
+  await page.goto('/auth')
+  await expect(page).toHaveURL('/truth')
+  await expect(dashboard).toBeVisible()
+  expect(logins).toHaveLength(1)
+  expect(logins[0].postDataJSON()).toMatchObject({ email })
+  await expect(page.locator('input[readonly]')).toHaveValue(`${baseURL}/love/${userId}`)
+  await expect(page.getByText(current.content)).toBeVisible()
+  const updates = await mock(page, '/rest/v1/feedback', null, 204)
+  const markRead = page.getByRole('button', { name: 'mark as read' })
+  await markRead.click()
+  await expect(markRead).toHaveCount(0)
+  expect(updates).toHaveLength(1)
+  expect(updates[0].method()).toBe('PATCH')
+  expect(updates[0].postDataJSON()).toEqual({ is_read: true })
+  expect(new URL(updates[0].url()).searchParams.get('id')).toBe(`eq.${current.id}`)
+
+  await page.getByRole('button', { name: 'show archive (1)' }).click()
+  await expect(page.getByRole('button', { name: 'hide archive' })).toBeVisible()
+  await page.getByTitle('search', { exact: true }).click()
+  await page.getByPlaceholder('search').fill('questions')
+  await expect(page.getByText(current.content)).toHaveCount(0)
+  await expect(page.getByText(archived.content)).toBeVisible()
+  await page.getByRole('button').filter({ hasText: 'settings' }).click()
+  await page.getByRole('button', { name: 'sign out' }).click()
+  await expect(page).toHaveURL('/')
+  expect(logouts).toHaveLength(1)
+  await page.goto('/truth')
+  await expect(page).toHaveURL('/auth')
+})
+
+test('a fresh sign-in page defers the SDK until typing starts', async ({ page }) => {
+  const sdk = /\/assets\/supabase-[\w-]+\.js$/
+  const requests: string[] = []
+  page.on('request', request => {
+    if (sdk.test(request.url())) requests.push(request.url())
+  })
+  await page.goto('/auth')
+  const input = page.locator('input[type=email]')
+  await expect(input).toBeVisible()
+  expect(requests).toHaveLength(0)
+  await input.fill('s')
+  await expect.poll(() => requests.length).toBe(1)
+})

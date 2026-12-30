@@ -18,10 +18,10 @@ export const SoliDeoGloria: React.FC = () => {
     return isMobileOrTabletSize || isTabletUA || isMobileUA || hasTouchCapability
   })()
   
-  const rafId = useRef<number>()
+  const rafId = useRef<number | undefined>(undefined)
   const textRef = useRef<HTMLDivElement>(null)
-  const shimmerIntervalRef = useRef<NodeJS.Timeout>()
-  const shimmerTimeoutRef = useRef<NodeJS.Timeout>()
+  const shimmerIntervalRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const shimmerTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (rafId.current) {

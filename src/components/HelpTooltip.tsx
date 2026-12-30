@@ -26,7 +26,7 @@ export function HelpTooltip({
 }: HelpTooltipProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
-  const hoverTimeoutRef = useRef<NodeJS.Timeout>()
+  const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   // Add click outside listener
   useEffect(() => {

@@ -1,26 +1,11 @@
-import { createContext, useEffect, useState } from "react"
- 
-type Theme = "dark" | "light" | "system"
- 
+import { useEffect, useLayoutEffect, useState } from "react"
+import { ThemeProviderContext, type Theme } from "./use-theme"
+
 type ThemeProviderProps = {
   children: React.ReactNode
   defaultTheme?: Theme
   storageKey?: string
 }
- 
-type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-  getSystemTheme: () => "light" | "dark"
-}
- 
-const initialState: ThemeProviderState = {
-  theme: "system",
-  setTheme: () => null,
-  getSystemTheme: () => "dark",
-}
- 
-export const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
  
 export function ThemeProvider({
   children,
@@ -38,7 +23,7 @@ export function ThemeProvider({
     return systemPrefersDark ? "system" : defaultTheme
   })
  
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = window.document.documentElement
  
     root.classList.remove("light", "dark")

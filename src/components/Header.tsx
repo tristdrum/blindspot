@@ -3,16 +3,15 @@ import { Link } from 'react-router-dom'
 import { LayoutDashboard, Info } from 'lucide-react'
 import { SimpleThemeToggle } from './SimpleThemeToggle'
 import { Logo } from './Logo'
-import SettingsDropdown from './SettingsDropdown'
-import { User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 
 interface HeaderProps {
-  showSignOut?: boolean
+  settings?: React.ReactNode
   user?: User | null
   showAbout?: boolean
 }
 
-export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null, showAbout = false }) => {
+export const Header: React.FC<HeaderProps> = ({ settings, user = null, showAbout = false }) => {
 
   return (
     <>
@@ -37,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
             <span className="hidden sm:inline">about</span>
           </Link>
         )}
-        {user && !showSignOut && (
+        {user && !settings && (
           <Link
             to="/truth"
             className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 link-interactive link-interactive-primary"
@@ -46,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({ showSignOut = false, user = null
             <span className="hidden sm:inline">dashboard</span>
           </Link>
         )}
-        {showSignOut && <SettingsDropdown user={user} />}
+        {settings}
       </div>
     </>
   )

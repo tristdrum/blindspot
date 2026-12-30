@@ -1,3 +1,5 @@
+@import "@fontsource-variable/onest";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -435,63 +437,63 @@
 
 /* Onest font weight utilities */
 .onest-thin {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 100;
   font-style: normal;
 }
 
 .onest-extralight {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 200;
   font-style: normal;
 }
 
 .onest-light {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 300;
   font-style: normal;
 }
 
 .onest-regular {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
 }
 
 .onest-medium {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 500;
   font-style: normal;
 }
 
 .onest-semibold {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 600;
   font-style: normal;
 }
 
 .onest-bold {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 700;
   font-style: normal;
 }
 
 .onest-extrabold {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 800;
   font-style: normal;
 }
 
 .onest-black {
-  font-family: "Onest", sans-serif;
+  font-family: "Onest Variable", sans-serif;
   font-optical-sizing: auto;
   font-weight: 900;
   font-style: normal;

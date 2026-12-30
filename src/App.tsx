@@ -1,119 +1,96 @@
-import React, { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { inject } from '@vercel/analytics'
 import { injectSpeedInsights } from '@vercel/speed-insights'
-import { AuthForm } from './components/AuthForm'
-import { Dashboard } from './components/Dashboard'
-import { FeedbackForm } from './components/FeedbackForm'
 import { LandingPage } from './components/LandingPage'
-import { PasswordResetForm } from './components/PasswordResetForm'
-import { About } from './components/About'
 import { ThemeProvider } from './components/theme-provider'
-import { AuthProvider, useAuth } from './contexts/AuthContext'
-import { NotificationPreferencesProvider } from './contexts/NotificationPreferencesContext'
+import { AuthProvider } from './contexts/AuthProvider'
+import { useAuth } from './contexts/AuthContext'
 import { SoliDeoGloria } from './components/SoliDeoGloria'
+
+const DashboardRoute = lazy(() => import('./components/DashboardRoute'))
+const AuthForm = lazy(() => import('./components/AuthForm').then(({ AuthForm }) => ({ default: AuthForm })))
+const FeedbackForm = lazy(() => import('./components/FeedbackForm').then(({ FeedbackForm }) => ({ default: FeedbackForm })))
+const PasswordResetForm = lazy(() => import('./components/PasswordResetForm').then(({ PasswordResetForm }) => ({ default: PasswordResetForm })))
+const About = lazy(() => import('./components/About').then(({ About }) => ({ default: About })))
+
+function Loading() {
+  return (
+    <div className="min-h-screen bg-app-gradient transition-colors flex items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p className="text-gray-600 dark:text-gray-400">loading...</p>
+      </div>
+    </div>
+  )
+}
 
 function AppContent() {
   const { user, loading, isFirstTime, completeAbout } = useAuth()
 
   useEffect(() => {
-    // Initialize Vercel Analytics
     inject()
-    // Initialize Vercel Speed Insights
     injectSpeedInsights()
   }, [])
 
-  if (loading) {
-    return (
-      <ThemeProvider defaultTheme="dark" storageKey="blindspot-ui-theme">
-        <div className="min-h-screen bg-app-gradient transition-colors flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600 dark:text-gray-400">loading...</p>
-          </div>
-        </div>
-      </ThemeProvider>
-    )
-  }
+  if (loading) return <Loading />
 
   return (
-    <ThemeProvider defaultTheme="system" storageKey="blindspot-ui-theme">
-      <Router>
-        <div className="App">
-          <Toaster 
-            position="top-center"
-            toastOptions={{
-              duration: 4000,
-              style: {
-                background: '#363636',
-                color: '#fff',
-                borderRadius: '10px',
-              },
-            }}
+    <div className="App">
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+            borderRadius: '10px',
+          },
+        }}
+      />
+      <SoliDeoGloria />
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route path="/" element={<LandingPage user={user} />} />
+          <Route
+            path="/truth"
+            element={
+              !user ? (
+                <Navigate to="/auth" replace />
+              ) : isFirstTime ? (
+                <Navigate to="/about" replace />
+              ) : (
+                <DashboardRoute userId={user.id} />
+              )
+            }
           />
-          <SoliDeoGloria />
-          <Routes>
-            <Route 
-              path="/" 
-              element={<LandingPage user={user} />} 
-            />
-            <Route 
-              path="/truth" 
-              element={
-                user ? (
-                  isFirstTime ? (
-                    <Navigate to="/about" replace />
-                  ) : (
-                    <NotificationPreferencesProvider userId={user.id}>
-                      <Dashboard userId={user.id} />
-                    </NotificationPreferencesProvider>
-                  )
-                ) : (
-                  <Navigate to="/auth" replace />
-                )
-              } 
-            />
-            <Route 
-              path="/auth" 
-              element={
-                user ? (
-                  <Navigate to="/truth" replace />
-                ) : (
-                  <AuthForm onSuccess={() => {}} />
-                )
-              }
-            />
-            <Route 
-              path="/reset-password" 
-              element={<PasswordResetForm />}
-            />
-            <Route 
-              path="/about" 
-              element={
-                <About 
-                  isFirstTime={user ? isFirstTime : false}
-                  onComplete={completeAbout}
-                />
-              } 
-            />
-            <Route 
-              path="/love/:userId" 
-              element={<FeedbackForm />} 
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </Router>
-    </ThemeProvider>
+          <Route
+            path="/auth"
+            element={user ? <Navigate to="/truth" replace /> : <AuthForm />}
+          />
+          <Route path="/reset-password" element={<PasswordResetForm />} />
+          <Route
+            path="/about"
+            element={<About isFirstTime={user ? isFirstTime : false} onComplete={completeAbout} />}
+          />
+          <Route path="/love/:userId" element={<FeedbackForm />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </div>
   )
 }
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider defaultTheme="dark" storageKey="blindspot-ui-theme">
+      <Router>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </Router>
+    </ThemeProvider>
   )
 }
 

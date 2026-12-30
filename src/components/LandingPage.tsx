@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { AnimatedEye } from './AnimatedEye'
 import { Header } from './Header'
-import { addNewPlaceholder } from '../lib/fun-placeholders'
 import { useTouchDevice } from '../hooks/useTouchDevice'
-import { User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 
 interface LandingPageProps {
   user?: User | null
@@ -12,126 +11,70 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const isTouchDevice = useTouchDevice()
   const [isLookingLeft, setIsLookingLeft] = useState(false)
-  const [showText, setShowText] = useState(false)
   const [mousePosition, setMousePosition] = useState(() => ({ x: 0, y: 0 }))
   const [isCursorOnScreen, setIsCursorOnScreen] = useState(false)
   const [isHoveringButton, setIsHoveringButton] = useState(false)
   const [hasFoundCTA, setHasFoundCTA] = useState(false)
   const [showMobileText, setShowMobileText] = useState(false)
   const [showMobileGlow, setShowMobileGlow] = useState(false)
-  const [hasTouchedScreen, setHasTouchedScreen] = useState(false)
+  const hasTouchedScreen = useRef(false)
 
-  const rafId = useRef<number>()
-  const mobileTextTimerRef = useRef<NodeJS.Timeout>()
-  const mobileGlowTimerRef = useRef<NodeJS.Timeout>()
-  
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (rafId.current) {
-      cancelAnimationFrame(rafId.current)
-    }
-    
-    rafId.current = requestAnimationFrame(() => {
-      const screenWidth = window.innerWidth
-      const mouseX = e.clientX
-      const mouseY = e.clientY
-      const leftThreshold = screenWidth * 0.33
-      
-      setMousePosition({ x: mouseX, y: mouseY })
-      setIsCursorOnScreen(true)
-      
-      const shouldLookLeft = mouseX < leftThreshold
-      setIsLookingLeft(shouldLookLeft)
-      
-      if (shouldLookLeft && !isTouchDevice) {
-        setTimeout(() => {
-          setShowText(true)
-          setHasFoundCTA(true)
-        }, 300)
-      } else if (!isTouchDevice && !hasFoundCTA) {
-        setShowText(false)
-      }
-    })
-  }, [isTouchDevice, hasFoundCTA])
-
-  const handleMouseLeave = useCallback(() => {
-    setIsCursorOnScreen(false)
-  }, [])
-
-  // Generate fun placeholders on every page load
   useEffect(() => {
-    const generateNewPlaceholder = async () => {
-      // Always generate a new placeholder on page load
-      // This runs in the background and doesn't block the UI
-      await addNewPlaceholder()
-    }
-    
-    generateNewPlaceholder()
-  }, [])
+    if (!isTouchDevice) return
 
-  // Show text with delay for touch devices
-  useEffect(() => {
-    if (isTouchDevice) {
-      // Desktop behavior still uses showText and hasFoundCTA
-      setShowText(true)
-      setHasFoundCTA(true)
-      
-      // Mobile-specific delayed animations - 10 seconds unless touched
-      if (!hasTouchedScreen) {
-        mobileTextTimerRef.current = setTimeout(() => {
-          setShowMobileText(true)
-        }, 10000) // 10 seconds
-        
-        mobileGlowTimerRef.current = setTimeout(() => {
-          setShowMobileGlow(true)
-        }, 13000) // 13 seconds
-      }
-      
-      // Touch handler for immediate reveal
-      const handleTouch = () => {
-        if (!hasTouchedScreen) {
-          setHasTouchedScreen(true)
-          
-          // Clear existing timers
-          if (mobileTextTimerRef.current) clearTimeout(mobileTextTimerRef.current)
-          if (mobileGlowTimerRef.current) clearTimeout(mobileGlowTimerRef.current)
-          
-          // Show text immediately
-          setShowMobileText(true)
-          
-          // Show glow after 3 seconds
-          mobileGlowTimerRef.current = setTimeout(() => {
-            setShowMobileGlow(true)
-          }, 3000)
-        }
-      }
-      
-      window.addEventListener('touchstart', handleTouch)
-      
-      return () => {
-        window.removeEventListener('touchstart', handleTouch)
-        if (mobileTextTimerRef.current) clearTimeout(mobileTextTimerRef.current)
-        if (mobileGlowTimerRef.current) clearTimeout(mobileGlowTimerRef.current)
-      }
+    if (hasTouchedScreen.current) return
+
+    const revealFrame = requestAnimationFrame(() => setHasFoundCTA(true))
+    const textTimer = window.setTimeout(() => setShowMobileText(true), 10000)
+    let glowTimer = window.setTimeout(() => setShowMobileGlow(true), 13000)
+
+    const handleTouch = () => {
+      hasTouchedScreen.current = true
+      window.clearTimeout(textTimer)
+      window.clearTimeout(glowTimer)
+      setShowMobileText(true)
+      glowTimer = window.setTimeout(() => setShowMobileGlow(true), 3000)
+    }
+
+    window.addEventListener('touchstart', handleTouch, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', handleTouch)
+      cancelAnimationFrame(revealFrame)
+      window.clearTimeout(textTimer)
+      window.clearTimeout(glowTimer)
     }
   }, [isTouchDevice])
 
   useEffect(() => {
-    // Only add mouse listeners for non-touch devices
-    if (!isTouchDevice) {
-      window.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseleave', handleMouseLeave)
+    if (isTouchDevice) return
+
+    let frame: number
+    let revealTimer: number | undefined
+    const handleMouseMove = (event: MouseEvent) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const lookingLeft = event.clientX < window.innerWidth * 0.33
+        setMousePosition({ x: event.clientX, y: event.clientY })
+        setIsCursorOnScreen(true)
+        setIsLookingLeft(lookingLeft)
+
+        // The first move into the left third starts one reveal, even if the cursor moves away.
+        if (lookingLeft && !hasFoundCTA && revealTimer === undefined) {
+          revealTimer = window.setTimeout(() => setHasFoundCTA(true), 300)
+        }
+      })
     }
-    
+    const handleMouseLeave = () => setIsCursorOnScreen(false)
+
+    window.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('mouseleave', handleMouseLeave)
     return () => {
-      if (!isTouchDevice) {
-        window.removeEventListener('mousemove', handleMouseMove)
-        document.removeEventListener('mouseleave', handleMouseLeave)
-      }
-      if (rafId.current) {
-        cancelAnimationFrame(rafId.current)
-      }
+      window.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseleave', handleMouseLeave)
+      cancelAnimationFrame(frame)
+      window.clearTimeout(revealTimer)
     }
-  }, [handleMouseMove, handleMouseLeave, isTouchDevice])
+  }, [isTouchDevice, hasFoundCTA])
 
   return (
     <div className="min-h-screen bg-app-gradient transition-colors relative overflow-x-hidden">
@@ -155,7 +98,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
           <div className="max-w-[750px] mx-auto w-full">
             {/* Text content */}
             <div className={`relative z-10 px-8 text-center transition-all duration-700 ${
-              showText || hasFoundCTA ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+              hasFoundCTA ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
             }`}>
             <h1 className="text-3xl md:text-4xl lg:text-4xl xl:text-5xl mb-8 leading-loose pb-2 bg-gradient-to-r from-primary-600 via-accent-500 to-accent-600 dark:from-gold-light dark:via-gold dark:to-gold-dark bg-clip-text text-transparent">
               you cannot fix what you cannot see.

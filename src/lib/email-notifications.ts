@@ -1,29 +1,17 @@
 import { supabase } from './supabase'
+import type { Database } from '../types/database'
 
-export interface UserPreferences {
-  user_id: string
-  timezone: string
-  email_notifications_enabled: boolean
-  notification_time: string
-  created_at: string
-  updated_at: string
-}
-
-export interface TimezoneOption {
-  name: string
-  abbrev: string
-  utc_offset: string
-  is_dst: boolean
-}
+export type UserPreferences = Database['public']['Tables']['user_preferences']['Row']
+export type TimezoneOption = Database['public']['Functions']['get_available_timezones']['Returns'][number]
 
 export async function getUserPreferences(userId: string): Promise<UserPreferences | null> {
   const { data, error } = await supabase
     .from('user_preferences')
     .select('*')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
-  if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+  if (error) {
     console.error('Error fetching user preferences:', error)
     throw error
   }
@@ -38,8 +26,8 @@ export async function updateUserPreferences(
   const { data, error } = await supabase
     .from('user_preferences')
     .upsert({
-      user_id: userId,
       ...preferences,
+      user_id: userId,
     })
     .select()
     .single()

@@ -1,0 +1,13 @@
+project_id = "blindspot"
+
+# Public links check the project publishable key in handlePublic. Sharing
+# additionally requires a signed review. Cron has its own Vault credential.
+[functions.review-feedback]
+verify_jwt = false
+
+[functions.submit-feedback]
+verify_jwt = false
+
+[functions.send-feedback-digest]
+verify_jwt = false
+import_map = "./functions/deno.json"

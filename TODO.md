@@ -1,15 +1,4 @@
-# blindspot – Detailed TODO
-
-
-FIX THE OG ENDPOINT - /api/og.tsx
-e.g https://www.blindspot.ltd/api/og?nickname=test 
-always times out.
-
-## 0. Launch deadline
-
-- [ ] **App live to public by 29 June** (non-negotiable).
-
----
+# blindspot backlog
 
 ## 1. Sharing & Social UX
 
@@ -35,12 +24,7 @@ always times out.
 
 ## 3. AI Review
 
-- [ ] Swap current Together AI key to OpenRouter free model fallback list (env vars).
-- [ ] Hard-limit to ≤ 45 calls / day to stay in free tier.
-- [ ] Refine system prompt (brief, gentle, block hate-speech).
-- [ ] Store `approved` flag & `ai_feedback` text in DB (optional).
-
----
+- [x] Use Decisions and bounded provider fallbacks. See [the runbook](EDGE_FUNCTION_SETUP.md).
 
 ## 4. Content & Messaging
 
