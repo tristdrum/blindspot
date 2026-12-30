@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
 import { signIn, signUp, signUpWithMagicLink, checkEmailExists, sendPasswordResetEmail } from '../lib/auth'
 import { Header } from './Header'
-import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS, addNewPlaceholder } from '../lib/fun-placeholders'
+import { getRandomPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 import { EmailWaitingPage } from './EmailWaitingPage'
 import { HelpTooltip } from './HelpTooltip'
@@ -24,16 +24,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const [isCheckingEmail, setIsCheckingEmail] = useState(false)
   
   // Debounce timers
-  const emailTimeoutRef = useRef<NodeJS.Timeout>()
-  const nicknameTimeoutRef = useRef<NodeJS.Timeout>()
+  const emailTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const nicknameTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   
+  const emailRevision = useRef(0)
+
   // Field visibility state
   const [showNicknameField, setShowNicknameField] = useState(false)
   const [showPasswordField, setShowPasswordField] = useState(false)
   const [showSubmitButton, setShowSubmitButton] = useState(false)
   
   // Fun placeholders
-  const [placeholders, setPlaceholders] = useState(DEFAULT_PLACEHOLDERS)
+  const [placeholders] = useState(getRandomPlaceholder)
   
   // Magic link sent state
   const [magicLinkSent, setMagicLinkSent] = useState(false)
@@ -46,9 +48,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   // Nickname caps message state
   const [showCapsMessage, setShowCapsMessage] = useState(false)
   
-  // Dynamic form width state
-  const [dynamicWidth, setDynamicWidth] = useState(448) // Default to max-w-md (448px)
-
   // Email validation function
   const isEmailValid = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -67,7 +66,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   }, [])
 
   // Calculate required form width
-  const calculateRequiredWidth = useCallback((): number => {
+  const dynamicWidth = useMemo((): number => {
     const minWidth = 448 // max-w-md baseline
     const maxWidth = typeof window !== 'undefined' ? window.innerWidth - 32 : 1200 // Account for mx-4 (32px total)
     
@@ -117,10 +116,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   }, [email, nickname, password, placeholders.email, placeholders.password, showPasswordField, showNicknameField, showPassword, measureTextWidth])
 
   // Debounced email checking function
-  const debouncedCheckEmail = useCallback(async (email: string) => {
+  const debouncedCheckEmail = useCallback(async (email: string, revision: number) => {
     setIsCheckingEmail(true)
     try {
       const exists = await checkEmailExists(email)
+      if (revision !== emailRevision.current) return
       setUserExists(exists)
       
       // Show appropriate fields based on user status
@@ -136,6 +136,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
         setShowSubmitButton(false)
       }
     } catch (error) {
+      if (revision !== emailRevision.current) return
       console.error('Error checking user existence:', error)
       setUserExists(false)
       // Default to new user flow on error
@@ -143,13 +144,16 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       setShowPasswordField(false)
       setShowSubmitButton(false)
     } finally {
-      setIsCheckingEmail(false)
+      if (revision === emailRevision.current) setIsCheckingEmail(false)
     }
   }, [])
 
   // Handle email changes with debouncing
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value
+    const revision = ++emailRevision.current
+    setIsCheckingEmail(false)
+    clearTimeout(nicknameTimeoutRef.current)
     setEmail(newEmail)
     
     const valid = isEmailValid(newEmail)
@@ -169,7 +173,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     if (valid) {
       // Set debounced timeout for email checking
       emailTimeoutRef.current = setTimeout(() => {
-        debouncedCheckEmail(newEmail)
+        debouncedCheckEmail(newEmail, revision)
       }, 500)
     }
   }
@@ -212,34 +216,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     }
   }
 
-
-  // Load random fun placeholder and generate new one on component mount
-  useEffect(() => {
-    try {
-      const randomPlaceholder = getRandomPlaceholder()
-      setPlaceholders(randomPlaceholder)
-    } catch (error) {
-      console.error('Failed to get random placeholder:', error)
-      setPlaceholders(DEFAULT_PLACEHOLDERS)
-    }
-  }, [])
-
-  // Generate new placeholder on every component mount (like LandingPage)
-  useEffect(() => {
-    const generateNewPlaceholder = async () => {
-      // Always generate a new placeholder when AuthForm loads
-      // This runs in the background and doesn't block the UI
-      await addNewPlaceholder()
-    }
-    
-    generateNewPlaceholder()
-  }, [])
-
-  // Update dynamic width when content changes
-  useEffect(() => {
-    const newWidth = calculateRequiredWidth()
-    setDynamicWidth(newWidth)
-  }, [calculateRequiredWidth])
 
   // Cleanup timeouts on unmount
   useEffect(() => {

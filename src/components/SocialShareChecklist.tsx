@@ -83,38 +83,26 @@ const platformIcons: Record<string, React.ReactNode | ((isShared?: boolean) => R
 };
 
 export const SocialShareChecklist: React.FC<SocialShareChecklistProps> = ({ shareUrl, fullMessage, userId, hasFeedback, onShare }) => {
-  const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
+  const [sharedPlatforms, setSharedPlatforms] = useState<string[]>(getSharedPlatforms);
   const [copyingPlatform, setCopyingPlatform] = useState<string | null>(null);
   const [colleaguesExpanded, setColleaguesExpanded] = useState(false);
   const [peepsExpanded, setPeepsExpanded] = useState(false);
   const [worldExpanded, setWorldExpanded] = useState(false);
-  const [hasEverShared, setHasEverShared] = useState<boolean | null>(null);
   const isTouchDevice = useTouchDevice();
 
   useEffect(() => {
-    setSharedPlatforms(getSharedPlatforms());
-  }, []);
-
-  useEffect(() => {
-    const checkIfUserHasShared = async () => {
-      if (userId) {
-        const everShared = await hasUserEverShared(userId);
-        setHasEverShared(everShared);
-      }
-    };
-
-    checkIfUserHasShared();
-  }, [userId]);
-
-  // Set all sections to expanded by default if user has never shared and has no feedback
-  useEffect(() => {
-    if (hasEverShared === false && !hasFeedback) {
-      setColleaguesExpanded(true);
-      setPeepsExpanded(true);
-      setWorldExpanded(true);
+    let active = true
+    if (userId && !hasFeedback) {
+      hasUserEverShared(userId).then(shared => {
+        if (active && !shared) {
+          setColleaguesExpanded(true)
+          setPeepsExpanded(true)
+          setWorldExpanded(true)
+        }
+      })
     }
-  }, [hasEverShared, hasFeedback]);
-
+    return () => { active = false }
+  }, [userId, hasFeedback])
 
   // Helper function to extract message from fullMessage (removing the URL)
   const extractMessageFromFullMessage = (fullMsg: string): string => {

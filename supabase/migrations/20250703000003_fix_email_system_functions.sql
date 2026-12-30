@@ -83,35 +83,7 @@ BEGIN
 END;
 $$;
 
--- 3. Fix the manual trigger function to use correct URL and auth
-CREATE OR REPLACE FUNCTION trigger_email_digest_manually(p_hour integer DEFAULT NULL)
-RETURNS bigint
-LANGUAGE plpgsql
-SECURITY DEFINER
-AS $$
-DECLARE
-  v_request_id bigint;
-  v_hour integer;
-BEGIN
-  -- Use provided hour or current hour
-  v_hour := COALESCE(p_hour, EXTRACT(hour FROM NOW() AT TIME ZONE 'UTC'));
-  
-  -- Make the HTTP request using the same URL and auth as the cron job
-  SELECT net.http_post(
-    url := 'https://qhporcxkujdqindxevyn.supabase.co/functions/v1/send-feedback-digest',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFocG9yY3hrdWpkcWluZHhldnluIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MDk0MTg0MCwiZXhwIjoyMDY2NTE3ODQwfQ.8s6vGwfK_-Js4nb-QKUGZWEYxLgUOpH3oF9LO6zyLMU'
-    ),
-    body := jsonb_build_object('hour', v_hour),
-    timeout_milliseconds := 10000
-  ) INTO v_request_id;
-  
-  RETURN v_request_id;
-END;
-$$;
-
+-- The Vault-backed trigger is installed by the delivery migration.
 -- Add comment to explain what was fixed
 COMMENT ON FUNCTION get_users_for_email_digest(integer) IS 'Gets users who need email notifications at a specific hour. Fixed to use SECURITY DEFINER and correct return types.';
 COMMENT ON FUNCTION mark_feedback_emails_sent(uuid, uuid[], text) IS 'Marks feedback as sent/failed after email processing. Fixed to use SECURITY DEFINER.';
-COMMENT ON FUNCTION trigger_email_digest_manually(integer) IS 'Manually trigger email digest for testing. Fixed to use correct URL and authentication.';

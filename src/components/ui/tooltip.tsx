@@ -5,23 +5,7 @@ import { cn } from "../../lib/utils"
 
 const TooltipProvider = TooltipPrimitive.Provider
 
-const Tooltip = React.forwardRef<
-  React.ElementRef<typeof TooltipPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>
->(({ children, ...props }) => {
-  const [open, setOpen] = React.useState(false);
-
-  return (
-    <TooltipPrimitive.Root 
-      open={open} 
-      onOpenChange={setOpen}
-      {...props}
-    >
-      {children}
-    </TooltipPrimitive.Root>
-  );
-});
-Tooltip.displayName = TooltipPrimitive.Root.displayName;
+const Tooltip = TooltipPrimitive.Root
 
 const TooltipTrigger = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Trigger>,

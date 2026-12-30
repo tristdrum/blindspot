@@ -169,7 +169,8 @@ export const webShare = async (url: string, message: string = SHARE_MESSAGE): Pr
 export const getSharedPlatforms = (): string[] => {
   try {
     const stored = localStorage.getItem('blindspot-shared-platforms');
-    return stored ? JSON.parse(stored) : [];
+    const platforms: unknown = stored ? JSON.parse(stored) : [];
+    return Array.isArray(platforms) && platforms.every(item => typeof item === 'string') ? platforms : [];
   } catch {
     return [];
   }
@@ -235,7 +236,7 @@ export const hasUserEverShared = async (userId: string): Promise<boolean> => {
       return false;
     }
 
-    return data && data.length > 0;
+    return data.length > 0;
   } catch (error) {
     console.error('Error checking if user has ever shared:', error);
     return false;

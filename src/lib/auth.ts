@@ -72,10 +72,10 @@ export const checkEmailExists = async (email: string): Promise<boolean> => {
   }
 }
 
-export const resendVerificationEmail = async () => {
+export const resendVerificationEmail = async (email: string) => {
   const { error } = await supabase.auth.resend({
     type: 'signup',
-    email: (await supabase.auth.getUser()).data.user?.email || ''
+    email
   })
   return { error }
 }
@@ -106,7 +106,7 @@ export const deleteAccount = async () => {
   const { data, error } = await supabase.rpc('delete_user')
   
   // Check if the function returned an error in the data
-  if (data && data.error) {
+  if (data && 'error' in data) {
     return { error: { message: data.error } }
   }
   

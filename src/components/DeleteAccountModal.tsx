@@ -33,13 +33,6 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
     }
   }, [isOpen, onCancel])
 
-  // Reset confirmation text when modal closes
-  useEffect(() => {
-    if (!isOpen) {
-      setConfirmText('')
-    }
-  }, [isOpen])
-
   if (!isOpen) return null
 
   const isConfirmValid = confirmText === 'DELETE'

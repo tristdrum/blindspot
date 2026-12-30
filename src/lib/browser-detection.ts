@@ -19,7 +19,7 @@ export const isSafari = (): boolean => {
   
   // Tertiary detection: Check for Safari-specific vendor string
   const vendor = window.navigator.vendor
-  const isAppleVendor = vendor && vendor.indexOf('Apple') > -1
+  const isAppleVendor = vendor.includes('Apple')
   
   return isSafariUA && hasWebKitAppearance && hasWebKitTextStroke && isAppleVendor
 }

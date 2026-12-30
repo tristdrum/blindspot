@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { sessionStorageKey } from '../lib/supabase-config'
+import { useState } from 'react';
 import { User } from '@supabase/supabase-js';
 import { Settings, LogOut, Mail, MailCheck, Trash2, Bell, BellOff, Key } from 'lucide-react';
 import Dropdown from './Dropdown';
@@ -78,34 +79,19 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
   };
 
   const handleSignOut = async () => {
-    const { error } = await signOut();
-    if (error) {
-      // Don't show error toast - user might already be signed out
-      // Manually clear all auth storage to force clean state
-      
-      // Clear all localStorage items related to Supabase
-      const keysToRemove = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (key.includes('supabase') || key.includes('sb-'))) {
-          keysToRemove.push(key);
-        }
-      }
-      keysToRemove.forEach(key => localStorage.removeItem(key));
-      
-      // Clear sessionStorage
-      sessionStorage.clear();
-      
-      // Force page reload to re-initialize auth state
-      window.location.href = '/';
-    } else {
-      // Normal sign out successful, use navigate
-      navigate('/');
+    try {
+      const { error } = await signOut()
+      if (error) localStorage.removeItem(sessionStorageKey)
+    } catch {
+      localStorage.removeItem(sessionStorageKey)
     }
-  };
+    // A signed-out auth event can concurrently trigger the protected route guard.
+    window.location.replace('/')
+  }
 
   const handleResendVerification = async () => {
-    const { error } = await resendVerificationEmail();
+    if (!user?.email) return;
+    const { error } = await resendVerificationEmail(user.email);
     if (error) {
       toast.error('failed to send verification email');
     } else {
@@ -123,36 +109,7 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
     } else {
       toast.success('account deleted');
       
-      // Try to sign out normally, but handle the expected failure
-      try {
-        await signOut();
-      } catch {
-        // SignOut will fail because user no longer exists
-        // Force clear the session manually
-        console.log('Normal signOut failed after account deletion, clearing session manually');
-        
-        // Clear Supabase auth data from storage
-        localStorage.removeItem('sb-' + window.location.hostname.replace(/\./g, '-') + '-auth-token');
-        sessionStorage.removeItem('sb-' + window.location.hostname.replace(/\./g, '-') + '-auth-token');
-        
-        // Also try common Supabase storage keys
-        const keys = Object.keys(localStorage);
-        keys.forEach(key => {
-          if (key.includes('supabase') && key.includes('auth')) {
-            localStorage.removeItem(key);
-          }
-        });
-        
-        const sessionKeys = Object.keys(sessionStorage);
-        sessionKeys.forEach(key => {
-          if (key.includes('supabase') && key.includes('auth')) {
-            sessionStorage.removeItem(key);
-          }
-        });
-      }
-      
-      // Force a page reload to ensure complete auth state reset
-      window.location.href = '/';
+      await handleSignOut()
       return;
     }
     setShowDeleteModal(false);
@@ -271,11 +228,11 @@ export default function SettingsDropdown({ user }: SettingsDropdownProps) {
         </div>
       </Dropdown>
 
-      <DeleteAccountModal
-        isOpen={showDeleteModal}
+      {showDeleteModal && <DeleteAccountModal
+        isOpen
         onConfirm={handleDeleteAccount}
         onCancel={() => setShowDeleteModal(false)}
-      />
+      />}
     </>
   );
 }

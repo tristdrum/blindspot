@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Lock, Eye, EyeOff } from 'lucide-react'
 import { updatePassword } from '../lib/auth'
 import { Header } from './Header'
-import { getRandomPlaceholder, DEFAULT_PLACEHOLDERS } from '../lib/fun-placeholders'
+import { getRandomPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -11,20 +11,9 @@ export const PasswordResetForm: React.FC = () => {
   const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [placeholders, setPlaceholders] = useState(DEFAULT_PLACEHOLDERS)
+  const [placeholders] = useState(getRandomPlaceholder)
   const navigate = useNavigate()
   const { user } = useAuth()
-
-  // Load random fun placeholder on component mount
-  useEffect(() => {
-    try {
-      const randomPlaceholder = getRandomPlaceholder()
-      setPlaceholders(randomPlaceholder)
-    } catch (error) {
-      console.error('Failed to get random placeholder:', error)
-      setPlaceholders(DEFAULT_PLACEHOLDERS)
-    }
-  }, [])
 
   const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault()

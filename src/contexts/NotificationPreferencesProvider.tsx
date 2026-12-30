@@ -1,16 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { getUserPreferences, updateUserPreferences, UserPreferences, setUserTimezone } from '../lib/email-notifications'
-
-interface NotificationPreferencesContextType {
-  emailNotificationsEnabled: boolean
-  notificationTime: string
-  loading: boolean
-  error: string | null
-  updatePreferences: (preferences: Partial<UserPreferences>) => Promise<void>
-  refreshPreferences: () => Promise<void>
-}
-
-const NotificationPreferencesContext = createContext<NotificationPreferencesContextType | undefined>(undefined)
+import React, { useState, useEffect, useCallback, type ReactNode } from 'react'
+import { getUserPreferences, updateUserPreferences, type UserPreferences, getBrowserTimezone, setUserTimezone } from '../lib/email-notifications'
+import { NotificationPreferencesContext } from './NotificationPreferencesContext'
 
 interface NotificationPreferencesProviderProps {
   children: ReactNode
@@ -23,7 +13,7 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const refreshPreferences = useCallback(async () => {
+  const loadPreferences = useCallback(async () => {
     if (!userId) return
 
     try {
@@ -35,6 +25,7 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
         setEmailNotificationsEnabled(preferences.email_notifications_enabled)
         setNotificationTime(preferences.notification_time.substring(0, 5)) // Remove seconds
       }
+      return preferences
     } catch (err) {
       console.error('Error loading notification preferences:', err)
       setError('Failed to load notification preferences')
@@ -42,6 +33,10 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
       setLoading(false)
     }
   }, [userId])
+
+  const refreshPreferences = useCallback(async () => {
+    await loadPreferences()
+  }, [loadPreferences])
 
   const updatePreferences = useCallback(async (preferences: Partial<UserPreferences>) => {
     if (!userId) return
@@ -66,42 +61,31 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
     }
   }, [userId, refreshPreferences])
 
-  // Load preferences on mount and when userId changes
   useEffect(() => {
-    if (userId) {
-      refreshPreferences()
-    }
-  }, [userId, refreshPreferences])
+    let active = true
 
-  // Auto-detect and set browser timezone if current is UTC
-  useEffect(() => {
-    const autoSetTimezone = async () => {
-      if (!userId) return
-      
+    const initialise = async () => {
+      const preferences = await loadPreferences()
+      if (!active || preferences?.timezone !== 'UTC') return
+
+      // The timezone RPC only changes the timezone, not either displayed setting.
       try {
-        const preferences = await getUserPreferences(userId)
-        
-        // Only auto-set if timezone is UTC (default from trigger)
-        if (preferences?.timezone === 'UTC') {
-          const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
-          if (browserTimezone && browserTimezone !== 'UTC') {
-            await setUserTimezone(userId, browserTimezone)
-            // Refresh preferences to reflect the new timezone
-            await refreshPreferences()
-          }
+        const browserTimezone = getBrowserTimezone()
+        if (browserTimezone && browserTimezone !== 'UTC') {
+          await setUserTimezone(userId, browserTimezone)
         }
       } catch (error) {
         console.error('Error auto-setting timezone:', error)
-        // Don't set error state for this background operation
       }
     }
 
-    if (userId) {
-      autoSetTimezone()
+    void initialise()
+    return () => {
+      active = false
     }
-  }, [userId, refreshPreferences])
+  }, [loadPreferences, userId])
 
-  const value: NotificationPreferencesContextType = {
+  const value = {
     emailNotificationsEnabled,
     notificationTime,
     loading,
@@ -115,12 +99,4 @@ export const NotificationPreferencesProvider: React.FC<NotificationPreferencesPr
       {children}
     </NotificationPreferencesContext.Provider>
   )
-}
-
-export const useNotificationPreferences = (): NotificationPreferencesContextType => {
-  const context = useContext(NotificationPreferencesContext)
-  if (context === undefined) {
-    throw new Error('useNotificationPreferences must be used within a NotificationPreferencesProvider')
-  }
-  return context
 }
