@@ -96,10 +96,10 @@ function RecipientForm({ userId }: { userId: string }) {
     if (textareaRef.current) {
       // Capture current scroll position to prevent viewport jumping
       const currentScrollY = window.scrollY
-      
+
       textareaRef.current.style.height = 'auto'
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px'
-      
+
       // Restore scroll position to prevent jumping when textarea grows
       window.scrollTo(0, currentScrollY)
     }
@@ -135,7 +135,7 @@ function RecipientForm({ userId }: { userId: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!userId) {
       toast.error('invalid feedback link')
       return
@@ -156,6 +156,7 @@ function RecipientForm({ userId }: { userId: string }) {
       if (!aiReview) {
         const review = await getInstantReview(form.content, userId)
         if (textareaRef.current?.value !== form.content) return
+        setUsedAiRewrite(false)
         setAiReview(review)
         setAiSuggestedContent(review.suggestedContent || form.content)
         setReviewedContent(form.content)
@@ -173,8 +174,21 @@ function RecipientForm({ userId }: { userId: string }) {
           useAI: false, // AI processing already done
           isAiRewritten: usedAiRewrite
         }, aiReview.approval)
-        if (error) throw error
-        
+        if (error) {
+          // Only a definitive rejection invalidates the proof. A lost response
+          // can follow a committed insert, so retry with the original ID.
+          if (error.context?.status === 400 && textareaRef.current?.value === form.content) {
+            setAiReview(null)
+            setUsedAiRewrite(false)
+            setUserOriginalContent('')
+            setUserOriginalReview(null)
+            setAiSuggestedContent('')
+            setReviewedContent('')
+            clearCache()
+          }
+          throw error
+        }
+
         toast.shared()
         if (textareaRef.current?.value !== form.content) return
         setForm({ content: '', useAI: false, delay: 'immediate' })
@@ -191,10 +205,6 @@ function RecipientForm({ userId }: { userId: string }) {
         setLoading(false)
       }
     } catch {
-      if (aiReview) {
-        setAiReview(null)
-        clearCache()
-      }
       toast.error('an error occurred')
     } finally {
       busy.current = false
@@ -263,10 +273,10 @@ function RecipientForm({ userId }: { userId: string }) {
               show truth in love to <span className="text-blue-600 dark:text-blue-400">{nickname}</span>
             </h1>
           </div>
-          
+
           {/* Form */}
           <div className="px-8 pb-4 pt-4 relative">
-            
+
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
             {/* Feedback Content */}
             <div>
@@ -309,7 +319,7 @@ function RecipientForm({ userId }: { userId: string }) {
                 value={form.content}
                 onChange={(e) => {
                   setForm({ ...form, content: e.target.value })
-                  
+
                   // Check if new content has cached approval first
                   const cachedReview = getCachedApproval(e.target.value)
                   if (cachedReview) {
@@ -321,7 +331,7 @@ function RecipientForm({ userId }: { userId: string }) {
                     setAiSuggestedContent('')
                     return
                   }
-                  
+
                   // Only clear AI review if user modifies the rewritten content
                   if (usedAiRewrite && e.target.value !== aiSuggestedContent) {
                     setAiReview(null)

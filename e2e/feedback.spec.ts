@@ -117,3 +117,46 @@ test('a missing recipient returns to the landing page', async ({ page }) => {
   await expect(page).toHaveURL('/')
   await expect(page.getByText('user not found')).toBeVisible()
 })
+
+test('an interrupted share retries with the same approval', async ({ page }) => {
+  const reviews = await mock(page, reviewPath, approval)
+  const first = await mock(page, feedbackPath, { error: 'unavailable' }, 503)
+  const input = await openForm(page)
+  await input.fill(draft)
+  await page.getByRole('button', { name: 'review' }).click()
+  const share = page.getByRole('button', { name: 'share feedback' })
+  await share.click()
+  await expect(page.getByText('an error occurred')).toBeVisible()
+  await expect(input).toHaveValue(draft)
+  const next = await mock(page, feedbackPath, { ok: true })
+  await share.click()
+  await expect(input).toHaveValue('')
+  expect(reviews).toHaveLength(1)
+  expect(first[0].postDataJSON()).toEqual(next[0].postDataJSON())
+})
+
+test('an expired rewrite can be reviewed again as a new draft', async ({ page }) => {
+  const rewrite = 'could you leave more room for others to speak?'
+  await mock(page, reviewPath, {
+    approved: false, category: 'reject', feedback: 'try a question',
+    suggestedContent: rewrite, rewriteApproval: 'old-proof',
+  })
+  await mock(page, feedbackPath, { error: 'Review required' }, 400)
+  const input = await openForm(page)
+  await input.fill(draft)
+  const review = page.getByRole('button', { name: 'review' })
+  await review.click()
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+  const share = page.getByRole('button', { name: 'share feedback' })
+  await share.click()
+  await expect(review).toBeVisible()
+  await expect(input).toHaveValue(rewrite)
+  await mock(page, reviewPath, approval)
+  const sent = await mock(page, feedbackPath, { ok: true })
+  await review.click()
+  await share.click()
+  await expect(input).toHaveValue('')
+  expect(sent[0].postDataJSON()).toMatchObject({
+    content: rewrite, isAiRewritten: false, approval: approval.approval,
+  })
+})
