@@ -125,3 +125,17 @@ test('sign in, view the personal link, manage feedback and sign out', async ({ p
   await page.goto('/truth')
   await expect(page).toHaveURL('/auth')
 })
+
+test('a fresh sign-in page defers the SDK until typing starts', async ({ page }) => {
+  const sdk = /\/assets\/supabase-[\w-]+\.js$/
+  const requests: string[] = []
+  page.on('request', request => {
+    if (sdk.test(request.url())) requests.push(request.url())
+  })
+  await page.goto('/auth')
+  const input = page.locator('input[type=email]')
+  await expect(input).toBeVisible()
+  expect(requests).toHaveLength(0)
+  await input.fill('s')
+  await expect.poll(() => requests.length).toBe(1)
+})

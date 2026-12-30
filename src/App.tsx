@@ -67,7 +67,7 @@ function AppContent() {
           />
           <Route
             path="/auth"
-            element={user ? <Navigate to="/truth" replace /> : <AuthForm onSuccess={() => {}} />}
+            element={user ? <Navigate to="/truth" replace /> : <AuthForm />}
           />
           <Route path="/reset-password" element={<PasswordResetForm />} />
           <Route

@@ -19,7 +19,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [started, setStarted] = useState(loading)
   const [user, setUser] = useState<User | null>(null)
   const [isFirstTime, setIsFirstTime] = useState(false)
-  const needsClient = started || Boolean(search || hash) || (pathname !== '/' && pathname !== '/about')
+  const needsClient = started || Boolean(search || hash) || !['/', '/about', '/auth'].includes(pathname)
 
   useEffect(() => {
     // Recheck storage after the first render in case another tab just signed in.
@@ -70,6 +70,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     user,
     loading,
     isFirstTime,
+    startAuth: () => setStarted(true),
     completeAbout,
   }
 

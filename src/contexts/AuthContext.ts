@@ -5,6 +5,7 @@ interface AuthContextType {
   user: User | null
   loading: boolean
   isFirstTime: boolean
+  startAuth: () => void
   completeAbout: () => Promise<void>
 }
 

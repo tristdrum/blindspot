@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Eye, Mail, Lock, EyeOff, User } from 'lucide-react'
-import { signIn, signUp, signUpWithMagicLink, checkEmailExists, sendPasswordResetEmail } from '../lib/auth'
+import { useAuth } from '../contexts/AuthContext'
 import { Header } from './Header'
 import { getRandomPlaceholder } from '../lib/fun-placeholders'
 import toast from 'react-hot-toast'
@@ -8,11 +8,8 @@ import { EmailWaitingPage } from './EmailWaitingPage'
 import { HelpTooltip } from './HelpTooltip'
 import { Link } from 'react-router-dom'
 
-interface AuthFormProps {
-  onSuccess: () => void
-}
-
-export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
+export const AuthForm: React.FC = () => {
+  const { startAuth } = useAuth()
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -119,6 +116,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   const debouncedCheckEmail = useCallback(async (email: string, revision: number) => {
     setIsCheckingEmail(true)
     try {
+      const { checkEmailExists } = await import('../lib/auth')
       const exists = await checkEmailExists(email)
       if (revision !== emailRevision.current) return
       setUserExists(exists)
@@ -151,6 +149,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
   // Handle email changes with debouncing
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value
+    // Load the SDK during typing and the debounce, before checking the address.
+    if (!emailRevision.current) startAuth()
     const revision = ++emailRevision.current
     setIsCheckingEmail(false)
     clearTimeout(nicknameTimeoutRef.current)
@@ -237,6 +237,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     
     setLoading(true)
     try {
+      const { sendPasswordResetEmail } = await import('../lib/auth')
       const { error } = await sendPasswordResetEmail(email)
       if (error) throw error
       
@@ -256,13 +257,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     setLoading(true)
 
     try {
+      const { signIn, signUp, signUpWithMagicLink } = await import('../lib/auth')
       if (userExists) {
         // Existing user - sign in flow
         if (password.trim()) {
           // Sign in with password
           const { error } = await signIn(email, password)
           if (error) throw error
-          onSuccess()
         } else {
           // Sign in with magic link
           const { error } = await signUpWithMagicLink(email, {})
@@ -276,7 +277,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
           // Sign up with password
           const { error } = await signUp(email, password, { nickname })
           if (error) throw error
-          onSuccess()
         } else {
           // Sign up with magic link
           const { error } = await signUpWithMagicLink(email, { nickname })
