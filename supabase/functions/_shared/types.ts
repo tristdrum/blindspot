@@ -7,9 +7,7 @@ export type DigestPreferences = Pick<
   "timezone" | "email_notifications_enabled" | "notification_time"
 >;
 
-export type DigestFeedback = Pick<Tables["feedback"]["Row"], "id" | "content">;
-
 export type DigestEmail = {
   nickname?: string;
-  feedbacks: DigestFeedback[];
+  feedbackCount: number;
 };

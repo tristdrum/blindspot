@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Page, type Request } from '@playwright/test'
 import { mock, supabase, test, userId } from './fixtures'
 
 const email = 'sam@example.test'
@@ -80,7 +80,18 @@ test('theme choice survives direct visits to about and reset password', async ({
   await expect(page.getByText('password must be at least 6 characters')).toBeVisible()
 })
 
-test('sign in, view the personal link, manage feedback and sign out', async ({ page, baseURL, activity }) => {
+const listPath = '/functions/v1/list-feedback'
+const current = {
+  id: 'ce259933-8466-48fe-a272-a602f967dc52',
+  user_id: userId, content: 'thanks for listening', is_read: false, deliver_at: '2025-01-01T12:00:00Z',
+  archived_at: null, deleted_at: null, is_favorite: false, is_ai_rewritten: false, email_sent: 'pending',
+}
+const archived = {
+  ...current, id: '205fe838-abd7-4158-98ac-1106c774fe64',
+  content: 'keep asking questions', is_read: true, archived_at: '2025-02-01T12:00:00Z',
+}
+
+async function signIn(page: Page) {
   const user = { id: userId, email, user_metadata: { nickname: 'sam', is_first_time: false } }
   const logins = await mock(page, '/auth/v1/token', {
     access_token: 'mock-access', refresh_token: 'mock-refresh', expires_in: 3600, token_type: 'bearer', user,
@@ -91,29 +102,38 @@ test('sign in, view the personal link, manage feedback and sign out', async ({ p
     timezone: 'Africa/Johannesburg', email_notifications_enabled: true, notification_time: '07:00:00',
   })
   await mock(page, '/rest/v1/user_share_history', [])
-  const current = {
-    id: 'ce259933-8466-48fe-a272-a602f967dc52',
-    user_id: userId, content: 'thanks for listening', is_read: false, deliver_at: '2025-01-01T12:00:00Z',
-  }
-  const archived = {
-    ...current, id: '205fe838-abd7-4158-98ac-1106c774fe64',
-    content: 'keep asking questions', is_read: true, archived_at: '2025-02-01T12:00:00Z',
-  }
-  await page.route(`${supabase}/rest/v1/feedback*`, route => {
-    const query = new URL(route.request().url()).searchParams
-    const row = query.get('archived_at') === 'not.is.null' ? archived : current
-    return route.fulfill({ json: query.get('user_id') === `eq.${userId}` ? [row] : [] })
-  })
-
   await openSignIn(page)
   await page.locator('input[type=password]').fill('offline-test-only')
   await page.getByRole('button', { name: 'sign in' }).click()
   await expect(page).toHaveURL('/truth')
+  return { logins, logouts }
+}
+
+function expectSignedLists(requests: Request[], activeCount: number, archivedCount: number) {
+  expect(requests).toHaveLength(activeCount + archivedCount)
+  for (const request of requests) {
+    expect(request.method()).toBe('POST')
+    expect(request.headers().authorization === 'Bearer mock-access').toBe(true)
+    expect(request.headers().apikey === 'blindspot-test-anon').toBe(true)
+    expect(request.postDataJSON()).toEqual({ archived: expect.any(Boolean) })
+  }
+  expect(requests.filter(request => request.postDataJSON().archived)).toHaveLength(archivedCount)
+}
+
+test('sign in, view the personal link, manage feedback and sign out', async ({ page, baseURL, activity }) => {
+  const reads: Request[] = []
+  await page.route(supabase + listPath, route => {
+    const request = route.request()
+    reads.push(request)
+    return route.fulfill({ json: { feedback: [request.postDataJSON().archived ? archived : current] } })
+  })
+  const { logins, logouts } = await signIn(page)
   const dashboard = page.getByRole('heading', { name: "sam's dashboard" })
   await expect(dashboard).toBeVisible()
   await page.goto('/auth')
   await expect(page).toHaveURL('/truth')
   await expect(dashboard).toBeVisible()
+  expectSignedLists(reads, 2, 2)
   expect(logins).toHaveLength(1)
   expect(logins[0].postDataJSON()).toMatchObject({ email })
   await expect(page.locator('input[readonly]')).toHaveValue(`${baseURL}/love/${userId}`)
@@ -145,6 +165,14 @@ test('sign in, view the personal link, manage feedback and sign out', async ({ p
   expect(updates[0].postDataJSON()).toEqual({ is_read: true })
   expect(new URL(updates[0].url()).searchParams.get('id')).toBe(`eq.${current.id}`)
 
+  const favorites = await mock(page, '/rest/v1/rpc/toggle_favorite', null, 204)
+  await page.getByTitle('add to faves').first().click()
+  await expect(page.getByTitle('remove from faves')).toBeVisible()
+  await page.getByTitle('faves only').click()
+  await expect(page.getByText(archived.content)).toHaveCount(0)
+  await expect(page.getByText(current.content)).toBeVisible()
+  expect(favorites[0].postDataJSON()).toEqual({ feedback_id: current.id })
+  await page.getByTitle('faves only').click()
   await page.getByRole('button', { name: 'show archive (1)' }).click()
   await expect(page.getByRole('button', { name: 'hide archive' })).toBeVisible()
   await page.getByTitle('search', { exact: true }).click()
@@ -157,6 +185,70 @@ test('sign in, view the personal link, manage feedback and sign out', async ({ p
   expect(logouts).toHaveLength(1)
   await page.goto('/truth')
   await expect(page).toHaveURL('/auth')
+})
+
+test('archive, unarchive and delete refresh the signed lists and keep prior results on an outage', async ({ page }) => {
+  let state: 'active' | 'archived' | 'deleted' = 'active'
+  let unavailable = true
+  const reads: Request[] = []
+  await page.route(supabase + listPath, route => {
+    const request = route.request()
+    reads.push(request)
+    const { archived: showArchive } = request.postDataJSON()
+    if (unavailable && state === 'archived' && showArchive) {
+      return route.fulfill({ status: 503, json: { error: 'unavailable' } })
+    }
+    const row = showArchive ? { ...current, archived_at: archived.archived_at } : current
+    const matches = state === (showArchive ? 'archived' : 'active')
+    return route.fulfill({ json: { feedback: matches ? [row] : [] } })
+  })
+  for (const [rpc, next] of [
+    ['archive_feedback', 'archived'], ['unarchive_feedback', 'active'], ['soft_delete_feedback', 'deleted'],
+  ] as const) {
+    await page.route(`${supabase}/rest/v1/rpc/${rpc}`, route => {
+      expect(route.request().postDataJSON()).toEqual({ feedback_id: current.id })
+      state = next
+      return route.fulfill({ status: 204 })
+    })
+  }
+
+  await signIn(page)
+  const archive = page.getByTitle('archive', { exact: true })
+  const showArchive = page.getByRole('button', { name: 'show archive (1)' })
+  await archive.click()
+  await expect(page.getByText('failed', { exact: true })).toBeVisible()
+  await expect(page.getByText(current.content)).toBeVisible()
+  await expect(page.getByText('no feedback yet')).toHaveCount(0)
+  unavailable = false
+  await page.reload()
+  await showArchive.click()
+  await page.getByTitle('unarchive', { exact: true }).click()
+  await archive.click()
+  await page.getByTitle('delete', { exact: true }).click()
+  await page.getByText('delete', { exact: true }).click()
+  await expect(page.getByText('deleted', { exact: true })).toBeVisible()
+  await expect(page.getByText(current.content)).toHaveCount(0)
+  expectSignedLists(reads, 5, 6)
+})
+
+test('failed or malformed reads never appear as an empty inbox or fall back to the table', async ({ page }) => {
+  const reads = await mock(page, listPath, { error: 'unavailable' }, 503)
+  await signIn(page)
+  const failure = page.getByRole('alert')
+  const empty = page.getByText('no feedback yet')
+  await expect(failure).toHaveText('failed to load feedback')
+  await expect(empty).toHaveCount(0)
+  expectSignedLists(reads, 1, 1)
+
+  await mock(page, listPath, { feedback: [{ ...current, content: null }] })
+  await page.reload()
+  await expect(failure).toHaveText('failed to load feedback')
+  await expect(empty).toHaveCount(0)
+
+  await mock(page, listPath, { feedback: [] })
+  await page.reload()
+  await expect(empty).toBeVisible()
+  await expect(failure).toHaveCount(0)
 })
 
 test('a fresh sign-in page defers the SDK until typing starts', async ({ page }) => {

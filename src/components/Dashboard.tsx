@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
-import { getFeedback, getArchivedFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
+import { listFeedback, markAsRead, archiveFeedback, unarchiveFeedback, softDeleteFeedback, toggleFavorite } from '../lib/feedback'
 import { Feedback } from '../types/database'
 import { Share2, Sparkles, MessageSquare, ExternalLink, Trash2, Archive, RotateCcw, Heart, ChevronDown, ChevronUp, Search, X, Users, Star } from 'lucide-react'
 import { Header } from './Header'
@@ -17,6 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
 })
 const formatDate = (date: string) => dateFormatter.format(new Date(date)).toLowerCase()
+const loadFeedbackLists = () => Promise.all([listFeedback(false), listFeedback(true)])
 
 interface DashboardProps {
   userId: string
@@ -30,7 +31,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   const [archivedFeedback, setArchivedFeedback] = useState<Feedback[]>([])
   const [showArchived, setShowArchived] = useState(false)
   const [showFavsOnly, setShowFavsOnly] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [isMessageModified, setIsMessageModified] = useState(false)
   const [isTextareaExpanded, setIsTextareaExpanded] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -291,35 +292,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
   }, [getTextareaDimensions]);
 
 
+  // Replace both lists together so a failed refresh never clears the last good result.
+  const replaceFeedback = useCallback(([current, archived]: [Feedback[], Feedback[]]) => {
+    setFeedback(current)
+    setArchivedFeedback(archived)
+  }, [])
+
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [feedbackResult, archivedResult] = await Promise.all([
-          getFeedback(userId),
-          getArchivedFeedback(userId)
-        ])
-
-        if (feedbackResult.error) {
-          console.error('Feedback error:', feedbackResult.error)
-          throw feedbackResult.error
-        }
-        if (archivedResult.error) {
-          console.error('Archived feedback error:', archivedResult.error)
-          throw archivedResult.error
-        }
-
-        setFeedback(feedbackResult.data || [])
-        setArchivedFeedback(archivedResult.data || [])
-      } catch (error) {
-        console.error('Error loading data:', error)
-        toast.failed()
-      } finally {
-        setLoading(false)
-      }
-    }
-    
-    loadData()
-  }, [userId, toast])
+    let active = true
+    void loadFeedbackLists().then(
+      lists => {
+        if (!active) return
+        replaceFeedback(lists)
+        setLoadState('ready')
+      },
+      () => {
+        if (active) setLoadState('failed')
+      },
+    )
+    return () => { active = false }
+  }, [replaceFeedback])
 
 
   const handleMarkAsRead = async (feedbackId: string) => {
@@ -359,19 +351,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     
     // Reload data from backend after successful archive
     try {
-      const [feedbackResult, archivedResult] = await Promise.all([
-        getFeedback(userId),
-        getArchivedFeedback(userId)
-      ])
-      
-      if (feedbackResult.error) throw feedbackResult.error
-      if (archivedResult.error) throw archivedResult.error
-      
-      setFeedback(feedbackResult.data || [])
-      setArchivedFeedback(archivedResult.data || [])
+      replaceFeedback(await loadFeedbackLists())
       toast.archived()
-    } catch (reloadError) {
-      console.error('Error reloading data after archive:', reloadError)
+    } catch {
       toast.failed()
     }
   }
@@ -386,19 +368,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     
     // Reload data from backend after successful unarchive
     try {
-      const [feedbackResult, archivedResult] = await Promise.all([
-        getFeedback(userId),
-        getArchivedFeedback(userId)
-      ])
-      
-      if (feedbackResult.error) throw feedbackResult.error
-      if (archivedResult.error) throw archivedResult.error
-      
-      setFeedback(feedbackResult.data || [])
-      setArchivedFeedback(archivedResult.data || [])
+      replaceFeedback(await loadFeedbackLists())
       toast.unarchived()
-    } catch (reloadError) {
-      console.error('Error reloading data after unarchive:', reloadError)
+    } catch {
       toast.failed()
     }
   }
@@ -418,13 +390,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     } else {
       // Reload archived data from backend after successful delete
       try {
-        const archivedResult = await getArchivedFeedback(userId)
-        if (archivedResult.error) throw archivedResult.error
-        
-        setArchivedFeedback(archivedResult.data || [])
+        setArchivedFeedback(await listFeedback(true))
         toast.deleted()
-      } catch (reloadError) {
-        console.error('Error reloading archived data after delete:', reloadError)
+      } catch {
         toast.failed()
       }
     }
@@ -490,7 +458,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
     return filtered;
   }, [archivedFeedback, showFavsOnly, searchQuery, performFuzzySearch]);
 
-  if (loading) {
+  if (loadState === 'loading') {
     return (
       <div className="min-h-screen bg-app-gradient transition-colors">
         <Header settings={<SettingsDropdown user={user} />} showAbout />
@@ -645,7 +613,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
             shareUrl={shareUrl} 
             fullMessage={fullMessage} 
             userId={userId} 
-            hasFeedback={feedback.length > 0}
+            hasFeedback={loadState === 'failed' || feedback.length > 0}
             onShare={handleShareOccurred}
           />
         </div>
@@ -773,7 +741,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userId }) => {
               )}
             </div>
           </div>
-          {filteredFeedback.length === 0 ? (
+          {loadState === 'failed' ? (
+            <div role="alert" className="card-base p-12 text-center">failed to load feedback</div>
+          ) : filteredFeedback.length === 0 ? (
             <div className="card-base p-12 text-center">
               {showFavsOnly ? (
                 <Heart className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />

@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { FeedbackForm } from '../types'
+import type { Feedback } from '../types/database'
 
 export const submitFeedback = async (userId: string, feedback: FeedbackForm, approval: string) => {
   const { content, delay, isAiRewritten = false } = feedback
@@ -8,17 +9,18 @@ export const submitFeedback = async (userId: string, feedback: FeedbackForm, app
   })
 }
 
-export const getFeedback = async (userId: string) => {
-  const { data, error } = await supabase
-    .from('feedback')
-    .select('*')
-    .eq('user_id', userId)
-    .is('deleted_at', null)
-    .is('archived_at', null)
-    .lte('deliver_at', new Date().toISOString())
-    .order('deliver_at', { ascending: false })
-
-  return { data, error }
+export async function listFeedback(archived: boolean): Promise<Feedback[]> {
+  // The SDK supplies the signed-in session. Only the function can return readable feedback.
+  const { data, error } = await supabase.functions.invoke<{ feedback: Feedback[] }>('list-feedback', {
+    body: { archived },
+  })
+  if (error || !Array.isArray(data?.feedback) || Object.keys(data).length !== 1 ||
+    data.feedback.some(row => typeof row?.id !== 'string' || typeof row.content !== 'string' ||
+      !Number.isFinite(Date.parse(row.deliver_at)) ||
+      (row.archived_at != null && !Number.isFinite(Date.parse(row.archived_at))))) {
+    throw new Error('Feedback unavailable')
+  }
+  return data.feedback
 }
 
 export const markAsRead = async (feedbackId: string) => {
@@ -28,41 +30,6 @@ export const markAsRead = async (feedbackId: string) => {
     .eq('id', feedbackId)
 
   return { error }
-}
-
-export const getFeedbackStats = async (userId: string) => {
-  const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-  
-  const { data, error } = await supabase
-    .from('feedback')
-    .select('is_read, deliver_at')
-    .eq('user_id', userId)
-    .is('deleted_at', null)
-    .is('archived_at', null)
-    .lte('deliver_at', new Date().toISOString())
-
-  if (error) return { stats: null, error }
-
-  const stats = {
-    total: data?.length || 0,
-    unread: data?.filter(f => !f.is_read).length || 0,
-    thisWeek: data?.filter(f => f.deliver_at >= oneWeekAgo).length || 0,
-  }
-
-  return { stats, error: null }
-}
-
-export const getArchivedFeedback = async (userId: string) => {
-  const { data, error } = await supabase
-    .from('feedback')
-    .select('*')
-    .eq('user_id', userId)
-    .is('deleted_at', null)
-    .not('archived_at', 'is', null)
-    .lte('deliver_at', new Date().toISOString())
-    .order('archived_at', { ascending: false })
-
-  return { data, error }
 }
 
 export const archiveFeedback = async (feedbackId: string) => {

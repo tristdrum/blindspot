@@ -70,10 +70,10 @@ async function processRecipient(
   if (authError) throw authError;
   if (!user?.email || !user.email_confirmed_at) return;
 
-  // Recheck eligibility before rendering. Never fetch content for opted-out accounts.
+  // Recheck eligibility before rendering. Notification email only needs IDs.
   const { data: feedbacks, error: readError } = await pendingFeedback(
     db,
-    "id,content",
+    "id",
     now.toISOString(),
   )
     .eq("user_id", userId)
@@ -91,7 +91,7 @@ async function processRecipient(
       : `You have ${feedbacks.length} new feedback to reflect on`,
     html: renderFeedbackDigestEmail({
       nickname: typeof nickname === "string" ? nickname : undefined,
-      feedbacks,
+      feedbackCount: feedbacks.length,
     }),
     feedbackIds,
   });
