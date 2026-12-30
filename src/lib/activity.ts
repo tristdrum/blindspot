@@ -4,36 +4,49 @@ import { supabaseAnonKey, supabaseUrl } from './supabase-config'
 
 const routes = {
   '/': 'home', '/auth': 'auth', '/about': 'about', '/truth': 'truth',
-  '/reset-password': 'reset', '/love': 'love', '/other': 'other',
+  '/reset-password': 'reset', '/other': 'other',
 } as const
 type Route = typeof routes[keyof typeof routes]
 const actions = {
-  signup_requested: 'auth', dashboard: 'truth', link_copied: 'truth', feedback_sent: 'love',
+  signup_requested: 'auth', dashboard: 'truth', link_copied: 'truth',
 } as const
 
-function publicPath(pathname: string): keyof typeof routes {
-  const path = pathname.toLowerCase().replace(/\/+$/, '') || '/'
-  if (path.startsWith('/love/')) return '/love'
-  return path in routes ? path as keyof typeof routes : '/other'
+// React Router accepts encoded and mixed-case paths. Never measure feedback pages.
+function publicPath(pathname: string): keyof typeof routes | null {
+  try {
+    const path = decodeURIComponent(pathname).toLowerCase().replace(/\/+$/, '') || '/'
+    if (path === '/love' || path.startsWith('/love/')) return null
+    return path in routes ? path as keyof typeof routes : '/other'
+  } catch {
+    return null
+  }
 }
 
 function enabled() {
-  if (!import.meta.env.PROD || navigator.doNotTrack === '1' ||
+  if (!import.meta.env.PROD || !publicPath(location.pathname) || navigator.doNotTrack === '1' ||
     ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return false
   if (location.origin === 'https://blindspot.test' && supabaseUrl === 'https://blindspot-test.supabase.co') return true
   return /^https:\/\/(www\.)?blindspot\.ltd$/.test(location.origin) &&
     !navigator.webdriver && !/headless|bot\b|crawler|spider|lighthouse/i.test(navigator.userAgent)
 }
 
-function beforeSend<T extends string>({ type, url }: { type: T; url: string }) {
+function beforeSend<T extends string>({ type, url, route }: { type: T; url: string; route?: string }) {
   if (!enabled()) return null
-  const path = publicPath(new URL(url, location.origin).pathname)
-  return { type, url: location.origin + path }
+  // A delayed vital can refer to a feedback page even after navigating away.
+  try {
+    const path = publicPath(new URL(url, location.origin).pathname)
+    if (!path || (route && !publicPath(new URL(route, location.origin).pathname))) return null
+    return { type, url: location.origin + path }
+  } catch {
+    return null
+  }
 }
 
-export function startInsights() {
+let started = false
+function startInsights() {
   try {
-    if (!enabled()) return
+    if (started || !enabled()) return
+    started = true
     // Analytics reads document.referrer separately, outside beforeSend.
     if (!document.referrer || document.referrer === new URL(document.referrer).origin + '/') {
       inject({ beforeSend })
@@ -84,7 +97,7 @@ function visitorId(now: number) {
 
 function attribution(route: Route, search: string, now: number) {
   const tags = new URLSearchParams(search).getAll('via')
-  if (route === 'love' || route === 'other') {
+  if (route === 'other') {
     campaign.write('')
     return 'direct'
   }
@@ -113,7 +126,13 @@ async function send(event: 'page' | keyof typeof actions, route: Route, search =
 }
 
 export function recordPage(pathname: string, search: string) {
-  void send('page', routes[publicPath(pathname)], search).catch(() => {})
+  const path = publicPath(pathname)
+  if (!path) {
+    campaign.write('')
+    return
+  }
+  startInsights()
+  void send('page', routes[path], search).catch(() => {})
 }
 
 export function recordAction(event: keyof typeof actions) {

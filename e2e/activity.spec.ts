@@ -1,4 +1,4 @@
-import { expect, type Request } from '@playwright/test'
+import { expect, type Page, type Request } from '@playwright/test'
 import { mock, supabase, test, userId } from './fixtures'
 
 const uuid = expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
@@ -31,40 +31,85 @@ test('counts each navigation once, expires the campaign and changes visitors at 
   ])
 })
 
-test('private links clear attribution and neither metrics provider receives private URLs', async ({ page, activity, baseURL }) => {
+// The offline fixture serves empty scripts. Exercise both actual queued middleware functions.
+async function vercelEvents(page: Page) {
+  return page.evaluate(() => {
+    type Filter = (event: { type: string; url: string; route?: string }) => unknown
+    const queues = window as Window & { vaq?: [string, Filter][]; siq?: [string, Filter][] }
+    return [queues.vaq ?? [], queues.siq ?? []].map((queue, index) => {
+      const [, filter] = queue.find(([name]) => name === 'beforeSend')!
+      const type = index === 0 ? 'pageview' : 'vital'
+      return [
+        filter({ type, url: '/auth?code=private#private' }),
+        filter({ type, url: '/unknown/private' }),
+        filter({ type, url: '/love' }),
+        filter({ type, url: '/love/private?via=wa-02' }),
+        filter({ type, url: '/%6cOVe/private' }),
+        filter({ type, url: '/', route: '/love/private' }),
+      ]
+    })
+  })
+}
+
+test('feedback pages clear attribution, never touch a visitor ID and stop both providers', async ({ page, activity, baseURL }) => {
   await mock(page, '/rest/v1/rpc/get_user_nickname', 'sam')
+  await page.addInitScript(() => {
+    for (const method of ['getItem', 'setItem', 'removeItem'] as const) {
+      const original = Storage.prototype[method]
+      Storage.prototype[method] = function (this: Storage, key: string, ...args: string[]) {
+        if (key === 'blindspot-visitor' && location.pathname.startsWith('/love')) {
+          document.documentElement.dataset.visitorAccess = method
+        }
+        return Reflect.apply(original, this, [key, ...args])
+      }
+    }
+  })
   const scripts: Request[] = []
   page.on('request', request => {
     if (request.url().includes('/_vercel/')) scripts.push(request)
   })
   await page.goto('/?via=slack-all')
   await expect.poll(() => activity.length).toBe(1)
+  await expect.poll(() => scripts.length).toBe(2)
   await page.goto(`/love/${userId}?via=wa-01&other=private#private`)
-  await expect(page.getByRole('heading', { name: 'show truth in love to sam' })).toBeVisible()
-  // The offline fixture serves empty scripts. Exercise the actual queued middleware.
-  const sanitized = await page.evaluate(() => {
-    type Filter = (event: { type: string; url: string; route: string }) => unknown
-    const queues = window as Window & { vaq?: [string, Filter][]; siq?: [string, Filter][] }
-    return [queues.vaq ?? [], queues.siq ?? []].map((queue, index) => {
-      const [, filter] = queue.find(([name]) => name === 'beforeSend')!
-      const type = index === 0 ? 'pageview' : 'vital'
-      return [location.href, '/auth?code=private#private', '/unknown/private'].map(url =>
-        filter({ type, url, route: location.pathname }))
-    })
-  })
-  expect(sanitized).toEqual(['pageview', 'vital'].map(type =>
-    ['/love', '/auth', '/other'].map(path => ({ type, url: baseURL + path }))))
+  const heading = page.getByRole('heading', { name: 'show truth in love to sam' })
+  await expect(heading).toBeVisible()
+  expect(activity).toHaveLength(1)
+  expect(scripts).toHaveLength(2)
+  expect(await page.evaluate(() => [
+    'vaq' in window, 'siq' in window, 'blindspot-campaign' in sessionStorage,
+  ])).toEqual([false, false, false])
+  await page.locator('a[href="/"]').click()
+  await expect.poll(() => activity.length).toBe(2)
+  await expect.poll(() => scripts.length).toBe(4)
+  expect(await vercelEvents(page)).toEqual(['pageview', 'vital'].map(type => [
+    { type, url: baseURL + '/auth' }, { type, url: baseURL + '/other' }, null, null, null, null,
+  ]))
+
+  // Same document, now with the scripts already loaded.
+  await page.goBack()
+  await expect(heading).toBeVisible()
+  expect(await vercelEvents(page)).toEqual([Array(6).fill(null), Array(6).fill(null)])
+  expect(await page.evaluate(() => document.documentElement.dataset.visitorAccess)).toBeUndefined()
+  expect(activity).toHaveLength(2)
+  await page.goForward()
+  await expect.poll(() => activity.length).toBe(3)
   expect(scripts).toHaveLength(4)
   expect(scripts.every(request => !request.headers().referer)).toBe(true)
-  await page.locator('a[href="/"]').click()
-  await expect.poll(() => activity.length).toBe(3)
+
+  // A bare feedback URL redirects to home. Only that destination is public.
+  await page.goto('/love?via=wa-02')
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => activity.length).toBe(4)
+  expect(await page.evaluate(() => document.documentElement.dataset.visitorAccess)).toBeUndefined()
   await page.goto('/auth?code=private&via=unrecognised#private', { referer: `${baseURL}/love/${userId}` })
   await expect(page.locator('input[type=email]')).toBeVisible()
   expect(await page.evaluate(() => 'vaq' in window)).toBe(false)
   const visitor = bodies(activity)[0].visitor
   await expect.poll(() => bodies(activity)).toEqual([
     { event: 'page', source: 'slack-all', route: 'home', visitor },
-    { event: 'page', source: 'direct', route: 'love', visitor },
+    { event: 'page', source: 'direct', route: 'home', visitor },
+    { event: 'page', source: 'direct', route: 'home', visitor },
     { event: 'page', source: 'direct', route: 'home', visitor },
     { event: 'page', source: 'direct', route: 'auth', visitor },
   ])

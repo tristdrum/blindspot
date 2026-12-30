@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Send, Clock, CheckCircle, XCircle, Eye } from 'lucide-react'
 import { submitFeedback } from '../lib/feedback'
-import { recordAction } from '../lib/activity'
 import { getInstantReview, AIReviewResult } from '../lib/ai-review'
 import { getUserNickname } from '../lib/auth'
 import { FeedbackForm as FeedbackFormType } from '../types'
@@ -190,7 +189,6 @@ function RecipientForm({ userId }: { userId: string }) {
           throw error
         }
 
-        recordAction('feedback_sent')
         toast.shared()
         if (textareaRef.current?.value !== form.content) return
         setForm({ content: '', useAI: false, delay: 'immediate' })

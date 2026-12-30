@@ -17,4 +17,4 @@ Keep dependencies pinned and both lockfiles current. Review major changes to Tai
 
 ## Analytics
 
-Use [the aggregate report](scripts/activity-report.sql). Keep anonymous feedback independent of campaign attribution. Preserve the fixed activity vocabulary, daily rollover, short deduplication retention, opt-outs and URL redaction in both Vercel scripts. Never record raw links, field input or user identities in activity metrics. Verify changes with the offline browser and Edge tests and check the deployed activity function independently.
+Use [the aggregate report](scripts/activity-report.sql). Keep all visitor collection off feedback pages. Count successful submissions only through daily database totals. Preserve the fixed activity vocabulary, daily rollover, short deduplication retention, opt-outs and URL redaction in both Vercel scripts. Never record raw links, field input or user identities in activity metrics. Verify changes with the offline browser and Edge tests and check the deployed activity function independently.
