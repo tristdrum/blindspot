@@ -1,3 +1,4 @@
+import { sealFeedbackContent } from "../_shared/content.ts";
 import {
   database,
   handlePublic,
@@ -14,9 +15,10 @@ Deno.serve((request) =>
       draft,
     );
     if (!row) return json({ error: "Review required" }, 400);
+    const content = await sealFeedbackContent(row);
     const response = await database(
       "feedback?on_conflict=id",
-      row,
+      { ...row, content },
       "resolution=ignore-duplicates,return=minimal",
     );
     if (!response.ok) throw new Error("Insert failed");

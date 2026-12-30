@@ -33,3 +33,16 @@ Approvals expire after one hour and cover the exact text, recipient, rewrite fla
 4. Confirm the hourly schedule, queue eligibility and response status. A zero-item run verifies the integration without sending email. Never trigger real recipient mail as a test.
 
 If a release fails, redeploy the last compatible client and function versions together. Pre-migration clients use disabled keys and direct inserts. Preserve the new key and review requirements during recovery. Rotating the signing key invalidates outstanding approvals.
+
+## CipherStash rollout
+
+The destination is the free personal workspace in eu-west-1. The [Supabase Edge SDK](https://cipherstash.com/docs/integrations/supabase/edge-functions) encrypts message bodies in the server function before Postgres stores them. The database only needs a text envelope because search takes place in the authenticated dashboard. No searchable database index is needed. Keep the SDK on the server.
+
+Provision the four machine settings `CS_WORKSPACE_CRN`, `CS_CLIENT_ID`, `CS_CLIENT_KEY` and `CS_CLIENT_ACCESS_KEY` from a dedicated CipherStash client. Keep them in server secrets only. Retain a tested recovery route for the workspace and client before backfilling. Never expose keys, message bodies or decrypted samples in logs. Monitor the [plan limit](https://cipherstash.com/pricing). A failure to encrypt must fail the write.
+
+1. Verify a synthetic round trip with the actual workspace, then check that the authenticated list endpoint serves the intended owner and rejects a different account. The test suite uses an injected transport and cannot verify hosted keys.
+2. Deploy the notification-only digest and the signed-in `list-feedback` reader. Set `FEEDBACK_BACKFILL_READS=true` only for the transition. Check all existing text for reserved prefixes before enabling that compatibility path. Deploy the corresponding dashboard before enabling encrypted writes.
+3. Deploy the write function after verifying the active clients can read both formats. Verify a new synthetic item survives a read and archive cycle. The encrypted payload contains its row and owner IDs to bind the message to one record.
+4. Migrate every existing message, including archived and soft-deleted rows. Validate round trips before replacement and check for concurrent changes. Re-read every migrated item and compare it to the original without printing either. Remove the temporary compatibility setting once all rows are covered. Reject future plaintext database writes. Never roll the reader back to a version that displays raw storage values.
+
+This protects stored message text. Metadata such as the recipient, delivery time and read state still exists. The review provider processes the submitted draft, and the server decrypts authorised reads. A writer may reveal themselves through wording or context. Avoid claiming end-to-end encryption or guaranteed anonymity. Existing historical emails and backups are outside the backfill.

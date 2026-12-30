@@ -5,13 +5,19 @@ project_id = "blindspot"
 [functions.review-feedback]
 verify_jwt = false
 
-[functions.submit-feedback]
-verify_jwt = false
-
 # Activity checks the project publishable key and production origins.
 [functions.activity]
 verify_jwt = false
 
 [functions.send-feedback-digest]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+# Validate the user's bearer with Auth and apply that same identity to the RLS query.
+[functions.list-feedback]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.submit-feedback]
 verify_jwt = false
 import_map = "./functions/deno.json"

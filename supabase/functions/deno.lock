@@ -1,9 +1,132 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:@cipherstash/stack@1.3.0": "1.3.0",
     "npm:@supabase/supabase-js@2.121.0": "2.121.0"
   },
   "npm": {
+    "@byteslice/result@0.2.0": {
+      "integrity": "sha512-4zENy+fMQuZ5vvoK+W685qdkPu7FBJ8lo5t5XSUAbqvixsiTzvAGDkxsrAR9WwqlvY3OgitWo8ciCXLSURcNLw=="
+    },
+    "@byteslice/result@0.3.0": {
+      "integrity": "sha512-nIVjzVJ5LEUsj5jZ196OQ+XFYDPw74JVmHrsKs0g/iX1c8llydLWKbseMKmAtcEnpRj8hdsEue5H/naz7wdC4A=="
+    },
+    "@cipherstash/auth-darwin-arm64@0.45.0": {
+      "integrity": "sha512-M4Vn3ZBvD1as4ekVmrIPZ87Yf7P/t5CUPIykhocGC18dzpgrkLE6Nu4rGApHcouS95CmEw3Ue4LZy0uRgtSGGA==",
+      "os": ["darwin"],
+      "cpu": ["arm64"]
+    },
+    "@cipherstash/auth-darwin-x64@0.45.0": {
+      "integrity": "sha512-cvd/KlS60RMvJyjV0ub2Y7xUOglBC/QE/awbmjQ/i1pts/cT4id6rbWqQWd6W+gJ2kyacV4FMH31/lOLjWEh4g==",
+      "os": ["darwin"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/auth-linux-arm64-gnu@0.45.0": {
+      "integrity": "sha512-cbrIDGXKEIdF86J9JCRfcGSPbqcmm8Y1DN/O788otXi8Ox/iIkI4SiDn6yJTcq8D9FtobQ9KXong68Kku57Bxg==",
+      "os": ["linux"],
+      "cpu": ["arm64"]
+    },
+    "@cipherstash/auth-linux-x64-gnu@0.45.0": {
+      "integrity": "sha512-2WDnGFZRNqfFTJEZg2Fy4wHlidZ5cmytu/4qRIVLAB8VhDF1gyXlYGjS8bff5BSD5J/3GVPsppNp2zouF5Ec9A==",
+      "os": ["linux"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/auth-linux-x64-musl@0.45.0": {
+      "integrity": "sha512-zos9zOeOtyyZZT/45Md1E/YSuKoaWUJ4OhnWeHNclHdSUOGxiYxwLcGba+IoMpkDT6m222yVzlAuiwrFC+HsHQ==",
+      "os": ["linux"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/auth-win32-x64-msvc@0.45.0": {
+      "integrity": "sha512-VJnMqYseoxqJA4bPK+DRdY+XqWm+LTLMAeCX731cCTS5UXAV0ZtZCL6MYpOwmwWIPxbH2EEwDndpenIbuT2uzA==",
+      "os": ["win32"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/auth@0.45.0_@cipherstash+auth-darwin-arm64@0.45.0_@cipherstash+auth-darwin-x64@0.45.0_@cipherstash+auth-linux-arm64-gnu@0.45.0_@cipherstash+auth-linux-x64-gnu@0.45.0_@cipherstash+auth-linux-x64-musl@0.45.0_@cipherstash+auth-win32-x64-msvc@0.45.0": {
+      "integrity": "sha512-AdgL3CXx7A6E4023e+HPwbLq6hYPxd8VW8aQqiJhXxEvZUm0k7bPLJjoYeCKuQrtpN+1vDfiNAAhQ/xD0J6F8A==",
+      "dependencies": [
+        "@byteslice/result@0.3.0",
+        "@cipherstash/auth-darwin-arm64",
+        "@cipherstash/auth-darwin-x64",
+        "@cipherstash/auth-linux-arm64-gnu",
+        "@cipherstash/auth-linux-x64-gnu",
+        "@cipherstash/auth-linux-x64-musl",
+        "@cipherstash/auth-win32-x64-msvc"
+      ],
+      "optionalPeers": [
+        "@cipherstash/auth-darwin-arm64",
+        "@cipherstash/auth-darwin-x64",
+        "@cipherstash/auth-linux-arm64-gnu",
+        "@cipherstash/auth-linux-x64-gnu",
+        "@cipherstash/auth-linux-x64-musl",
+        "@cipherstash/auth-win32-x64-msvc"
+      ]
+    },
+    "@cipherstash/protect-ffi-darwin-arm64@0.33.1": {
+      "integrity": "sha512-Zokr42Z2/938J1ypAkYVvV+ivGfPIua+WwVnwISFpQcsVj5zLdOGNb4JJVok+o8784nG5BXvwVe+3eElYh2QPQ==",
+      "os": ["darwin"],
+      "cpu": ["arm64"]
+    },
+    "@cipherstash/protect-ffi-darwin-x64@0.33.1": {
+      "integrity": "sha512-bkh9H+CO/ngSS0uNJFQskAshZYv3yG9QVLVKCBVJEzjz4fjSxQyLZEDPQR/WPi58BR+VbreeUYoOnd2kD6NAZQ==",
+      "os": ["darwin"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/protect-ffi-linux-arm64-gnu@0.33.1": {
+      "integrity": "sha512-6cGrYvuIDUPqVZ8COGVBTzafwsR9OJ8qL/F7lGDHhGjRuTbVHBZkzKZP3Vi6t++xoYvNHM6jNmbZIRLpfMy23g==",
+      "os": ["linux"],
+      "cpu": ["arm64"]
+    },
+    "@cipherstash/protect-ffi-linux-x64-gnu@0.33.1": {
+      "integrity": "sha512-SgQ/K+ob0GHfchLizqBvrM97854Tb0PtFRkhn8TwRnDtNBxZm2c3P1GJnJw5W5zkR5Pmo7LSh3LF+uFP+SY0DA==",
+      "os": ["linux"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/protect-ffi-linux-x64-musl@0.33.1": {
+      "integrity": "sha512-HfcnEXP9Cz0WOSt/Ns7yqpspCQuA4aEQftLEnBQYodzuCEkamtPERtOeQOdZAzd6uYHl/9z8pVLbalQTJllNGg==",
+      "os": ["linux"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/protect-ffi-win32-x64-msvc@0.33.1": {
+      "integrity": "sha512-Yac5SAUnuRlj3KVg4ioQrqYl7kBE+aD5wccFUweZgZxEpW7SjNzvDho25qNDFXe1446qzCYKGOyTNGDwnXEU9A==",
+      "os": ["win32"],
+      "cpu": ["x64"]
+    },
+    "@cipherstash/protect-ffi@0.33.1": {
+      "integrity": "sha512-8befBy8D/xwq0Y3YVqc+JJmEoMiKP6IwAqjFmhD83EmxLTGEF3D5NElqBDZ26n7F4sCguU9QkBI1aWvnAeC0JQ==",
+      "dependencies": [
+        "@neon-rs/load"
+      ],
+      "optionalDependencies": [
+        "@cipherstash/protect-ffi-darwin-arm64",
+        "@cipherstash/protect-ffi-darwin-x64",
+        "@cipherstash/protect-ffi-linux-arm64-gnu",
+        "@cipherstash/protect-ffi-linux-x64-gnu",
+        "@cipherstash/protect-ffi-linux-x64-musl",
+        "@cipherstash/protect-ffi-win32-x64-msvc"
+      ]
+    },
+    "@cipherstash/stack@1.3.0": {
+      "integrity": "sha512-5Mltz5TPLt5/xneMTw5S4DPhjIa678A0xl3oE+gPAmMKN3iSTsp3aGmPe+p9nbjyzUR6ir1kHqMla1GhFlf8Fg==",
+      "dependencies": [
+        "@byteslice/result@0.2.0",
+        "@cipherstash/auth",
+        "@cipherstash/protect-ffi",
+        "evlog",
+        "uuid",
+        "zod"
+      ],
+      "optionalDependencies": [
+        "@cipherstash/auth-darwin-arm64",
+        "@cipherstash/auth-darwin-x64",
+        "@cipherstash/auth-linux-arm64-gnu",
+        "@cipherstash/auth-linux-x64-gnu",
+        "@cipherstash/auth-linux-x64-musl",
+        "@cipherstash/auth-win32-x64-msvc"
+      ]
+    },
+    "@neon-rs/load@0.2.6": {
+      "integrity": "sha512-7p8j+guEhGTJNJISgmHO0homqGYAc0SDfmgGZfluMcQnimcceMY87b4hdqufp+7YmsOVC4W/JvT3/Tpi3/gy+Q=="
+    },
     "@supabase/auth-js@2.121.0": {
       "integrity": "sha512-NFOwPDrGJ+ojtTh2MAph3XRalBpwgCIg39owOxJL/MJGp0MN1SKO//J8N0XVmyA1rzc+xnKBM/NwW8RXdXG8Cw==",
       "dependencies": [
@@ -49,15 +172,26 @@
         "@supabase/storage-js"
       ]
     },
+    "evlog@1.11.0": {
+      "integrity": "sha512-ZMV1Dis4DzY2ZMTu+adQcB+oyP5hVw2QIa2mBlg60D5t+6wRQ24vqA1wMIYgSFRSwR8Smrg7Ezo3MOJo6jjBpg=="
+    },
     "iceberg-js@0.8.1": {
       "integrity": "sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA=="
     },
     "tslib@2.8.1": {
       "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="
+    },
+    "uuid@14.0.3": {
+      "integrity": "sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==",
+      "bin": true
+    },
+    "zod@4.6.7": {
+      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     }
   },
   "workspace": {
     "dependencies": [
+      "npm:@cipherstash/stack@1.3.0",
       "npm:@supabase/supabase-js@2.121.0"
     ]
   }

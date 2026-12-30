@@ -10,28 +10,11 @@ function escapeHtml(text: string): string {
 }
 
 export const renderFeedbackDigestEmail = (user: DigestEmail): string => {
-  const feedbackCount = user.feedbacks.length;
+  const feedbackCount = user.feedbackCount;
   const greeting = user.nickname ? `hi ${escapeHtml(user.nickname)},` : "hi,";
   const subtitle = feedbackCount === 1
-    ? "Someone shared feedback with you:"
-    : `${feedbackCount} people shared feedback with you:`;
-
-  const feedbackItems = user.feedbacks
-    .map(
-      (feedback, index) => `
-    <div style="text-align: left; margin-bottom: 0;">
-      <p style="font-size: 16px; color: #374151; margin: 16px 0; line-height: 1.6; font-style: italic; padding-left: 16px; border-left: 2px solid #e5e7eb;">
-        "${escapeHtml(feedback.content)}"
-      </p>
-      ${
-        index < user.feedbacks.length - 1
-          ? '<div style="height: 1px; background: #e5e7eb; margin: 24px 0;"></div>'
-          : ""
-      }
-    </div>
-  `,
-    )
-    .join("");
+    ? "Someone shared feedback with you. Sign in to read it."
+    : `You have ${feedbackCount} new messages. Sign in to read them.`;
 
   return `
     <!DOCTYPE html>
@@ -61,10 +44,6 @@ export const renderFeedbackDigestEmail = (user: DigestEmail): string => {
           <p style="font-size: 16px; color: #6b7280; margin: 0 0 32px 0; line-height: 1.5; text-align: left;">
             ${subtitle}
           </p>
-          
-          <div style="margin-bottom: 32px;">
-            ${feedbackItems}
-          </div>
           
           <a href="https://blindspot.ltd/truth" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%); color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-size: 16px; font-weight: 100; margin-top: 16px;">
             view

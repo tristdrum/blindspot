@@ -61,21 +61,21 @@ Deno.test("only a POST with the exact configured digest secret can run", async (
   assert.doesNotMatch(await failed.text(), /private/);
 });
 
-Deno.test("renders nickname and feedback as escaped text, preserving the view link", () => {
+Deno.test("escapes nickname and renders only a notification and the dashboard link", () => {
   const html = renderFeedbackDigestEmail({
     nickname: "<Sam & 'Alex'>",
-    feedbacks: [{ id: "1", content: '"<img onerror=oops> & text"' }],
+    feedbackCount: 1,
   });
   assert.ok(html.includes("hi &lt;Sam &amp; &#39;Alex&#39;&gt;,"));
-  assert.ok(html.includes("&quot;&lt;img onerror=oops&gt; &amp; text&quot;"));
+  assert.ok(html.includes("Sign in to read it."));
   assert.ok(!html.includes("<img onerror"));
   assert.ok(html.includes('href="https://blindspot.ltd/truth"'));
   assert.ok(html.includes("Someone shared feedback"));
   const multi = renderFeedbackDigestEmail({
-    feedbacks: [{ id: "1", content: "one" }, { id: "2", content: "two" }],
+    feedbackCount: 2,
   });
   assert.ok(multi.includes("hi,"));
-  assert.ok(multi.includes("2 people shared feedback"));
+  assert.ok(multi.includes("2 new messages"));
 });
 
 Deno.test("hourly delivery uses local time and the schema defaults only for absent preferences", () => {
@@ -132,7 +132,8 @@ Deno.test("queries only eligible feedback and skips opted-out, early and unverif
           [...users, users[0]].map((user_id) => ({ user_id })),
         );
       }
-      return Response.json([{ id: "item", content: "Feedback" }]);
+      assert.equal(query.get("select"), "id");
+      return Response.json([{ id: "item" }]);
     }
     if (pathname === "/rest/v1/user_preferences") {
       const id = query.get("user_id");
