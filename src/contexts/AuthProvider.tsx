@@ -15,11 +15,12 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const { pathname, search, hash } = useLocation()
   // Callback links and returning visitors must finish restoring auth before routing.
-  const [loading, setLoading] = useState(() => Boolean(search || hash) || hasStoredSession())
+  const possibleCallback = Boolean(hash || (search && !/^\?via=[^&]*$/.test(search)))
+  const [loading, setLoading] = useState(() => possibleCallback || hasStoredSession())
   const [started, setStarted] = useState(loading)
   const [user, setUser] = useState<User | null>(null)
   const [isFirstTime, setIsFirstTime] = useState(false)
-  const needsClient = started || Boolean(search || hash) || !['/', '/about', '/auth'].includes(pathname)
+  const needsClient = started || possibleCallback || !['/', '/about', '/auth'].includes(pathname)
 
   useEffect(() => {
     // Recheck storage after the first render in case another tab just signed in.

@@ -8,6 +8,10 @@ verify_jwt = false
 [functions.submit-feedback]
 verify_jwt = false
 
+# Activity checks the project publishable key and production origins.
+[functions.activity]
+verify_jwt = false
+
 [functions.send-feedback-digest]
 verify_jwt = false
 import_map = "./functions/deno.json"

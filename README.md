@@ -25,3 +25,14 @@ For a real frontend build, set the two public variables in [.env.example](.env.e
 - Postgres enforces recipient visibility and delivery timing. The hourly digest checks local notification time, opt-in status and unread items. The browser never sends mail.
 
 See [AGENTS.md](AGENTS.md) for project conventions and [LICENSE.md](LICENSE.md) for the Functional Source License.
+
+## Daily activity
+
+The `activity` Edge Function accepts a fixed event and route vocabulary. The browser generates a fresh random identifier per SAST day. There are no account identifiers, recipient links, names, free text or raw referrers in the event payload. The service keeps aggregate counts and short-lived, per-bucket deduplication digests. The database removes the previous day's digests after midnight SAST. Global Privacy Control, Do Not Track and known automation suppress reporting. This measurement is best effort. Disabled storage, blockers, bots and separate devices affect counts.
+
+For a read-only report, use the personal Supabase CLI with `db query --linked --project-ref <project-ref> --file scripts/activity-report.sql -o json`. The current SAST day is partial. Use previous complete days for comparisons. Visitor totals mean distinct browsers within a day. Do not sum source, route or daily unique counts as people. Each route pair contains browser and page view counts in that order.
+
+- A link may carry `?via=wa-01` through `wa-08`, `slack-all` or `slack-marketing`. These values identify the link used. A forwarded link retains its label. Attribution lasts up to 30 minutes in that tab and clears on entering a feedback link or unknown route. Direct includes all unattributed activity.
+- A sign-up request measures a successful request for a new address. Account creations and confirmations are separate aggregate counts from Auth and can occur on different days. These use current accounts and exclude deleted accounts.
+- Dashboard opens, successful link copies and successful feedback submissions measure use. Copying is not proof of sharing. Feedback submissions are deliberately unattributed. No user-level funnel is stored.
+- For an installation, apply the activity migration, deploy the activity function and then release the browser changes. Verify the aggregate readback and scheduled cleanup separately. The public endpoint only accepts the production origins and project publishable key. The project write budget is 600 events per minute and 50,000 per SAST day.

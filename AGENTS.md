@@ -14,3 +14,7 @@ Keep dependencies pinned and both lockfiles current. Review major changes to Tai
 - Only the Supabase URL and publishable key go into Vite. Keep provider, signing, mail and scheduler secrets out of source, logs, shell arguments and the client bundle. Never log feedback text.
 - Preserve the order and failure behaviour in [the function runbook](EDGE_FUNCTION_SETUP.md). Route all new submissions through signed review. Test with synthetic data and clean it up.
 - Git deploys the frontend. Changes to Supabase functions, secrets or migrations require a separate release. Verify the domain and the deployed functions independently.
+
+## Analytics
+
+Use [the aggregate report](scripts/activity-report.sql). Keep anonymous feedback independent of campaign attribution. Preserve the fixed activity vocabulary, daily rollover, short deduplication retention, opt-outs and URL redaction in both Vercel scripts. Never record raw links, field input or user identities in activity metrics. Verify changes with the offline browser and Edge tests and check the deployed activity function independently.

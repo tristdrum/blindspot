@@ -57,18 +57,18 @@ export const getUserNickname = async (userId: string): Promise<string | null> =>
   }
 }
 
-export const checkEmailExists = async (email: string): Promise<boolean> => {
+export const checkEmailExists = async (email: string): Promise<boolean | null> => {
   try {
     // Use RPC function to check if email exists
     const { data, error } = await supabase.rpc('check_email_exists', { user_email: email })
     if (error) {
       console.error('Error checking email existence:', error)
-      return false // Default to false (new user) on error for better UX
+      return null
     }
-    return data || false
+    return data
   } catch (error) {
     console.error('Error checking email existence:', error)
-    return false // Default to false (new user) on error for better UX
+    return null
   }
 }
 
