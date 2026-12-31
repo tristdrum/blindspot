@@ -57,17 +57,192 @@ test('a rejected draft cannot be shared until a rewrite is accepted', async ({ p
   const accept = page.getByRole('button', { name: 'use rewrite' })
   await accept.click()
   await expect(input).toHaveValue(rewrite)
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+  await expect(page.getByText('using the rewrite. it’s ready to share.')).toBeVisible()
+  await expect(page.getByText('needs improvement')).toHaveCount(0)
+  await expect(page.getByText('try a question')).toHaveCount(0)
+  await expect(accept).toHaveCount(0)
+  await expect(share).toBeVisible()
+
   await page.getByRole('button', { name: 'undo' }).click()
   await expect(input).toHaveValue(draft)
+  await expect(page.getByText('needs improvement')).toBeVisible()
+  await expect(page.getByText('try a question')).toBeVisible()
+  await expect(page.getByText('approved for sharing')).toHaveCount(0)
+  await expect(accept).toBeVisible()
   await expect(share).toHaveCount(0)
   expect(submissions).toHaveLength(0)
+
   await accept.click()
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+  await expect(page.getByText('needs improvement')).toHaveCount(0)
   await share.click()
   await expect(input).toHaveValue('')
   expect(submissions).toHaveLength(1)
   expect(submissions[0].postDataJSON()).toEqual({
     userId, content: rewrite, delay: 'immediate', isAiRewritten: true, approval: 'test-rewrite-proof',
   })
+})
+
+test('an elaborate rewrite clears stale suggestion copy and undo restores original sharing', async ({ page }) => {
+  const compliment = 'you are really funny and kind'
+  const rewrite = 'you are really funny and kind, and you lift the room.'
+  await mock(page, reviewPath, {
+    approved: true, category: 'elaborate',
+    feedback: 'that’s kind feedback. a specific example would help them see what you see.',
+    suggestedContent: rewrite, approval: 'orig-proof', rewriteApproval: 'rewrite-proof',
+  })
+  const submissions = await mock(page, feedbackPath, { ok: true })
+  const input = await openForm(page)
+  await input.fill(compliment)
+  await page.getByRole('button', { name: 'review' }).click()
+  await expect(page.getByText('suggestion', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+  await expect(input).toHaveValue(rewrite)
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+  await expect(page.getByText('using the rewrite. it’s ready to share.')).toBeVisible()
+  await expect(page.getByText('suggestion', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('a specific example')).toHaveCount(0)
+
+  // Manually restoring the cached original draft restores the original elaborate review and clears undo.
+  await input.fill(compliment)
+  await expect(page.getByText('suggestion', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'undo' })).toHaveCount(0)
+
+  // Accepting again then undoing restores the original review and submits the original proof.
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+  await page.getByRole('button', { name: 'undo' }).click()
+  await expect(input).toHaveValue(compliment)
+  await expect(page.getByText('suggestion', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'use rewrite' })).toBeVisible()
+  await page.getByRole('button', { name: 'share feedback' }).click()
+  await expect(input).toHaveValue('')
+  expect(submissions).toHaveLength(1)
+  expect(submissions[0].postDataJSON()).toEqual({
+    userId, content: compliment, delay: 'immediate', isAiRewritten: false, approval: 'orig-proof',
+  })
+})
+
+test('editing an accepted rewrite requires fresh review and clears stale undo', async ({ page }) => {
+  const rewrite = 'could you leave a little more room for others to speak?'
+  const edited = 'could you leave a little more room for others to speak in standups?'
+  await mock(page, reviewPath, {
+    approved: false, category: 'reject', feedback: 'try a question',
+    suggestedContent: rewrite, rewriteApproval: 'test-rewrite-proof',
+  })
+  const input = await openForm(page)
+  await input.fill(draft)
+  const review = page.getByRole('button', { name: 'review' })
+  const share = page.getByRole('button', { name: 'share feedback' })
+  const undo = page.getByRole('button', { name: 'undo' })
+
+  await review.click()
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+
+  // Editing clears approval and shows review again while undo still recovers the original draft.
+  await input.fill(edited)
+  await expect(page.getByText('approved for sharing')).toHaveCount(0)
+  await expect(share).toHaveCount(0)
+  await expect(review).toBeVisible()
+  await undo.click()
+  await expect(input).toHaveValue(draft)
+  await expect(page.getByText('needs improvement')).toBeVisible()
+
+  // Re-accepting, editing, and completing a new review clears undo and submits as non-rewritten.
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+  await input.fill(edited)
+  await mock(page, reviewPath, approval)
+  const submissions = await mock(page, feedbackPath, { ok: true })
+  await review.click()
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+  await expect(page.getByText('kind and specific')).toBeVisible()
+  await expect(undo).toHaveCount(0)
+
+  await share.click()
+  await expect(input).toHaveValue('')
+  expect(submissions[0].postDataJSON()).toEqual({
+    userId, content: edited, delay: 'immediate', isAiRewritten: false, approval: approval.approval,
+  })
+})
+
+test('accepted rewrite retries transient submit errors and disables undo while in flight', async ({ page }) => {
+  const rewrite = 'could you leave a little more room for others to speak?'
+  await mock(page, reviewPath, {
+    approved: false, category: 'reject', feedback: 'try a question',
+    suggestedContent: rewrite, rewriteApproval: 'test-rewrite-proof',
+  })
+  const input = await openForm(page)
+  await input.fill(draft)
+  await page.getByRole('button', { name: 'review' }).click()
+  await page.getByRole('button', { name: 'use rewrite' }).click()
+
+  let releaseSubmit!: () => void
+  const inFlight = new Promise<void>(resolve => { releaseSubmit = resolve })
+  await page.route(supabase + feedbackPath, async route => {
+    await inFlight
+    await route.fulfill({ status: 503, json: { error: 'unavailable' } })
+  }, { times: 1 })
+
+  const share = page.getByRole('button', { name: 'share feedback' })
+  const undo = page.getByRole('button', { name: 'undo' })
+  await share.click()
+  await expect(undo).toBeDisabled()
+  releaseSubmit()
+
+  await expect(page.getByText('an error occurred')).toBeVisible()
+  await expect(undo).toBeEnabled()
+  await expect(page.getByText('approved for sharing')).toBeVisible()
+  await expect(page.getByText('needs improvement')).toHaveCount(0)
+
+  const retries = await mock(page, feedbackPath, { ok: true })
+  await share.click()
+  await expect(input).toHaveValue('')
+  expect(retries[0].postDataJSON()).toEqual({
+    userId, content: rewrite, delay: 'immediate', isAiRewritten: true, approval: 'test-rewrite-proof',
+  })
+})
+
+test('elaborate disables use rewrite during share and late review cannot approve an edited rewrite', async ({ page }) => {
+  const compliment = 'you are really funny and kind'
+  const rewrite = 'you are really funny and kind, and you lift the room.'
+  const edited = 'you are really funny and kind in meetings every week.'
+  const furtherEdited = 'you are really funny and kind in meetings, which keeps everyone calm.'
+  await mock(page, reviewPath, {
+    approved: true, category: 'elaborate',
+    feedback: 'that’s kind feedback. a specific example would help them see what you see.',
+    suggestedContent: rewrite, approval: 'orig-proof', rewriteApproval: 'rewrite-proof',
+  })
+  const input = await openForm(page)
+  await input.fill(compliment)
+  const review = page.getByRole('button', { name: 'review' })
+  const share = page.getByRole('button', { name: 'share feedback' })
+  await review.click()
+  const accept = page.getByRole('button', { name: 'use rewrite' })
+
+  let releaseSubmit!: () => void
+  const submitGate = new Promise<void>(resolve => { releaseSubmit = resolve })
+  await page.route(supabase + feedbackPath, async route => {
+    await submitGate
+    await route.fulfill({ status: 503, json: { error: 'unavailable' } })
+  }, { times: 1 })
+  await share.click()
+  await expect(accept).toBeDisabled()
+  releaseSubmit()
+  await expect(page.getByText('an error occurred')).toBeVisible()
+  await expect(accept).toBeEnabled()
+
+  await accept.click()
+  await input.fill(edited)
+  await page.route(supabase + reviewPath, async route => {
+    await input.fill(furtherEdited)
+    await route.fulfill({ json: approval })
+  }, { times: 1 })
+  await review.click()
+  await expect(input).toHaveValue(furtherEdited)
+  await expect(review).toBeEnabled()
+  await expect(share).toHaveCount(0)
 })
 
 test('review failure preserves the draft and requires a successful retry', async ({ page }) => {
