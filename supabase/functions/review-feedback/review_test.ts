@@ -36,16 +36,22 @@ for (
           return Promise.resolve(answer(category));
         }
         assert.equal(url, "https://api.openai.com/v1/responses");
+        assert.equal(body.model, "gpt-6-luna");
+        assert.deepEqual(body.reasoning, { effort: "low" });
+        assert.equal(body.max_output_tokens, 768);
         assert.equal(body.store, false);
         return Promise.resolve(
           Response.json({
-            output: [{
-              type: "message",
-              content: [{
-                type: "output_text",
-                text: JSON.stringify({ suggestedContent: text }),
-              }],
-            }],
+            output: [
+              { type: "reasoning", summary: [] },
+              {
+                type: "message",
+                content: [{
+                  type: "output_text",
+                  text: JSON.stringify({ suggestedContent: text }),
+                }],
+              },
+            ],
           }),
         );
       });
@@ -61,6 +67,40 @@ for (
     },
   );
 }
+
+Deno.test("a null optional rewrite preserves the Decisions classification without fallback", async () => {
+  for (
+    const [category, approved] of [["elaborate", true], [
+      "reject",
+      false,
+    ]] as const
+  ) {
+    const calls: string[] = [];
+    const result = await review(draft.content, keys, (url) => {
+      calls.push(url);
+      if (url.endsWith("/decisions")) return Promise.resolve(answer(category));
+      return Promise.resolve(
+        Response.json({
+          output: [
+            { type: "reasoning", summary: [] },
+            {
+              type: "message",
+              content: [{
+                type: "output_text",
+                text: JSON.stringify({ suggestedContent: null }),
+              }],
+            },
+          ],
+        }),
+      );
+    });
+    assert.equal(result?.provider, "decisions");
+    assert.equal(result?.category, category);
+    assert.equal(result?.approved, approved);
+    assert.equal(result?.suggestedContent, undefined);
+    assert.equal(calls.length, 2);
+  }
+});
 
 Deno.test("a failed optional rewrite cannot override a rejection", async () => {
   const result = await review(

@@ -21,7 +21,7 @@ For a real frontend build, set the two public variables in [.env.example](.env.e
 ## How it works
 
 - Anonymous landing visits skip account initialisation. Signed-in sessions, auth callbacks and protected pages load Supabase as needed.
-- [Review and submission](EDGE_FUNCTION_SETUP.md) run in Supabase Edge Functions. OpenAI Decisions classifies messages. Optional rewrites use Responses. Provider failures fall back to Groq and then Together.
+- [Review and submission](EDGE_FUNCTION_SETUP.md) run in Supabase Edge Functions. OpenAI Decisions classifies messages with GPT-6 Luna, and optional rewrites use GPT-6 Luna on Responses (low reasoning effort). Provider failures fall back to Groq and then Together.
 - CipherStash protects feedback text before it is stored. The reader authenticates the recipient, respects Postgres row policies and delivery timing, and checks ownership again after decryption. Anonymous message requests omit the writer’s session. The hourly digest checks local notification time, opt-in status and unread items. Mail includes a notification and dashboard link only.
 
 See [AGENTS.md](AGENTS.md) for project conventions and [LICENSE.md](LICENSE.md) for the Functional Source License.

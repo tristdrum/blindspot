@@ -21,7 +21,7 @@ The public functions validate the project publishable key. The client has no dir
 
 Review accepts 10 to 4,000 characters for a valid recipient. The budget is shared across the project, with 30 reviews per minute and 1,000 per UTC day. The database keeps aggregate counters only. Only the draft text goes to the model provider.
 
-[Decisions](https://developers.openai.com/api/docs/guides/decisions) selects one of five categories. The app approves constructive feedback, allows elaboration, offers edits for harsh but recoverable feedback, and blocks insults and irrelevant text. Only elaborate and reject can request a rewrite. Refusals stop review. Timeouts, invalid answers and provider errors advance to the next configured provider. If all fail, the draft remains editable and submission stays unavailable.
+[Decisions](https://developers.openai.com/api/docs/guides/decisions) selects one of five categories using GPT-6 Luna. The app approves constructive feedback, allows elaboration, offers edits for harsh but recoverable feedback, and blocks insults and irrelevant text. Only elaborate and reject can request an optional rewrite via GPT-6 Luna on Responses (low reasoning effort, 768 max output tokens); a null response omits the suggestion while keeping the classification. Refusals stop review. Timeouts, invalid answers and provider errors advance to the next configured provider. If all fail, the draft remains editable and submission stays unavailable.
 
 Approvals expire after one hour and cover the exact text, recipient, rewrite flag and insert ID. Retrying a submission with the same approval is idempotent. The server applies the delivery delay and up to two days of jitter to scheduled items.
 

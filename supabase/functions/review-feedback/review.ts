@@ -79,9 +79,10 @@ export async function review(content: string, keys: Keys, send: Send = fetch) {
 
   async function suggest(category: Category, key: string) {
     const data = await post("https://api.openai.com/v1/responses", key, {
-      model: "gpt-4.1-mini",
+      model: "gpt-6-luna",
+      reasoning: { effort: "low" },
       store: false,
-      max_output_tokens: 350,
+      max_output_tokens: 768,
       instructions:
         "You edit anonymous feedback for a friend. The classification is " +
         category + ". " + rewrite,
