@@ -157,6 +157,8 @@ function RecipientForm({ userId }: { userId: string }) {
         const review = await getInstantReview(form.content, userId)
         if (textareaRef.current?.value !== form.content) return
         setUsedAiRewrite(false)
+        setUserOriginalContent('')
+        setUserOriginalReview(null)
         setAiReview(review)
         setAiSuggestedContent(review.suggestedContent || form.content)
         setReviewedContent(form.content)
@@ -288,6 +290,7 @@ function RecipientForm({ userId }: { userId: string }) {
                   {userOriginalContent && (
                     <button
                       type="button"
+                      disabled={loading}
                       onClick={() => {
                         // Set content back to original
                         setForm({ ...form, content: userOriginalContent })
@@ -301,7 +304,7 @@ function RecipientForm({ userId }: { userId: string }) {
                         setUsedAiRewrite(false)
                         setAiSuggestedContent('')
                       }}
-                      className="text-xs text-gray-600 dark:text-gray-400 text-link-subtle"
+                      className="text-xs text-gray-600 dark:text-gray-400 text-link-subtle disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       undo
                     </button>
@@ -328,6 +331,7 @@ function RecipientForm({ userId }: { userId: string }) {
                     setReviewedContent(e.target.value)
                     setUsedAiRewrite(false)
                     setUserOriginalContent('')
+                    setUserOriginalReview(null)
                     setAiSuggestedContent('')
                     return
                   }
@@ -403,21 +407,27 @@ function RecipientForm({ userId }: { userId: string }) {
                         <div className="mt-2">
                           <button
                             type="button"
+                            disabled={loading}
                             onClick={() => {
+                              if (!aiReview.suggestedContent || !aiReview.rewriteApproval) return
                               // Store original content when clicking use enhanced version
                               setUserOriginalContent(form.content)
                               // Store the complete original review state including suggestion
                               setUserOriginalReview(aiReview)
                               // Cache the original content's approval before switching
                               cacheApproval(form.content, aiReview)
-                              setForm({ ...form, content: aiReview.suggestedContent! })
-                              setAiSuggestedContent(aiReview.suggestedContent!)
+                              setForm({ ...form, content: aiReview.suggestedContent })
+                              setAiSuggestedContent(aiReview.suggestedContent)
                               setUsedAiRewrite(true)
-                              // Keep approved status but hide suggestion box by clearing suggestedContent
-                              setReviewedContent(aiReview.suggestedContent!)
-                              setAiReview({ ...aiReview, approved: true, approval: aiReview.rewriteApproval, suggestedContent: '' })
+                              setReviewedContent(aiReview.suggestedContent)
+                              setAiReview({
+                                approved: true,
+                                category: 'approve',
+                                feedback: 'using the rewrite. it’s ready to share.',
+                                approval: aiReview.rewriteApproval,
+                              })
                             }}
-                            className="text-xs text-blue-600 dark:text-blue-400 text-link-blue"
+                            className="text-xs text-blue-600 dark:text-blue-400 text-link-blue disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             use rewrite
                           </button>
